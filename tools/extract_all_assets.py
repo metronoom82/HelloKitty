@@ -10,9 +10,10 @@ Bouwstenen (allemaal byte/code-geverifieerd, zie docs/SPRITE_MAP.md):
       subtype 2 (RLE) = woord-data -> tilemap-index-sheets (extracted/assets/tilemaps/)
     De .bin-bestanden staan ook in extracted/blobs/ (extract_sprites.py).
   * statische $00:A27F-partlijsten (HUD/meters/menu-onderdelen, o.a.
-    $8A:$100-$1CC) -> alleen partlist-data + geometrie in het register.
-    Let op: hun tiles komen uit de VRAM-cache van op dat moment geladen
-    modules; een betrouwbare preview vereist load-set-simulatie.
+    $8A:$100-$1CC) -> previews uit de scène-blobdicts (bank15-init-uploads).
+  Frames worden met de loadsim-cache gerenderd
+  (render_frame.py --loadsim): cumulatieve $07C0-cache over alle modules
+  in (bank,id)-volgorde, resterende missers continuïteit-gevuld.
 
 Register: inventory/asset_catalog.csv (type per asset + bewijs/notities).
 Alleen stdlib. Vereist rom/ + extracted/sprites/modules.json.
@@ -124,10 +125,10 @@ def parse_parts(rom: Rom, bank: int, mid: int) -> list[tuple[int, int, int]] | N
     return out
 
 
-def quad_offset(tx: int, ty: int, n: int) -> int:
-    if n == 4:
-        return ((tx >> 1) + (ty >> 1) * 2) * 16 + (ty & 1) * 2 + (tx & 1)
-    return ty * n + tx
+def snes_offset(tx: int, ty: int) -> int:
+    # SNES-hardwarefetch: subtile (tx,ty) op tile-offset tx + 16*ty
+    # (rijen op stride 16 tiles = $100 woorden; de $A800-chunkdestinaties).
+    return tx + ty * 16
 
 
 def main() -> int:
@@ -159,10 +160,11 @@ def main() -> int:
             out_png = root / "sprites" / f"{m['id'].replace('$', '')}.png"
             r = subprocess.run(
                 [sys.executable, "tools/render_frame.py", str(rom_path),
-                 "--module", spec, "--out", str(out_png)],
+                 "--module", spec, "--loadsim", "--out", str(out_png)],
                 capture_output=True, text=True)
             dims = re.search(r": (\d+)x(\d+)", r.stdout)
             mcount = re.search(r"(\d+) tile-misses", r.stdout)
+            fcount = re.search(r"(\d+) loadsim-gevuld", r.stdout)
             pcount = re.search(r"(\d+) parts", r.stdout)
             w = int(dims.group(1)) if dims else ""
             h = int(dims.group(2)) if dims else ""
@@ -181,7 +183,9 @@ def main() -> int:
                     cat = "klein_effect_hud_kandidaat"
                 else:
                     cat = "sprite"
-                note = "eigen records gesimuleerd; magenta=subtile uit gedeelde cache-slot"
+                nfilled = int(fcount.group(1)) if fcount else 0
+                note = (f"loadsim: cumulatieve cache t/m deze module; "
+                        f"{nfilled} continuïteit-gevuld; magenta=geen kandidaat")
             rows.append({
                 "asset_id": m["id"], "type": "SPRITE_FRAME", "category": cat,
                 "bank": m["bank_expanded"], "id": m["module_id"],
@@ -228,21 +232,51 @@ def main() -> int:
         })
 
     # --- 3. statische $A27F-partlijsten (HUD/meters/menu-onderdelen) ----------
-    # Union-pool: alle modules uploaden (base $00 en $18), laatste wint per slot.
-    pool: dict[int, int] = {}
-    for m in manifest["modules"]:
-        for rec in m["records"]:
-            for e0 in (0, 0x18):
-                byteoff = rec["tileWord"] + e0
-                if byteoff < 0 or byteoff + 1 >= 64:
-                    continue
-                dest = rom.word(0x80, 0xA7B8 + byteoff)
-                for k, ch in enumerate(rec["chunks"]):
-                    for j in range(4):
-                        pool[dest + k * 0x100 + j * 16] = ch["file_offset"] + j * 32
+    # VRAM-bron per static = de blob-uploads van de bank15-init-scope waarin
+    # de draw-site draait (woordregio's $0000/$1000/$2000). Herkomst:
+    # upload-asm ($99AE/$9897-decode + DMA) in entry0/entry16/entry32 en de
+    # $938D-resp. $9B88-dispatchergroepen, gamesim-provenance (snapshots) en
+    # oogverificatie van elke preview. Fetch = SNES-hardwarelayout
+    # (offset tx + 16*ty); tileNum = W & $1FF met OBJ-basis $0000.
+    def _blob_bytes(n: int) -> bytes:
+        return (root.parent / "blobs" / f"blob-{n:03d}.bin").read_bytes()
+
+    SCENES = {
+        "S0":  {0x0000: _blob_bytes(96),  0x1000: _blob_bytes(97),  0x2000: _blob_bytes(98)},
+        "S16": {0x0000: _blob_bytes(99),  0x1000: _blob_bytes(97),  0x2000: _blob_bytes(98)},
+        "S32": {0x0000: _blob_bytes(100), 0x1000: _blob_bytes(101), 0x2000: _blob_bytes(98)},
+        "G2a": {0x0000: _blob_bytes(208), 0x1000: _blob_bytes(209), 0x2000: _blob_bytes(210)},
+        "G3":  {0x0000: _blob_bytes(224), 0x1000: _blob_bytes(225), 0x2000: _blob_bytes(98)},
+    }
+    SCENE_BY_ID = {
+        0x100: "S0", 0x104: "S0", 0x108: "S0", 0x10C: "S0", 0x110: "S0",
+        0x114: "S0", 0x120: "S0", 0x124: "S0", 0x160: "S0",
+        0x118: "S16", 0x11C: "S16",
+        0x128: "S32", 0x12C: "S32", 0x130: "S32",
+        0x134: "G2a", 0x138: "G2a", 0x13C: "G2a", 0x190: "G2a", 0x198: "G2a",
+        0x1C8: "G3", 0x1CC: "G3",
+    }
+    # $E4 uit de code-contexten (bank15): standaard $2000; $3000 voor deze ids.
+    # (Beïnvloedt alleen priority-bit, niet tileNum/palet — wel genoteerd.)
+    E4_BY_ID = {0x108: 0x3000, 0x10C: 0x3000, 0x134: 0x3000, 0x190: 0x3000,
+                0x198: 0x3000, 0x1C8: 0x3000, 0x1CC: 0x3000}
 
     def palette_of(idx: int):
         return [bgr555(rom.word(0xA8, 0x9824 + 2 * (idx * 16 + i))) for i in range(16)]
+
+    tile_cache_scene: dict[tuple[int, int], list] = {}
+
+    def get_tile_scene(scene: dict, wa: int):
+        data = scene.get(wa & ~0xFFF)
+        if data is None:
+            return None
+        off = (wa & 0xFFF) * 2
+        if off + 32 > len(data):
+            return None
+        key = (id(data), off)
+        if key not in tile_cache_scene:
+            tile_cache_scene[key] = decode_tile(data[off:off + 32], 4)
+        return tile_cache_scene[key]
 
     static_a_values = [0x8020, 0x8100, 0x8104, 0x8108, 0x810C, 0x8110, 0x8114,
                        0x8118, 0x811C, 0x8120, 0x8124, 0x8128, 0x812C, 0x8130,
@@ -260,36 +294,76 @@ def main() -> int:
                 "file": "", "notes": "$00:A27F-aanroep gevonden; geen partlijst op $8000+id",
             })
             continue
-        # bbox uit partposities + groottes. Geen tile-render: de tiles zijn
-        # VRAM-cache-resident en pas betrouwbaar met de exacte load-set.
-        minx, miny, maxx, maxy = 10**9, 10**9, -10**9, -10**9
-        misses = 0
-        total_sub = 0
+        e4val = E4_BY_ID.get(mid, 0x2000)
+        e8v = e4val & 0x78FF
+        eav = e4val & 0x0700  # $E6 = 0 in alle statische aanroepen
+        placements = []
         for (px, py, at) in parts:
-            w = ((at & 0xCFFF) ^ 0x2000) & 0xFFFF  # statisch pad: $E4=$2000, $E6=0
-            tile = w & 0x1FF
-            base = 0x4000 + tile * 16
+            w = (((at & 0xCFFF) ^ e8v) + eav) & 0xFFFF
+            base = (w & 0x1FF) * 16  # OBJ-basis $0000 in deze scenes
             part_px = 32 if at & 0x2000 else 16
             n = part_px // 8
+            pal = (w >> 9) & 7
             hf, vf = (w >> 14) & 1, (w >> 15) & 1
-            minx, miny = min(minx, px), min(miny, py)
-            maxx, maxy = max(maxx, px + part_px), max(maxy, py + part_px)
             for ty in range(n):
                 for tx in range(n):
                     stx = (n - 1 - tx) if hf else tx
                     sty = (n - 1 - ty) if vf else ty
-                    swa = base + quad_offset(stx, sty, n) * 16
-                    total_sub += 1
-                    if swa not in pool:
-                        misses += 1
+                    swa = base + snes_offset(stx, sty) * 16
+                    placements.append((px + tx * 8, py + ty * 8, swa, pal, hf, vf))
+        minx = min(p[0] for p in placements) - 8
+        miny = min(p[1] for p in placements) - 8
+        maxx = max(p[0] for p in placements) + 8
+        maxy = max(p[1] for p in placements) + 8
+        width, height = maxx - minx, maxy - miny
+        if aval == 0x8020:
+            # object-specifiek: $E4/$E6 komen per object uit $A63E/$B59E-tabellen
+            rows.append({
+                "asset_id": name, "type": "STATIC_PARTLIST", "category": "hud_statisch",
+                "bank": f"${bank:02X}", "id": f"${mid:03X}", "size_bytes": "",
+                "parts": len(parts), "records": "", "width": width, "height": height,
+                "misses": "", "file": "",
+                "notes": "$8020: $E4/$E6 per object uit tabellen ($A63E/$B59E); geen eenduidige preview",
+            })
+            continue
+        scene_name = SCENE_BY_ID[mid]
+        scene = SCENES[scene_name]
+        scale = 2
+        buf = bytearray(width * scale * height * scale * 4)
+        pal_cache: dict[int, list] = {}
+        misses = 0
+
+        for (sx, sy, swa, pal, hf, vf) in placements:
+            pix = get_tile_scene(scene, swa)
+            present = pix is not None
+            if not present:
+                misses += 1
+                pix = [[1] * 8 for _ in range(8)]
+            if pal not in pal_cache:
+                pal_cache[pal] = palette_of(pal)
+            prgb = pal_cache[pal]
+            for ty in range(8):
+                for tx in range(8):
+                    v = pix[7 - ty if vf else ty][7 - tx if hf else tx]
+                    cx, cy = sx - minx + tx, sy - miny + ty
+                    if not (0 <= cx < width and 0 <= cy < height):
+                        continue
+                    if v == 0 and present:
+                        continue  # kleur 0 = transparant
+                    r_, g_, b_ = (255, 0, 255) if not present else prgb[v]
+                    for dy in range(scale):
+                        for dx in range(scale):
+                            i = ((cy * scale + dy) * width * scale + cx * scale + dx) * 4
+                            buf[i:i + 4] = bytes((r_, g_, b_, 255))
+        out_png = root / "static_hud" / f"{name}.png"
+        write_png_rgba(out_png, width * scale, height * scale, bytes(buf))
         rows.append({
             "asset_id": name, "type": "STATIC_PARTLIST", "category": "hud_statisch",
             "bank": f"${bank:02X}", "id": f"${mid:03X}", "size_bytes": "",
-            "parts": len(parts), "records": "",
-            "width": maxx - minx, "height": maxy - miny,
-            "misses": misses, "file": "",
-            "notes": (f"$00:A27F statisch pad ($E4=$2000); tiles cache-resident "
-                      f"(load-set nodig); union-pool mist {misses}/{total_sub} subtiles"),
+            "parts": len(parts), "records": "", "width": width, "height": height,
+            "misses": misses, "file": str(out_png),
+            "notes": (f"$A27F statisch pad $E4=${e4val:04X}; scene {scene_name} "
+                      f"(bank15-init blob-uploads), SNES-fetch, {misses} missers"),
         })
 
     # --- catalogus --------------------------------------------------------------

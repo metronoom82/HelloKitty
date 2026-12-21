@@ -12,8 +12,12 @@ Combineert (100% byte-geverifieerd, zie docs/SPRITE_MAP.md "Stap 1"):
   * sprite-grootte per part: ruwe part-attr bit13 schakelt via de
     $A37D-hoogtetabel het OAM-size-bit. Met $2101=$60 (alle traces)
     betekent bit13=1 een 32x32-sprite en bit13=0 een 16x16-sprite.
-    32x32-fetch = kwadrant-layout (kwadranten op tile-stride 16,
-    exact de $A800/$8A39-chunklayout); 16x16 = raster.
+    Fetch = SNES-hardwarelayout: subtile (tx,ty) op tile-offset
+    tx + 16*ty (rijen op stride 16 tiles). De $A750/$A800-upload
+    leest de ROM-record als raster (4 tiles/rij) en stride't de
+    4 chunks naar VRAM-offsets 0/$100/$200/$300 woorden — exact de
+    hardwareposities. (Eerder foutief "kwadrant/modus" verondersteld;
+    byte-geverifieerd via $108-statisch render + $A800-asm.)
   * palette-bronnen uit $A8:$9824 (BGR555, 16 kleuren per palet).
 
 Gebruik:
@@ -108,13 +112,18 @@ def main() -> int:
     ap.add_argument("--part-size", default="auto", choices=("auto", "8", "16", "32"),
                     help="sprite-grootte per part in pixels; auto = bit13 "
                          "van de ruwe part-attr (1=32x32, 0=16x16 bij $2101=$60)")
-    ap.add_argument("--layout", choices=("raster", "morton", "quadrant", "perm"), default="quadrant",
-                    help="tile-volgorde binnen grote sprites: raster, Morton (Z-order) "
-                         "of quadrant (SNES 32x32-fetch, kwadrant-stride 16)")
+    ap.add_argument("--layout", choices=("snes", "raster", "morton", "quadrant", "perm"), default="snes",
+                    help="tile-volgorde binnen grote sprites: snes = hardware-"
+                    "layout (offset tx+16*ty); raster/Morton/quadrant alleen "
+                    "als vergelijkings-/diagnose-alternatieven")
     ap.add_argument("--out", required=True)
     ap.add_argument("--perm", default=None,
                     help="layout=perm: tile-offset per (tx,ty) rasterpositie, bijv. 0,1,2,3")
     ap.add_argument("--debug", action="store_true", help="print part-tabel")
+    ap.add_argument("--loadsim", action="store_true",
+                    help="simuleer de VRAM-cache ($07C0 + $A750-uploads) over alle "
+                         "modules in (bank,id)-volgorde t/m deze module; resterende "
+                         "missers worden met continuïteit-gekozen varianten gevuld")
     args = ap.parse_args()
 
     rom = Rom(Path(args.rom).read_bytes())
@@ -143,16 +152,51 @@ def main() -> int:
     e8 = e4 & 0x78FF
     ea = (e4 & 0x0700) | e6_base
 
-    # VRAM word-adres -> ROM file-offset van tile (32 bytes, 4bpp),
-    # door $A750/$A800/$8A39-uploads van deze module te simuleren.
+    # VRAM word-adres -> ROM file-offset van tile (32 bytes, 4bpp).
+    # Standaard: alleen uploads van deze module ($A750/$A800/$8A39).
+    # Met --loadsim: gesimuleerde cache ($07C0) over alle modules in
+    # (bank,id)-volgorde tot en met deze module — de cache blijft in het
+    # spel tussen modulewissels bestaan ($00:A73C wist hem alleen bij
+    # mode-init), dus frames zien ook tiles van eerder geladen modules.
     vram_tiles: dict[int, int] = {}
-    for rec in mod["records"]:
-        cache_idx = rec["tileWord"] + e0_base
-        dest_word = rom.word(0x80, 0xA7B8 + cache_idx)
-        for k, chunk in enumerate(rec["chunks"]):
-            base_word = dest_word + k * 0x100
-            for j in range(4):
-                vram_tiles[base_word + j * 16] = chunk["file_offset"] + j * 32
+    variants: dict[int, list[int]] = {}
+    filled = 0
+
+    def upload_into(pool: dict, cache: dict, records, e0: int) -> None:
+        for rec in records:
+            byteoff = rec["tileWord"] + e0
+            if byteoff < 0 or byteoff + 1 >= 64:
+                continue
+            packed = (int(rec["srcOff"].replace("$", ""), 16)
+                      | int(rec["srcBankMirror"].replace("$", ""), 16))
+            if cache.get(byteoff) == packed:
+                continue
+            cache[byteoff] = packed
+            dest = rom.word(0x80, 0xA7B8 + byteoff)
+            for k, chunk in enumerate(rec["chunks"]):
+                bw = dest + k * 0x100
+                for j in range(4):
+                    pool[bw + j * 16] = chunk["file_offset"] + j * 32
+
+    if args.loadsim:
+        cache: dict[int, int] = {}
+        ordered = sorted(manifest["modules"],
+                         key=lambda m: (int(m["bank_expanded"].replace("$", ""), 16),
+                                        int(m["module_id"].replace("$", ""), 16)))
+        for m in ordered:
+            upload_into(vram_tiles, cache, m["records"], e0_base)
+            if m is mod:
+                break
+        # varianten per woord worden lui opgebouwd bij de eerste misser
+        variants = {}
+    else:
+        for rec in mod["records"]:
+            cache_idx = rec["tileWord"] + e0_base
+            dest_word = rom.word(0x80, 0xA7B8 + cache_idx)
+            for k, chunk in enumerate(rec["chunks"]):
+                base_word = dest_word + k * 0x100
+                for j in range(4):
+                    vram_tiles[base_word + j * 16] = chunk["file_offset"] + j * 32
 
     # Partlijst: pointer op $8000+id, contiguous 6-byte records,
     # terminator = record met x == $7FFF (word-waarde).
@@ -181,11 +225,14 @@ def main() -> int:
     def sub_offset(tx: int, ty: int, n: int) -> int:
         if args.layout == "perm":
             return perm_table[ty * n + tx]
+        if args.layout == "snes":
+            # SNES-hardwarefetch: subtile (tx,ty) op tile-offset
+            # tx + 16*ty (8x8-rijen op stride 16 tiles = $100 woorden,
+            # exact de $A800-chunkdestinaties). Geldt voor 16x16
+            # (offsets 0,1,16,17) én 32x32 (0..3,16..19,32..35,48..51).
+            return tx + ty * 16
         if args.layout == "quadrant":
-            # SNES 32x32-fetch: kwadranten (16x16) op tile-stride 16
-            # (=$100 woorden, exact de $A800/$8A39-chunklayout);
-            # binnen een kwadrant 2x2 tiles raster. Voor 16x16 sprites
-            # degenerateert dit naar raster.
+            # (historisch, onjuist gebleken — alleen als vergelijking)
             if n == 4:
                 return ((tx >> 1) + (ty >> 1) * 2) * 16 + (ty & 1) * 2 + (tx & 1)
             return ty * n + tx
@@ -241,7 +288,7 @@ def main() -> int:
                 sty = (n_sub - 1 - ty) if vf else ty
                 swa = word_addr + sub_offset(stx, sty, n_sub) * 16
                 placements.append((sx + tx * 8, sy + ty * 8, swa, pal, hf, vf))
-                if swa not in vram_tiles:
+                if swa not in vram_tiles and not args.loadsim:
                     missing += 1
         drawn += 1
 
@@ -260,23 +307,94 @@ def main() -> int:
         return 1
     buf = bytearray(width * height * 4)  # RGBA, start transparant
 
+    idx_canvas = bytearray(b"\xff" * (width * height)) if args.loadsim else None
+    tile_cache: dict[int, list] = {}
+    variants_built = False
+
+    def get_tile(foff: int):
+        if foff not in tile_cache:
+            tile_cache[foff] = decode_tile(rom.d[foff:foff + 32], 4)
+        return tile_cache[foff]
+
+    def edge_penalty(px, hf: int, vf: int, cx0: int, cy0: int) -> int:
+        # continuïteit met al getekende buren links/boven (loadsim-keuze)
+        pen = 0
+        assert idx_canvas is not None
+        for yy in range(8):
+            cy = cy0 + yy
+            if cx0 - 1 < 0 or not (0 <= cy < height):
+                continue
+            nb = idx_canvas[cy * width + cx0 - 1]
+            if nb == 255:
+                continue
+            v = px[7 - yy if vf else yy][7 if hf else 0]
+            if (v == 0) != (nb == 0):
+                pen += 16
+            elif v:
+                pen += abs(v - nb)
+        for xx in range(8):
+            cx = cx0 + xx
+            if cy0 - 1 < 0 or not (0 <= cx < width):
+                continue
+            nb = idx_canvas[(cy0 - 1) * width + cx]
+            if nb == 255:
+                continue
+            v = px[7 if vf else 0][7 - xx if hf else xx]
+            if (v == 0) != (nb == 0):
+                pen += 16
+            elif v:
+                pen += abs(v - nb)
+        return pen
+
     for (sx, sy, word_addr, pal, hf, vf) in placements:
         foff = vram_tiles.get(word_addr)
+        if foff is None and args.loadsim:
+            if not variants_built:
+                variants_built = True
+                varsets: dict[int, set] = {}
+                for m in manifest["modules"]:
+                    for rec in m["records"]:
+                        byteoff = rec["tileWord"] + e0_base
+                        if byteoff < 0 or byteoff + 1 >= 64:
+                            continue
+                        dest = rom.word(0x80, 0xA7B8 + byteoff)
+                        for k, chunk in enumerate(rec["chunks"]):
+                            bw = dest + k * 0x100
+                            for j in range(4):
+                                varsets.setdefault(bw + j * 16, set()).add(
+                                    chunk["file_offset"] + j * 32)
+                variants = {k: sorted(v) for k, v in varsets.items()}
+            cands = variants.get(word_addr, [])
+            if cands:
+                cx0, cy0 = sx - minx, sy - miny
+                best, bestpen = None, None
+                for cand in cands:
+                    pen = edge_penalty(get_tile(cand), hf, vf, cx0, cy0)
+                    if bestpen is None or pen < bestpen:
+                        best, bestpen = cand, pen
+                foff = best
+                filled += 1
         if foff is None:
+            if args.loadsim:
+                missing += 1
             px = [[1] * 8 for _ in range(8)]
         else:
-            px = decode_tile(rom.d[foff:foff + 32], 4)
+            px = get_tile(foff)
         if pal not in pal_cache:
             pal_cache[pal] = palette(pal)
         pal_rgb = pal_cache[pal]
         for ty in range(8):
             for tx in range(8):
                 v = px[7 - ty if vf else ty][7 - tx if hf else tx]
-                if v == 0 and foff is not None:
-                    continue  # kleur 0 = transparant
                 cx, cy = sx - minx + tx, sy - miny + ty
                 if not (0 <= cx < width and 0 <= cy < height):
                     continue
+                if idx_canvas is not None:
+                    ci = cy * width + cx
+                    if v != 0 or idx_canvas[ci] == 255:
+                        idx_canvas[ci] = v
+                if v == 0 and foff is not None:
+                    continue  # kleur 0 = transparant
                 if foff is None:
                     r, g, b = 0xFF, 0x00, 0xFF
                 else:
@@ -295,8 +413,9 @@ def main() -> int:
         buf, width, height = out, width * s, height * s
 
     write_png_rgba(Path(args.out), width, height, bytes(buf))
+    extra = f", {filled} loadsim-gevuld" if args.loadsim else ""
     print(f"{Path(args.out)}: {width}x{height} (ongeschaald {len(parts)} parts, "
-          f"{drawn} zichtbaar, {skipped} overgeslagen, {missing} tile-misses)")
+          f"{drawn} zichtbaar, {skipped} overgeslagen, {missing} tile-misses{extra})")
     return 0
 
 

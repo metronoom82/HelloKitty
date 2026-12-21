@@ -233,7 +233,7 @@ VRAM-doelen via `$A7B8`) + `$A283`-tileformule + paletten uit
         --module 88:004 --scale 2 --out extracted/frames/MOD-88-004.png
     # opties: --selector 0-3, --attr 0x2000, --objx/--objy/--scrollx/--scrolly,
     #         --mode engine (SNES-clipping), --part-size auto|8|16|32,
-    #         --layout quadrant|raster|morton|perm, --palette-base N, --debug
+    #         --layout snes|raster|morton|quadrant|perm, --palette-base N, --debug
 
 **Gemengde spritegroottes (nieuw bewijs vs. eerdere aanname "alles 16×16"):**
 alle `$0102`-shadow-traces zetten `$2101 = $60/$61/$62` (size-selectie
@@ -243,22 +243,23 @@ precies dat bit via de `$A37D`-maskertabel als de **ruwe** part-attr bit13
 = 0 → klein; bit13 = 1 → groot blijft. (Bit13 verdwijnt daarna uit het
 OAM-woord door de `$CFFF`-maskering — het is een interne engine-vlag.)
 
-**32×32-fetch = kwadrant-layout**: subtile-offset =
-`((tx>>1) + (ty>>1)*2)*16 + (ty&1)*2 + (tx&1)` (kwadranten op tile-stride
-16 = exakt de `$A800`-chunklayout, binnen een kwadrant raster).
-Bewijs: de vijf modules met precies één grote part (o.a. `MOD-$8A-$398`,
-`MOD-$8A-$56C`) renderen met kwadrant-layout met **0 missers**, tegen
-12/16 missers bij raster-consecutive fetch.
+**Fetch = SNES-hardwarelayout**: subtile-offset = `tx + 16*ty` voor
+zowel 16×16- als 32×32-sprites (8×8-rijen op stride 16 tiles = $100
+woorden). De ROM-record van een 32×32-part staat in rastervolgorde
+(4 tiles/rij); `$A800` stride't de vier 4-tile-chunkjes naar
+VRAM-offsets 0/$100/$200/$300 woorden — exact de hardwareposities.
+(Eerder hier `kwadrant-layout` verondersteld; dat was fout — de
+"0 missers"-toets mat alleen tile-beschikbaarheid, niet de
+fetch-volgorde. Geverifieerd door de perfecte render van `$8A:$108`
+en van alle fighter-frames met alleen de fetch-fix.)
 
-**Sweep over alle 966 modules** (alleen eigen records gesimuleerd):
-505 modules renderen volledig (0 tile-misses); 419 modules missen een
-klein aantal subtiles (magenta gemarkeerd) omdat hun parts VRAM-slots
-gebruiken die in het spel door **zustermodules** in dezelfde cache werden
-geüpload (bijv. `MOD-$88-$010` gebruikt slot-idx5 van een andere module) —
-voor 100% dekking moet de load-set/cache-toestand per object worden
-gesimuleerd (open punt hieronder); 42 modules hebben in deze simulatie
-geen bruikbare partlijst (te groot canvas → nette foutmelding i.p.v.
-MemoryError).
+**Loadsim-sweep over alle 966 modules**: met `--loadsim` (cumulatieve
+`$07C0`-cache in (bank,id)-volgorde, zustermodules inbegrepen — in het
+spel blijft de cache tussen modulewissels bestaan) renderen 924 frames
+met **0 tile-missers**; 42 modules hebben geen bruikbare partlijst
+(te groot canvas → nette foutmelding i.p.v. MemoryError). 14 subtiles
+zijn daarbij via een continuïteit-keuze gevuld (zie de
+catalogusnotities).
 
 Paletten: de tool neemt bronpalet `finaleIndex + --palette-base` uit
 `$A8:$9824`; de echte CGRAM-rijen zijn blender-outputs (zie stap 2), dus
@@ -282,7 +283,9 @@ Categorieën in het register zijn **meetbare eigenschappen, geen namen**:
 `effect_icon_1part` = modules met exact één 32×32-part (11 stuks, o.a.
 `MOD-$8A-$398/$39C/$550/$554/$558/$568/$56C/$570`, `MOD-$88-$168`,
 `MOD-$8B-$1AC/$1B0` — effect-/projectielkandidaten op vorm), enz.
-419 frames missen subtiles uit gedeelde VRAM-slots (magenta; zie stap 3).
+Alle 924 frames renderen met 0 missers via de loadsim-cache (zie
+stap 3); waar een slot door meerdere modules kan zijn gevuld, is de
+continuïteit-beste kandidaat gekozen (14 subtiles totaal).
 
 Bekende menu-/titel-assets (code-geverifieerd): blob-032 = titel-logo
 (8192 B, visueel bevestigd); in de titel-routine (`$00:AD50`-omgeving)
@@ -290,11 +293,24 @@ worden blob-008 → VRAM `$5800`, blob-010 → VRAM `$7000` (tilesets) en
 blob-012 → `$7E:A800`, blob-013 → `$7E:A900` (kleine HUD-tilemaps) geladen.
 
 Statische `$00:A27F`-partlijsten (HUD/meters/menu-onderdelen): 22 stuks
-gevonden in de code (`$8A:$020`, `$8A:$100-$13C` stap 4, `$160/$190/$198/
-$1C8/$1CC`) — in het register als `STATIC_PARTLIST` met part-aantallen en
-bbox. Hun tiles zijn VRAM-cache-resident, dus er is bewust **geen**
-preview-PNG: een betrouwbare render vereist de exacte load-set-simulatie
-(dezelfde open post als de 419 frames hierboven).
+gevonden in de code (`$8A:$020`, `$8A:$100-$13C`, `$160/$190/$198/
+$1C8/$1CC`). Hun tiles wonen niet in de `$A750`-cache maar in lineaire
+blob-uploads naar VRAM `$0000/$1000/$2000` van de bank15-init-scope
+waarin de draw-site draait. Previews (`static_hud/`, alle 0 missers)
+gebruiken per static de juiste scène-dict, herleid uit de upload-asm
+(`$99AE/$9897`-clusters in entry0/16/32 en de `$938D`-/`$9B88`-groepen),
+gamesim-snapshot-provenance en oogverificatie van elke render:
+
+| scène | VRAM $0000/$1000/$2000 | statics |
+|-------|------------------------|---------|
+| S0 (entry0) | blob-096/097/098 | $100,$104,$108,$10C,$110,$114,$120,$124,$160 |
+| S16 (entry16) | blob-099/097/098 | $118,$11C |
+| S32 (entry32) | blob-100/101/098 | $128,$12C,$130 |
+| G2a ($938D-groep) | blob-208/209/210 | $134,$138,$13C,$190,$198 |
+| G3 ($9B88-groep) | blob-224/225/098 | $1C8,$1CC |
+
+Uitzondering: `$8020` (per-object `$E4/$E6` uit tabellen `$A63E/$B59E`)
+heeft geen eenduidige preview en blijft data-only in het register.
 
 Nog niet samengesteld: complete arena-achtergronden als screenshot.
 De losse delen liggen klaar (tilesets + tilemaps + `.bin`); compositie
