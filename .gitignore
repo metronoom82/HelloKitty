@@ -1,0 +1,33 @@
+# --- Originele ROM en emulator-bestanden (NOOIT committen) ---
+rom/*
+!rom/.gitkeep
+google_drive/
+*.sfc
+*.smc
+*.gb
+*.gba
+*.nes
+*.z64
+*.n64
+*.srm
+*.sav
+*.state
+*.sts
+*.mcl
+*.bsv
+
+# --- Geëxtraheerde ruwe data uit de ROM (tiles, decompressed buffers) ---
+extracted/*
+!extracted/.gitkeep
+
+# --- Ghidra-projectdatabase (groot, binair, lokaal gegenereerd) ---
+*.gpr
+*.rep/
+ghidra_project/
+*.gpr.lock
+
+# --- Tijdelijke / gegenereerde bestanden ---
+__pycache__/
+.tmp/
+*.tmp
+.DS_Store
