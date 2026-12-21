@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HelloKitty — Sprite &amp; Achtergrond Galerij</title>
+<style>
+  :root {
+    --bg: #14151a; --panel: #1d1f26; --panel2: #262933;
+    --text: #e8e9ee; --muted: #9aa0b0; --accent: #ffb340;
+    --border: #343846;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header {
+    position: sticky; top: 0; z-index: 10; background: var(--panel);
+    border-bottom: 1px solid var(--border); padding: 14px 20px 10px;
+  }
+  h1 { margin: 0 0 2px; font-size: 20px; }
+  h1 .cat { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer;
+  }
+  .tab:hover { border-color: var(--accent); }
+  .tab.active { background: var(--accent); color: #16171c; border-color: var(--accent); font-weight: 600; }
+  .tab .n { opacity: .75; font-size: 12px; }
+  #search {
+    flex: 1 1 200px; max-width: 340px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 999px; padding: 7px 16px; font-size: 14px;
+    outline: none;
+  }
+  #search:focus { border-color: var(--accent); }
+  #count { color: var(--muted); font-size: 13px; margin-left: auto; }
+  main { padding: 18px 20px 40px; }
+  .grid {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; cursor: pointer; transition: transform .08s ease, border-color .08s;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .thumb {
+    height: 150px; display: flex; align-items: center; justify-content: center;
+    background: #101116; overflow: hidden;
+  }
+  .thumb.alpha {
+    background:
+      repeating-conic-gradient(#3a3f4d 0% 25%, #2b2f3a 0% 50%) 0 0 / 16px 16px;
+  }
+  .thumb img {
+    image-rendering: pixelated; max-width: 100%; max-height: 100%;
+    width: auto; height: auto; object-fit: contain;
+  }
+  .meta { padding: 8px 10px 10px; }
+  .meta .id { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta .info { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #status { color: var(--muted); padding: 30px; text-align: center; }
+  /* Lightbox */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    background: rgba(8, 9, 12, .92); flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  #lightbox.open { display: flex; }
+  #lb-stage {
+    display: flex; align-items: center; justify-content: center; max-width: 100%;
+    border-radius: 8px; overflow: hidden;
+  }
+  #lb-img { image-rendering: pixelated; max-width: 92vw; max-height: 72vh; }
+  #lb-stage.alpha {
+    background: repeating-conic-gradient(#3a3f4d 0% 25%, #2b2f3a 0% 50%) 0 0 / 24px 24px;
+    padding: 12px;
+  }
+  #lb-caption { margin-top: 14px; max-width: 860px; text-align: center; }
+  #lb-title { font-size: 17px; font-weight: 600; }
+  #lb-notes { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .lb-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    width: 44px; height: 44px; border-radius: 50%; font-size: 20px; cursor: pointer;
+  }
+  .lb-btn:hover { border-color: var(--accent); }
+  #lb-prev { left: 14px; } #lb-next { right: 14px; }
+  #lb-close {
+    position: absolute; top: 14px; right: 16px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 999px; padding: 7px 16px; cursor: pointer; font-size: 14px;
+  }
+  #lb-close:hover { border-color: var(--accent); }
+  footer { color: var(--muted); font-size: 12px; padding: 0 20px 26px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HelloKitty <span class="cat">galerij</span></h1>
+  <div class="sub">Alle sprites &amp; achtergrond-assets uit <i>Power Rangers: Fighting Edition</i> (USA) — automatisch geëxtraheerd uit de ROM.</div>
+  <div class="controls">
+    <div class="tabs" id="tabs"></div>
+    <input id="search" type="search" placeholder="Zoek op id, categorie of notitie… (bijv. 88-004, tileset)">
+    <div id="count"></div>
+  </div>
+</header>
+<main>
+  <div id="status">Manifest laden…</div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>Bron: <code>inventory/asset_catalog.csv</code> · opnieuw genereren met <code>python3 tools/build_gallery.py</code></footer>
+
+<div id="lightbox" role="dialog" aria-modal="true">
+  <button id="lb-close">Sluiten ✕</button>
+  <button class="lb-btn" id="lb-prev" aria-label="Vorige">‹</button>
+  <div id="lb-stage"><img id="lb-img" alt=""></div>
+  <button class="lb-btn" id="lb-next" aria-label="Volgende">›</button>
+  <div id="lb-caption">
+    <div id="lb-title"></div>
+    <div id="lb-notes"></div>
+  </div>
+</div>
+
+<script>
+const TABS = [
+  { key: "all",            label: "Alles" },
+  { key: "SPRITE_FRAME",   label: "Sprites (frames)", alpha: true },
+  { key: "STATIC_PARTLIST",label: "Statics / HUD",    alpha: true },
+  { key: "BG_TILESET",     label: "Achtergrond-tilesets" },
+  { key: "BG_TILEMAP",     label: "Achtergrond-tilemaps" },
+  { key: "BANK_SHEET",     label: "Bank-sheets (ruw)" },
+];
+let items = [], currentTab = "all", query = "", view = [], lbIndex = 0;
+
+const tabsEl = document.getElementById("tabs");
+const gridEl = document.getElementById("grid");
+const statusEl = document.getElementById("status");
+const countEl = document.getElementById("count");
+const searchEl = document.getElementById("search");
+
+function isAlpha(it) { return it.type === "SPRITE_FRAME" || it.type === "STATIC_PARTLIST"; }
+
+function metaLine(it) {
+  const bits = [];
+  if (it.w && it.h) bits.push(`${it.w}×${it.h}`);
+  else if (it.size) bits.push(`${it.size} B`);
+  if (it.parts) bits.push(`${it.parts} parts`);
+  if (it.category) bits.push(it.category);
+  return bits.join(" · ");
+}
+
+function buildTabs() {
+  tabsEl.innerHTML = "";
+  for (const t of TABS) {
+    const n = t.key === "all" ? items.length : items.filter(i => i.type === t.key).length;
+    const b = document.createElement("button");
+    b.className = "tab" + (currentTab === t.key ? " active" : "");
+    b.innerHTML = `${t.label} <span class="n">(${n})</span>`;
+    b.onclick = () => { currentTab = t.key; buildTabs(); applyFilter(); };
+    tabsEl.appendChild(b);
+  }
+}
+
+function applyFilter() {
+  const q = query.trim().toLowerCase();
+  view = items.filter(it => {
+    if (currentTab !== "all" && it.type !== currentTab) return false;
+    if (!q) return true;
+    return (it.id + " " + (it.category || "") + " " + (it.notes || "")).toLowerCase().includes(q);
+  });
+  countEl.textContent = `${view.length} van ${items.length} items`;
+  renderGrid();
+}
+
+function renderGrid() {
+  gridEl.innerHTML = "";
+  statusEl.style.display = view.length ? "none" : "block";
+  if (!view.length) { statusEl.textContent = "Geen items gevonden."; return; }
+  const frag = document.createDocumentFragment();
+  view.forEach((it, idx) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const thumb = document.createElement("div");
+    thumb.className = "thumb" + (isAlpha(it) ? " alpha" : "");
+    const img = document.createElement("img");
+    img.loading = "lazy"; img.src = it.file; img.alt = it.id;
+    img.onerror = () => { card.style.display = "none"; };
+    thumb.appendChild(img);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = `<div class="id" title="${escapeHtml(it.id)}">${escapeHtml(it.id)}</div>` +
+                     `<div class="info" title="${escapeHtml(it.notes || "")}">${escapeHtml(metaLine(it))}</div>`;
+    card.appendChild(thumb); card.appendChild(meta);
+    card.onclick = () => openLightbox(idx);
+    frag.appendChild(card);
+  });
+  gridEl.appendChild(frag);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* Lightbox */
+const lb = document.getElementById("lightbox");
+const lbImg = document.getElementById("lb-img");
+const lbStage = document.getElementById("lb-stage");
+const lbTitle = document.getElementById("lb-title");
+const lbNotes = document.getElementById("lb-notes");
+
+function openLightbox(idx) {
+  lbIndex = idx;
+  showLb();
+  lb.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeLightbox() {
+  lb.classList.remove("open");
+  document.body.style.overflow = "";
+}
+function showLb() {
+  const it = view[lbIndex];
+  if (!it) return;
+  lbImg.src = it.file;
+  lbImg.alt = it.id;
+  lbStage.className = isAlpha(it) ? "alpha" : "";
+  lbTitle.textContent = `${it.id}  —  ${metaLine(it)}`;
+  lbNotes.textContent = it.notes || "";
+}
+function stepLb(d) {
+  lbIndex = (lbIndex + d + view.length) % view.length;
+  showLb();
+}
+document.getElementById("lb-close").onclick = closeLightbox;
+document.getElementById("lb-prev").onclick = () => stepLb(-1);
+document.getElementById("lb-next").onclick = () => stepLb(1);
+lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
+document.addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") stepLb(-1);
+  if (e.key === "ArrowRight") stepLb(1);
+});
+
+searchEl.addEventListener("input", () => { query = searchEl.value; applyFilter(); });
+
+fetch("manifest.json")
+  .then(r => r.json())
+  .then(data => {
+    items = data.items;
+    statusEl.style.display = "none";
+    buildTabs();
+    applyFilter();
+  })
+  .catch(err => {
+    statusEl.textContent = "Fout bij laden manifest.json: " + err;
+  });
+</script>
+</body>
+</html>
