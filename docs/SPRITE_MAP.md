@@ -221,6 +221,49 @@ wordt gebruikt — de 198 call-sites hebben runtime-params; vereist
 per-mode trace van de load-routines. De previews in `extracted/` zijn
 daarom (nog) grijs.
 
+## Stap 3 — frame-rendertool (gebouwd)
+
+`tools/render_frame.py` componeert een compleet frame uit één module:
+partlijst (pointer op `$8000+id`, 6-byte records) + gesimuleerde
+`$A750/$A800/$8A39`-uploads (records uit `extracted/sprites/modules.json`,
+VRAM-doelen via `$A7B8`) + `$A283`-tileformule + paletten uit
+`$A8:$9824`. Gebruik:
+
+    python3 tools/render_frame.py rom/mmpr-fighting-edition-usa.sfc \
+        --module 88:004 --scale 2 --out extracted/frames/MOD-88-004.png
+    # opties: --selector 0-3, --attr 0x2000, --objx/--objy/--scrollx/--scrolly,
+    #         --mode engine (SNES-clipping), --part-size auto|8|16|32,
+    #         --layout quadrant|raster|morton|perm, --palette-base N, --debug
+
+**Gemengde spritegroottes (nieuw bewijs vs. eerdere aanname "alles 16×16"):**
+alle `$0102`-shadow-traces zetten `$2101 = $60/$61/$62` (size-selectie
+3 = klein 16×16 / groot 32×32). `$00:A57D` initialiseert de OAM-hoogtetabel
+`$0F00` per frame op `$AAAA` (size-bit = 1 = groot); `$00:A283` toggelt
+precies dat bit via de `$A37D`-maskertabel als de **ruwe** part-attr bit13
+= 0 → klein; bit13 = 1 → groot blijft. (Bit13 verdwijnt daarna uit het
+OAM-woord door de `$CFFF`-maskering — het is een interne engine-vlag.)
+
+**32×32-fetch = kwadrant-layout**: subtile-offset =
+`((tx>>1) + (ty>>1)*2)*16 + (ty&1)*2 + (tx&1)` (kwadranten op tile-stride
+16 = exakt de `$A800`-chunklayout, binnen een kwadrant raster).
+Bewijs: de vijf modules met precies één grote part (o.a. `MOD-$8A-$398`,
+`MOD-$8A-$56C`) renderen met kwadrant-layout met **0 missers**, tegen
+12/16 missers bij raster-consecutive fetch.
+
+**Sweep over alle 966 modules** (alleen eigen records gesimuleerd):
+505 modules renderen volledig (0 tile-misses); 419 modules missen een
+klein aantal subtiles (magenta gemarkeerd) omdat hun parts VRAM-slots
+gebruiken die in het spel door **zustermodules** in dezelfde cache werden
+geüpload (bijv. `MOD-$88-$010` gebruikt slot-idx5 van een andere module) —
+voor 100% dekking moet de load-set/cache-toestand per object worden
+gesimuleerd (open punt hieronder); 42 modules hebben in deze simulatie
+geen bruikbare partlijst (te groot canvas → nette foutmelding i.p.v.
+MemoryError).
+
+Paletten: de tool neemt bronpalet `finaleIndex + --palette-base` uit
+`$A8:$9824`; de echte CGRAM-rijen zijn blender-outputs (zie stap 2), dus
+preview-kleuren zijn indicatief (bronpalet 4 is o.a. een grijswaarden-ramp).
+
 ## Wat er geëxtraheerd ligt
 
 | pad | inhoud |
@@ -230,6 +273,7 @@ daarom (nog) grijs.
 | `extracted/blobs.json` | blob-stats |
 | `extracted/blobs/blob-NNN.bin` | 264 gedecodeerde blobs (ruwe bytes) |
 | `extracted/blobs/blob-NNN.png` | preview van subtype-1 blobs (lineaire tiles) |
+| `extracted/frames/` | samengestelde frames per module (`tools/render_frame.py`, stap 3) |
 | `extracted/bank_sheets/` | eerdere lineaire bank-sheets (32KB banks als tile-grid) |
 | `inventory/sprite_inventory.csv` | register met 1230 rijen |
 
@@ -238,14 +282,17 @@ sprite-afbeelding**. Een record uploadt 16 tiles naar VRAM-werkslots; het
 objectsysteem (OAM + `$00:A898`-tabellen `$1D00/$1E00/$1F00/$1F81/$1F01` +
 objectstructen) componeert daar frames uit. De previews zijn dus
 tile-verzamelingen per module, geen eind/sprites. De montage (welke tiles +
-posities + flips + paletten per frame) is de volgende fase en bepaalt ook de
-namen (welk personage/actie bij welke module hoort).
+posities + flips + paletten per frame) is inmiddels gebouwd in stap 3
+(`tools/render_frame.py`); wat nog ontbreekt zijn de namen (welk
+personage/actie bij welke module hoort) en de load-set-simulatie.
 
 ## Open punten (expliciet)
 
 1. **Module→personage/actie-koppeling**: `$1302`-module-ids zijn
    runtime-waarden; per object-initialisatieplek benoemen (verfighters,
-   Megazord, HUD) is nog niet gedaan.
+   Megazord, HUD) is nog niet gedaan. De frame-montage zelf kan de
+   rendertool (stap 3); wat nog mist voor 419 modules is de
+   load-set-simulatie (welke modules zijn samen in de VRAM-cache geladen).
 2. **Palet-mapping per mode**: welke `$9034/$9056`-params (doelrij,
    bronA/bronB uit `$A8:$9824`, fade) per mode/vechter horen — vereist
    trace van de ~198 call-sites.
@@ -264,9 +311,11 @@ namen (welk personage/actie bij welke module hoort).
 
 ## Volgende stappen (voorstel)
 
-1. Object-systeem tracen: `$00:A898` + `$1D00`-tabellen + objectstruct →
-   per-object frame-samenstelling → echte sprite-afbeeldingen renderen.
+1. ~~Object-systeem tracen + frames renderen~~ — gedaan (stap 1 + stap 3,
+   `tools/render_frame.py`). Resterend: load-set/cache-simulatie voor de
+   419 modules met gedeelde slots.
 2. Module-ids koppelen aan personages via objectinitialisatie-plekken.
 3. Paletten uitzoeken (CGRAM `$A8:9056`, `$0900`-uploads) en previews in kleur.
-4. `$895E`-blokschrijver vinden; ontbrekende banken disassembleren.
+4. ~~`$895E`-blokschrijver vinden~~ — bewezen: bestaat niet (vestigiaal).
+   Ontbrekende banken disassembleren blijft optioneel.
 5. Pas dán: sprite-vervanging voorbereiden (ROM-patchpad per record vastleggen).
