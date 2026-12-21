@@ -35,6 +35,15 @@ python3 tools/map_tile_region.py
 python3 tools/extract_tiles.py rom/mmpr-fighting-edition-usa.sfc \
     --offset 0x80000 --tiles 512 --bpp 4 --columns 16 \
     --out extracted/voorbeeld.png
+
+# Eén sprite-frame samenstellen (parts + tiles + palet)
+python3 tools/render_frame.py rom/mmpr-fighting-edition-usa.sfc \
+    --module 88:004 --scale 2 --out extracted/frames/MOD-88-004.png
+
+# Alles los: alle frames/tilesets/tilemaps apart + register
+python3 tools/extract_all_assets.py rom/mmpr-fighting-edition-usa.sfc
+# -> extracted/assets/{sprites,tilesets,tilemaps,blobs}/ +
+#    inventory/asset_catalog.csv (zie docs/SPRITE_MAP.md "Stap 4")
 ```
 
 ## Harde regels

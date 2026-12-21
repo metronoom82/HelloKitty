@@ -264,6 +264,44 @@ Paletten: de tool neemt bronpalet `finaleIndex + --palette-base` uit
 `$A8:$9824`; de echte CGRAM-rijen zijn blender-outputs (zie stap 2), dus
 preview-kleuren zijn indicatief (bronpalet 4 is o.a. een grijswaarden-ramp).
 
+## Stap 4 — alles los geëxtraheerd (sprites, achtergronden, HUD, menu's)
+
+`tools/extract_all_assets.py` exporteert elke graphics-asset apart naar
+`extracted/assets/` en schrijft het register `inventory/asset_catalog.csv`
+(1252 assets). Structuur:
+
+| pad | inhoud |
+|-----|--------|
+| `extracted/assets/sprites/` | 924 samengestelde frames (966 modules − 42 zonder bruikbare partlijst in eigen-record-simulatie), PNG per module |
+| `extracted/assets/tilesets/` | 199 subtype-1 blobs als tile-sheets (BG-/menu-/titel-tilesets; 2048 B = 64 tiles, 8192 B = 256 tiles) |
+| `extracted/assets/tilemaps/` | 65 subtype-2 blobs als tilemap-index-sheets (woord-data; de `.bin` in `../blobs/` is de ruwe decompressie) |
+| `extracted/assets/blobs/` | alle 264 gedecodeerde blobs (ruwe bytes) |
+
+Categorieën in het register zijn **meetbare eigenschappen, geen namen**:
+`fighter_candidate_groot` = hoge multi-part frames (hoogte ≥ 80 px),
+`effect_icon_1part` = modules met exact één 32×32-part (11 stuks, o.a.
+`MOD-$8A-$398/$39C/$550/$554/$558/$568/$56C/$570`, `MOD-$88-$168`,
+`MOD-$8B-$1AC/$1B0` — effect-/projectielkandidaten op vorm), enz.
+419 frames missen subtiles uit gedeelde VRAM-slots (magenta; zie stap 3).
+
+Bekende menu-/titel-assets (code-geverifieerd): blob-032 = titel-logo
+(8192 B, visueel bevestigd); in de titel-routine (`$00:AD50`-omgeving)
+worden blob-008 → VRAM `$5800`, blob-010 → VRAM `$7000` (tilesets) en
+blob-012 → `$7E:A800`, blob-013 → `$7E:A900` (kleine HUD-tilemaps) geladen.
+
+Statische `$00:A27F`-partlijsten (HUD/meters/menu-onderdelen): 22 stuks
+gevonden in de code (`$8A:$020`, `$8A:$100-$13C` stap 4, `$160/$190/$198/
+$1C8/$1CC`) — in het register als `STATIC_PARTLIST` met part-aantallen en
+bbox. Hun tiles zijn VRAM-cache-resident, dus er is bewust **geen**
+preview-PNG: een betrouwbare render vereist de exacte load-set-simulatie
+(dezelfde open post als de 419 frames hierboven).
+
+Nog niet samengesteld: complete arena-achtergronden als screenshot.
+De losse delen liggen klaar (tilesets + tilemaps + `.bin`); compositie
+vraagt per-mode VRAM-layout + PPU-configuratie (`$0108-$0112`-shadow)
++ paletten — de mode-init routines laden de blobs wel aantoonbaar
+opeenvolgend naar `$0000/$1000/...` (tiles) en `$6000/$6800/...` (maps).
+
 ## Wat er geëxtraheerd ligt
 
 | pad | inhoud |
@@ -274,6 +312,8 @@ preview-kleuren zijn indicatief (bronpalet 4 is o.a. een grijswaarden-ramp).
 | `extracted/blobs/blob-NNN.bin` | 264 gedecodeerde blobs (ruwe bytes) |
 | `extracted/blobs/blob-NNN.png` | preview van subtype-1 blobs (lineaire tiles) |
 | `extracted/frames/` | samengestelde frames per module (`tools/render_frame.py`, stap 3) |
+| `extracted/assets/` | alles los (stap 4): `sprites/` 924 frames, `tilesets/` 199 sheets, `tilemaps/` 65 index-sheets, `blobs/` 264 bins |
+| `inventory/asset_catalog.csv` | register van alle 1252 assets (stap 4) |
 | `extracted/bank_sheets/` | eerdere lineaire bank-sheets (32KB banks als tile-grid) |
 | `inventory/sprite_inventory.csv` | register met 1230 rijen |
 
@@ -319,3 +359,6 @@ personage/actie bij welke module hoort) en de load-set-simulatie.
 4. ~~`$895E`-blokschrijver vinden~~ — bewezen: bestaat niet (vestigiaal).
    Ontbrekende banken disassembleren blijft optioneel.
 5. Pas dán: sprite-vervanging voorbereiden (ROM-patchpad per record vastleggen).
+6. Arena-achtergronden als screenshot componeren: per-mode VRAM-simulatie
+   (blob-uploads naar `$0000+`/`$6000+`) + PPU-shadow `$0108-$0112` +
+   paletten; de losse tilesets/tilemaps liggen klaar (stap 4).
