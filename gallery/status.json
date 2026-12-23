@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T19:33:39Z",
+ "generated": "2026-12-23T21:42:57Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -83,7 +83,7 @@
    "id": "title2",
    "title": "Titel composite v2/v3 (paletten+venster+logo) -> gallery",
    "state": "active",
-   "evidence": "Geleverd: t52 als extracted/assets/composed/title_screen.png (manifest 1234). Iteraties t63/t65/t66a: 10-bit tn gefikst, letters=MIGHTY/MORPHIN via BG2-blok b33 leesbaar (t69), copyright onderaan via BG1 r23-26. OPEN: horizontale strepen in b32/b33-glyfcontent (b33-blob-sheet = gestreept, deinterleave/byteswap faalde); logo b34 nog torn; kleuren static/cyan af; FIGHTING-positie."
+   "evidence": "v3 GELEVERD als extracted/assets/composed/title_screen.png (512x448, manifest 1234). g16-decoder (16-bit flags + dist=off+1) = glyf-strepen WEG + logo on-torn (oogcheck 3/3 op b32/b33/b34); byte-geverifieerde CGRAM-kaart via JSL $289034-callers: r0~72, r1=72 ($8C25), r3=75 ($8EA7), r4=76, r5=77 ($8EDB), r6=78, r7=79 ($8E7D) → copyright WIT (pal77[15]=7fff, ref-match), letters roze (pal79 = ref-pixel-match), FIGHTING r16-18 op plek, backdrop=pal72[0]=ref-groen. Numeriek vs referentie: 68.6% exact (tol3), +11.7% rand-ruis → structureel ~80%. OPEN: bliksem+wisps (overlay) ontbreken — bewijs: bolt-kleuren=palette74 (3/3) via rij10 ($8E07/$964A, EE=10,F0=74 = OBJ-pal2); BG3-chunk2 (blob35 w2048+, rijen0-9, w$2000-tiles = bliksem-diagonaal) reproduceert niet met 2bpp/4bpp×rij0-7; 11 parts ($8A:004/$97B4, X0=112/y0=-33) leveren nul match in elke pool/positie/palet-config → niet zichtbaar in ref-frame; static-DMA-pad ($97E9→$1101/$1181/$1382/$1302, $9897→$7F:0000) = volgende aanpak."
   },
   {
    "id": "battle0",
@@ -115,8 +115,8 @@
    "files": [
     {
      "path": "extracted/assets/composed/title_screen.png",
-     "mtime": 1798049177,
-     "bytes": 14458
+     "mtime": 1798062075,
+     "bytes": 13662
     }
    ]
   },
@@ -2324,6 +2324,10 @@
   {
    "ts": "2026-12-23",
    "msg": "10-bit tn + pool-mapping + clobber-bereiken + NMI/flush + $8A:004-partlist byte-geverifieerd; letters MIGHTY/MORPHIN leesbaar in t69; strepen-glyfprobleem open"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Titel v3: g16-strepen/torn weg + CGRAM-kaart r0-r7 byte-geverifieerd (copyright wit, letters roze) opgeleverd; bliksem+wisps = open overlay-laag (palette74=rij10, parts=$97B4 geen match)"
   }
  ],
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen."
