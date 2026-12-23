@@ -13300,6 +13300,17 @@
 "notes": "$A27F statisch pad $E4=$3000; scene G3 (bank15-init blob-uploads), SNES-fetch, 0 missers"
 },
 {
+"id": "BG-TITLE-SCREEN",
+"type": "BG_COMPOSED",
+"category": "achtergrond_composed",
+"file": "../extracted/assets/composed/title_screen.png",
+"w": "512",
+"h": "448",
+"size": "",
+"parts": "",
+"notes": "Titel v2: schaduwpaletten uit $289034-blender (ROM-rijen72/66/77/78/79, byte-geverifieerd) + VOFS BG1+16px/BG2-16px ($9705, $052A=0) + $94B9-clobber toegepast + bolt-static $8A:$004. Open: copyright-blok BG2 bovenaan i.p.v. onderin; BG1-logo deels gescheurd; onderste kaarttekst weggeclobberd (komt uit andere laag)."
+},
+{
 "id": "bank_080000_90_8000",
 "type": "BANK_SHEET",
 "category": "bank_sheet_ruw",

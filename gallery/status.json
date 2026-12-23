@@ -1,0 +1,2330 @@
+{
+ "generated": "2026-12-23T19:33:39Z",
+ "server": {
+  "port": 8000,
+  "ok": true,
+  "pid": 9560,
+  "url_path": "/gallery/"
+ },
+ "steps": [
+  {
+   "id": "rom",
+   "title": "ROM ontsluiten & bank-dissectie",
+   "state": "done",
+   "evidence": "rom/mmpr-fighting-edition-usa.sfc (1572864 B, MD5 bdfcd02f353bc9745dda4556fb7db08a); $0-$7FFFF=SNES $00-$0F, $140000+=engine $28-$2F"
+  },
+  {
+   "id": "disasm",
+   "title": "Pointer-scans + snesrc-disassemblage (gepatchte adressen)",
+   "state": "done",
+   "evidence": "disassembly/snesrc/ (committed) + /tmp/mmpr_addr/bank{00,01,03,15}.asm met ;XXXX-adressen"
+  },
+  {
+   "id": "sprites",
+   "title": "Sprite-extractie: modules/records/blobs",
+   "state": "done",
+   "evidence": "966 modules, 6185 records, 264 blobs; extracted/sprites/modules.json; inventory/sprite_inventory.csv"
+  },
+  {
+   "id": "fetch",
+   "title": "Fetch-model $A800 (tx+16·ty, 9-bit tile) + loadsim",
+   "state": "done",
+   "evidence": "924/924 frames misses=0; docs/SPRITE_MAP.md; commit e116af3"
+  },
+  {
+   "id": "gallery1",
+   "title": "Galerij v1 (manifest + HTML + server :8000)",
+   "state": "done",
+   "evidence": "gallery/manifest.json = 1234 items; python3 -m http.server 8000 (PID 9560); commits 7695407"
+  },
+  {
+   "id": "title1",
+   "title": "Titel-screen composite v1 (geleverd)",
+   "state": "done",
+   "evidence": "extracted/assets/composed/title_screen.png (512x448, t28-cfg); CSV BG-TITLE-SCREEN; oogcheck: structuur ok, logo gescheurd"
+  },
+  {
+   "id": "battle1",
+   "title": "Battle-kandidaten entry0 (afgelopen: alle torn)",
+   "state": "done",
+   "evidence": "b1_*/b2_*/t31-t39 allemaal afgekeurd; byte-format-varianten uitgesloten; niet geleverd"
+  },
+  {
+   "id": "rootcause",
+   "title": "Root-cause ronde: lagen/clobber/queue/staties",
+   "state": "done",
+   "evidence": "TM=$17; BGMODE eind=$01; $94B9-clobber woorden 648-655/672-679/704-927 + 1536-1631; id39/id38=$C0:4280/4600 SRAM (geen grafiek); state4 geen statische (A=0→BEQ); $917C/$91FD=gradiënt→$7EC400→CGRAM"
+  },
+  {
+   "id": "grayproof",
+   "title": "Grijs-bewijs: decoders + kaart-leesbaarheid",
+   "state": "done",
+   "evidence": "t49 (b33-copyright leesbaar), t51 (BG2-kaartblok leesbaar, twee kolommen); t48/t50 betroffen ANDERE ROM-regio's (64KB), niet de blob-bestsanden; blob-sheets (t60/t64) = gestreept — decoder decode_tile identiek aan tile_sheet_png (byte-repro)"
+  },
+  {
+   "id": "gradient",
+   "title": "$91FD-gradiënt simuleren -> echte CGRAM-paletten",
+   "state": "done",
+   "evidence": "$289034/289056-blender gedisassembleerd (file0x141034): EE=doelrij, F0/F2=bronrij (tabel $28:9824), E0=0=kopie, E0=1..31=lerp met $916C-tabel (t31=identiteit→vol). Titel-sequentie: boot $8BE9 rij0←64/rij1←65; $86DB $9593 rij6/7←73; hoofdfase $8C25 rij1←72, $8C38 rij0=blend(64→72,$0532), $8E7D rij6←78/rij7←79. Getest in t52: groen/roze/goud kloppen met referentie."
+  },
+  {
+   "id": "window",
+   "title": "Vensterpositie BG1/BG2 (VOFS + $052A)",
+   "state": "done",
+   "evidence": "$9705: VOFS1=$051C+$052A=$10+0=+16px (rij+2), VOFS2=$FFF0+0=-16px (rij-2); $052A=0 in hoofdfase ($89BD STZ na blink $89AD∈{0,2}). HOFS=$0114 onaangeroerd=0. $0150=fixed color (COLDATA via $8176→$2132), GEEN window. $014C/$014E=CGSWSEL/CGADSUB ($887D-flush)."
+  },
+  {
+   "id": "tn10",
+   "title": "Tilemap-tenantheid + pools + clobber gecorrigeerd (byte-geverifieerd)",
+   "state": "done",
+   "evidence": "10-bit tn=w&0x3FF (BG-tilemap bits0-9): logo=513-765->b34, blok=257-431->b33, tekst=144-233->b32. Pools absoluut tn*32 (id32/33/34->w$0000/1000/2000 = bytes $0000/$2000/$4000, $9463 raw bevestigd; $2116=wordadres). Clobber=$94C3-loop X=$0510..$058F (woorden648-711) + $9532 via $9511(X=$0580,bnd$0740 -> woorden704-927) + $951C(X=$0C00,bnd$0CC0 -> woorden1536-1631=BG2 r16-18); onderste tekst r23-26 BLIJFT (issue3=BG1-kaarttekst). NMI=$83BC (vector file0x7FEA); jumptable $83DE; mode4->$8655 $06xx-flush, $01xx-flush=$00887D; $8A:$004=4-byte tabel, records [x:i16][y:i16][tileattr:u16] t/m x=$7FFF, E0=$70/E2=-33, 11 delen; tile=ta&$01FF. LZ-bronnen: id33=$2C:E21A, id34=$2B:8000 (table $2F:8000+id*3), dec_lz identiek aan blob-bestsanden."
+  },
+  {
+   "id": "title2",
+   "title": "Titel composite v2/v3 (paletten+venster+logo) -> gallery",
+   "state": "active",
+   "evidence": "Geleverd: t52 als extracted/assets/composed/title_screen.png (manifest 1234). Iteraties t63/t65/t66a: 10-bit tn gefikst, letters=MIGHTY/MORPHIN via BG2-blok b33 leesbaar (t69), copyright onderaan via BG1 r23-26. OPEN: horizontale strepen in b32/b33-glyfcontent (b33-blob-sheet = gestreept, deinterleave/byteswap faalde); logo b34 nog torn; kleuren static/cyan af; FIGHTING-positie."
+  },
+  {
+   "id": "battle0",
+   "title": "Entry0 gevechts-achtergrond composite leveren",
+   "state": "todo",
+   "evidence": ""
+  },
+  {
+   "id": "allbg",
+   "title": "Alle achtergronden als echte composed items in galerij",
+   "state": "todo",
+   "evidence": ""
+  },
+  {
+   "id": "replace",
+   "title": "Sprites vervangen (einddoel)",
+   "state": "todo",
+   "evidence": ""
+  }
+ ],
+ "counts": {
+  "done": 12,
+  "active": 1,
+  "todo": 3
+ },
+ "artifacts": {
+  "composed": {
+   "count": 1,
+   "files": [
+    {
+     "path": "extracted/assets/composed/title_screen.png",
+     "mtime": 1798049177,
+     "bytes": 14458
+    }
+   ]
+  },
+  "sprites": {
+   "count": 924,
+   "files": [
+    {
+     "path": "extracted/assets/sprites/MOD-88-004.png",
+     "mtime": 1797818760,
+     "bytes": 2534
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-008.png",
+     "mtime": 1797818760,
+     "bytes": 2533
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-00C.png",
+     "mtime": 1797818760,
+     "bytes": 2480
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-010.png",
+     "mtime": 1797818760,
+     "bytes": 2198
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-014.png",
+     "mtime": 1797818760,
+     "bytes": 1929
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-018.png",
+     "mtime": 1797818760,
+     "bytes": 2379
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-01C.png",
+     "mtime": 1797818760,
+     "bytes": 2191
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-020.png",
+     "mtime": 1797818760,
+     "bytes": 2097
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-024.png",
+     "mtime": 1797818760,
+     "bytes": 2258
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-028.png",
+     "mtime": 1797818760,
+     "bytes": 2171
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-02C.png",
+     "mtime": 1797818760,
+     "bytes": 2255
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-030.png",
+     "mtime": 1797818760,
+     "bytes": 2364
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-034.png",
+     "mtime": 1797818760,
+     "bytes": 2450
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-038.png",
+     "mtime": 1797818761,
+     "bytes": 2383
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-03C.png",
+     "mtime": 1797818761,
+     "bytes": 2168
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-040.png",
+     "mtime": 1797818761,
+     "bytes": 2316
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-044.png",
+     "mtime": 1797818761,
+     "bytes": 2314
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-048.png",
+     "mtime": 1797818761,
+     "bytes": 2253
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-04C.png",
+     "mtime": 1797818761,
+     "bytes": 1906
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-050.png",
+     "mtime": 1797818761,
+     "bytes": 2030
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-054.png",
+     "mtime": 1797818761,
+     "bytes": 1995
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-058.png",
+     "mtime": 1797818761,
+     "bytes": 2435
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-05C.png",
+     "mtime": 1797818761,
+     "bytes": 2745
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-060.png",
+     "mtime": 1797818761,
+     "bytes": 2280
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-064.png",
+     "mtime": 1797818762,
+     "bytes": 2747
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-068.png",
+     "mtime": 1797818762,
+     "bytes": 2593
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-06C.png",
+     "mtime": 1797818762,
+     "bytes": 2935
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-070.png",
+     "mtime": 1797818762,
+     "bytes": 3452
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-074.png",
+     "mtime": 1797818762,
+     "bytes": 2643
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-078.png",
+     "mtime": 1797818762,
+     "bytes": 2329
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-07C.png",
+     "mtime": 1797818762,
+     "bytes": 1856
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-080.png",
+     "mtime": 1797818762,
+     "bytes": 2285
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-084.png",
+     "mtime": 1797818762,
+     "bytes": 2101
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-088.png",
+     "mtime": 1797818762,
+     "bytes": 2354
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-08C.png",
+     "mtime": 1797818762,
+     "bytes": 2174
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-090.png",
+     "mtime": 1797818762,
+     "bytes": 2389
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-094.png",
+     "mtime": 1797818763,
+     "bytes": 2463
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-098.png",
+     "mtime": 1797818763,
+     "bytes": 1975
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-09C.png",
+     "mtime": 1797818763,
+     "bytes": 2363
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0A0.png",
+     "mtime": 1797818763,
+     "bytes": 2323
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0A4.png",
+     "mtime": 1797818763,
+     "bytes": 2577
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0A8.png",
+     "mtime": 1797818763,
+     "bytes": 2997
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0AC.png",
+     "mtime": 1797818763,
+     "bytes": 2203
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0B0.png",
+     "mtime": 1797818763,
+     "bytes": 2170
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0B4.png",
+     "mtime": 1797818763,
+     "bytes": 2331
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0B8.png",
+     "mtime": 1797818763,
+     "bytes": 2187
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0BC.png",
+     "mtime": 1797818763,
+     "bytes": 2220
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0C0.png",
+     "mtime": 1797818763,
+     "bytes": 2476
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0C4.png",
+     "mtime": 1797818764,
+     "bytes": 2389
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0C8.png",
+     "mtime": 1797818764,
+     "bytes": 2263
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0CC.png",
+     "mtime": 1797818764,
+     "bytes": 2089
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0D0.png",
+     "mtime": 1797818764,
+     "bytes": 2571
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0D4.png",
+     "mtime": 1797818764,
+     "bytes": 3309
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0D8.png",
+     "mtime": 1797818764,
+     "bytes": 2589
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0DC.png",
+     "mtime": 1797818764,
+     "bytes": 2349
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0E0.png",
+     "mtime": 1797818764,
+     "bytes": 2664
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0E4.png",
+     "mtime": 1797818764,
+     "bytes": 2542
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0E8.png",
+     "mtime": 1797818764,
+     "bytes": 2435
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0EC.png",
+     "mtime": 1797818764,
+     "bytes": 2358
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0F0.png",
+     "mtime": 1797818764,
+     "bytes": 2084
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0F4.png",
+     "mtime": 1797818765,
+     "bytes": 2714
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0F8.png",
+     "mtime": 1797818765,
+     "bytes": 2506
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-0FC.png",
+     "mtime": 1797818765,
+     "bytes": 2423
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-100.png",
+     "mtime": 1797818765,
+     "bytes": 2366
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-104.png",
+     "mtime": 1797818765,
+     "bytes": 2239
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-108.png",
+     "mtime": 1797818765,
+     "bytes": 1758
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-10C.png",
+     "mtime": 1797818765,
+     "bytes": 2449
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-110.png",
+     "mtime": 1797818765,
+     "bytes": 2118
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-114.png",
+     "mtime": 1797818765,
+     "bytes": 2119
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-118.png",
+     "mtime": 1797818765,
+     "bytes": 2117
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-11C.png",
+     "mtime": 1797818765,
+     "bytes": 2137
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-120.png",
+     "mtime": 1797818766,
+     "bytes": 1992
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-124.png",
+     "mtime": 1797818766,
+     "bytes": 1985
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-128.png",
+     "mtime": 1797818766,
+     "bytes": 1977
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-12C.png",
+     "mtime": 1797818766,
+     "bytes": 1983
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-130.png",
+     "mtime": 1797818766,
+     "bytes": 1715
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-134.png",
+     "mtime": 1797818766,
+     "bytes": 1983
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-138.png",
+     "mtime": 1797818766,
+     "bytes": 1817
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-13C.png",
+     "mtime": 1797818766,
+     "bytes": 2013
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-140.png",
+     "mtime": 1797818766,
+     "bytes": 2792
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-144.png",
+     "mtime": 1797818766,
+     "bytes": 2378
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-148.png",
+     "mtime": 1797818767,
+     "bytes": 2359
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-14C.png",
+     "mtime": 1797818767,
+     "bytes": 2509
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-150.png",
+     "mtime": 1797818767,
+     "bytes": 2694
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-154.png",
+     "mtime": 1797818767,
+     "bytes": 2494
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-158.png",
+     "mtime": 1797818767,
+     "bytes": 2413
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-15C.png",
+     "mtime": 1797818767,
+     "bytes": 359
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-160.png",
+     "mtime": 1797818767,
+     "bytes": 320
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-164.png",
+     "mtime": 1797818767,
+     "bytes": 269
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-168.png",
+     "mtime": 1797818767,
+     "bytes": 209
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-16C.png",
+     "mtime": 1797818767,
+     "bytes": 2439
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-170.png",
+     "mtime": 1797818767,
+     "bytes": 2094
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-174.png",
+     "mtime": 1797818767,
+     "bytes": 2078
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-178.png",
+     "mtime": 1797818768,
+     "bytes": 2003
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-17C.png",
+     "mtime": 1797818768,
+     "bytes": 2447
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-180.png",
+     "mtime": 1797818768,
+     "bytes": 2317
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-184.png",
+     "mtime": 1797818768,
+     "bytes": 2394
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-188.png",
+     "mtime": 1797818768,
+     "bytes": 2520
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-18C.png",
+     "mtime": 1797818768,
+     "bytes": 2285
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-190.png",
+     "mtime": 1797818768,
+     "bytes": 2451
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1C0.png",
+     "mtime": 1797818768,
+     "bytes": 2360
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1C4.png",
+     "mtime": 1797818768,
+     "bytes": 2338
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1C8.png",
+     "mtime": 1797818768,
+     "bytes": 2309
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1CC.png",
+     "mtime": 1797818768,
+     "bytes": 2057
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1D0.png",
+     "mtime": 1797818769,
+     "bytes": 1851
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1D4.png",
+     "mtime": 1797818769,
+     "bytes": 2218
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1D8.png",
+     "mtime": 1797818769,
+     "bytes": 2053
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1DC.png",
+     "mtime": 1797818769,
+     "bytes": 1923
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1E0.png",
+     "mtime": 1797818769,
+     "bytes": 1964
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1E4.png",
+     "mtime": 1797818769,
+     "bytes": 1889
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1E8.png",
+     "mtime": 1797818769,
+     "bytes": 2215
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1EC.png",
+     "mtime": 1797818769,
+     "bytes": 2315
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1F0.png",
+     "mtime": 1797818769,
+     "bytes": 2364
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1F4.png",
+     "mtime": 1797818769,
+     "bytes": 2323
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1F8.png",
+     "mtime": 1797818769,
+     "bytes": 1999
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-1FC.png",
+     "mtime": 1797818769,
+     "bytes": 2375
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-200.png",
+     "mtime": 1797818770,
+     "bytes": 2386
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-204.png",
+     "mtime": 1797818770,
+     "bytes": 1917
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-208.png",
+     "mtime": 1797818770,
+     "bytes": 1932
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-20C.png",
+     "mtime": 1797818770,
+     "bytes": 1880
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-210.png",
+     "mtime": 1797818770,
+     "bytes": 2020
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-214.png",
+     "mtime": 1797818770,
+     "bytes": 2449
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-218.png",
+     "mtime": 1797818770,
+     "bytes": 2456
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-21C.png",
+     "mtime": 1797818770,
+     "bytes": 2682
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-220.png",
+     "mtime": 1797818770,
+     "bytes": 2638
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-224.png",
+     "mtime": 1797818770,
+     "bytes": 1987
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-228.png",
+     "mtime": 1797818770,
+     "bytes": 2559
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-22C.png",
+     "mtime": 1797818771,
+     "bytes": 2832
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-230.png",
+     "mtime": 1797818771,
+     "bytes": 2503
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-234.png",
+     "mtime": 1797818771,
+     "bytes": 2377
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-238.png",
+     "mtime": 1797818771,
+     "bytes": 2331
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-23C.png",
+     "mtime": 1797818771,
+     "bytes": 1922
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-240.png",
+     "mtime": 1797818771,
+     "bytes": 2067
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-244.png",
+     "mtime": 1797818771,
+     "bytes": 2233
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-248.png",
+     "mtime": 1797818771,
+     "bytes": 2196
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-24C.png",
+     "mtime": 1797818771,
+     "bytes": 2036
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-250.png",
+     "mtime": 1797818771,
+     "bytes": 2938
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-254.png",
+     "mtime": 1797818771,
+     "bytes": 2679
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-258.png",
+     "mtime": 1797818771,
+     "bytes": 2513
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-25C.png",
+     "mtime": 1797818772,
+     "bytes": 2004
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-260.png",
+     "mtime": 1797818772,
+     "bytes": 3131
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-264.png",
+     "mtime": 1797818772,
+     "bytes": 2743
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-268.png",
+     "mtime": 1797818772,
+     "bytes": 2528
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-26C.png",
+     "mtime": 1797818772,
+     "bytes": 1612
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-270.png",
+     "mtime": 1797818772,
+     "bytes": 2413
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-274.png",
+     "mtime": 1797818772,
+     "bytes": 2170
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-278.png",
+     "mtime": 1797818772,
+     "bytes": 1806
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-27C.png",
+     "mtime": 1797818772,
+     "bytes": 1861
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-280.png",
+     "mtime": 1797818772,
+     "bytes": 2273
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-284.png",
+     "mtime": 1797818772,
+     "bytes": 2226
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-288.png",
+     "mtime": 1797818772,
+     "bytes": 2335
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-28C.png",
+     "mtime": 1797818773,
+     "bytes": 2106
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-290.png",
+     "mtime": 1797818773,
+     "bytes": 1972
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-294.png",
+     "mtime": 1797818773,
+     "bytes": 2194
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-298.png",
+     "mtime": 1797818773,
+     "bytes": 2058
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-29C.png",
+     "mtime": 1797818773,
+     "bytes": 2171
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2A0.png",
+     "mtime": 1797818773,
+     "bytes": 2364
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2A4.png",
+     "mtime": 1797818773,
+     "bytes": 2375
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2A8.png",
+     "mtime": 1797818773,
+     "bytes": 2208
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2AC.png",
+     "mtime": 1797818773,
+     "bytes": 2093
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2B0.png",
+     "mtime": 1797818773,
+     "bytes": 2038
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2B4.png",
+     "mtime": 1797818773,
+     "bytes": 2072
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2B8.png",
+     "mtime": 1797818773,
+     "bytes": 2140
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2BC.png",
+     "mtime": 1797818774,
+     "bytes": 1710
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2C0.png",
+     "mtime": 1797818774,
+     "bytes": 1592
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2C4.png",
+     "mtime": 1797818774,
+     "bytes": 1725
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2C8.png",
+     "mtime": 1797818774,
+     "bytes": 2120
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2CC.png",
+     "mtime": 1797818774,
+     "bytes": 2252
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2D0.png",
+     "mtime": 1797818774,
+     "bytes": 2477
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2D4.png",
+     "mtime": 1797818774,
+     "bytes": 2425
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2D8.png",
+     "mtime": 1797818774,
+     "bytes": 2313
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2DC.png",
+     "mtime": 1797818774,
+     "bytes": 2272
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2E0.png",
+     "mtime": 1797818774,
+     "bytes": 1853
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2E4.png",
+     "mtime": 1797818774,
+     "bytes": 2005
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2E8.png",
+     "mtime": 1797818775,
+     "bytes": 1991
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2EC.png",
+     "mtime": 1797818775,
+     "bytes": 2021
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2F0.png",
+     "mtime": 1797818775,
+     "bytes": 1990
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2F4.png",
+     "mtime": 1797818775,
+     "bytes": 1707
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2F8.png",
+     "mtime": 1797818775,
+     "bytes": 1730
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-2FC.png",
+     "mtime": 1797818775,
+     "bytes": 1706
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-300.png",
+     "mtime": 1797818775,
+     "bytes": 1699
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-304.png",
+     "mtime": 1797818775,
+     "bytes": 2238
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-308.png",
+     "mtime": 1797818775,
+     "bytes": 1498
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-30C.png",
+     "mtime": 1797818775,
+     "bytes": 1900
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-310.png",
+     "mtime": 1797818776,
+     "bytes": 1520
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-314.png",
+     "mtime": 1797818776,
+     "bytes": 2348
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-318.png",
+     "mtime": 1797818776,
+     "bytes": 2104
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-31C.png",
+     "mtime": 1797818776,
+     "bytes": 1847
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-320.png",
+     "mtime": 1797818776,
+     "bytes": 2664
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-324.png",
+     "mtime": 1797818776,
+     "bytes": 2217
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-328.png",
+     "mtime": 1797818776,
+     "bytes": 2244
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-32C.png",
+     "mtime": 1797818776,
+     "bytes": 2280
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-330.png",
+     "mtime": 1797818776,
+     "bytes": 2138
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-334.png",
+     "mtime": 1797818776,
+     "bytes": 1967
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-338.png",
+     "mtime": 1797818776,
+     "bytes": 1657
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-33C.png",
+     "mtime": 1797818776,
+     "bytes": 1754
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-340.png",
+     "mtime": 1797818777,
+     "bytes": 2172
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-344.png",
+     "mtime": 1797818777,
+     "bytes": 2195
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-348.png",
+     "mtime": 1797818777,
+     "bytes": 2358
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-34C.png",
+     "mtime": 1797818777,
+     "bytes": 2384
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-350.png",
+     "mtime": 1797818777,
+     "bytes": 3038
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-354.png",
+     "mtime": 1797818777,
+     "bytes": 2566
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-358.png",
+     "mtime": 1797818777,
+     "bytes": 2557
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-35C.png",
+     "mtime": 1797818777,
+     "bytes": 3113
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-360.png",
+     "mtime": 1797818777,
+     "bytes": 2671
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-364.png",
+     "mtime": 1797818777,
+     "bytes": 2671
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-368.png",
+     "mtime": 1797818777,
+     "bytes": 655
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-36C.png",
+     "mtime": 1797818777,
+     "bytes": 625
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-380.png",
+     "mtime": 1797818778,
+     "bytes": 1649
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-384.png",
+     "mtime": 1797818778,
+     "bytes": 1576
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-388.png",
+     "mtime": 1797818778,
+     "bytes": 1609
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-38C.png",
+     "mtime": 1797818778,
+     "bytes": 1558
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-390.png",
+     "mtime": 1797818778,
+     "bytes": 1507
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-394.png",
+     "mtime": 1797818778,
+     "bytes": 1590
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-398.png",
+     "mtime": 1797818778,
+     "bytes": 1500
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-39C.png",
+     "mtime": 1797818778,
+     "bytes": 1695
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3A0.png",
+     "mtime": 1797818778,
+     "bytes": 1592
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3A4.png",
+     "mtime": 1797818778,
+     "bytes": 1366
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3A8.png",
+     "mtime": 1797818778,
+     "bytes": 1762
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3AC.png",
+     "mtime": 1797818779,
+     "bytes": 1961
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3B0.png",
+     "mtime": 1797818779,
+     "bytes": 2511
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3B4.png",
+     "mtime": 1797818779,
+     "bytes": 1934
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3B8.png",
+     "mtime": 1797818779,
+     "bytes": 1884
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3BC.png",
+     "mtime": 1797818779,
+     "bytes": 1571
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3C0.png",
+     "mtime": 1797818779,
+     "bytes": 1840
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3C4.png",
+     "mtime": 1797818779,
+     "bytes": 2158
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3C8.png",
+     "mtime": 1797818779,
+     "bytes": 1738
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3CC.png",
+     "mtime": 1797818779,
+     "bytes": 2262
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3D0.png",
+     "mtime": 1797818779,
+     "bytes": 1628
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3D4.png",
+     "mtime": 1797818779,
+     "bytes": 1842
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3D8.png",
+     "mtime": 1797818779,
+     "bytes": 2137
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3DC.png",
+     "mtime": 1797818779,
+     "bytes": 2319
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3E0.png",
+     "mtime": 1797818780,
+     "bytes": 2433
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3E4.png",
+     "mtime": 1797818780,
+     "bytes": 281
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3E8.png",
+     "mtime": 1797818780,
+     "bytes": 317
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3EC.png",
+     "mtime": 1797818780,
+     "bytes": 375
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3F0.png",
+     "mtime": 1797818780,
+     "bytes": 878
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3F4.png",
+     "mtime": 1797818780,
+     "bytes": 934
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3F8.png",
+     "mtime": 1797818780,
+     "bytes": 1006
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-3FC.png",
+     "mtime": 1797818780,
+     "bytes": 1147
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-400.png",
+     "mtime": 1797818780,
+     "bytes": 1061
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-404.png",
+     "mtime": 1797818780,
+     "bytes": 889
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-408.png",
+     "mtime": 1797818780,
+     "bytes": 936
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-40C.png",
+     "mtime": 1797818780,
+     "bytes": 286
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-410.png",
+     "mtime": 1797818781,
+     "bytes": 314
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-414.png",
+     "mtime": 1797818781,
+     "bytes": 1479
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-41C.png",
+     "mtime": 1797818781,
+     "bytes": 1555
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-420.png",
+     "mtime": 1797818781,
+     "bytes": 362
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-424.png",
+     "mtime": 1797818781,
+     "bytes": 2662
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-428.png",
+     "mtime": 1797818781,
+     "bytes": 2497
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-42C.png",
+     "mtime": 1797818781,
+     "bytes": 1734
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-88-430.png",
+     "mtime": 1797818781,
+     "bytes": 1781
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-004.png",
+     "mtime": 1797818782,
+     "bytes": 2578
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-008.png",
+     "mtime": 1797818782,
+     "bytes": 2523
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-00C.png",
+     "mtime": 1797818782,
+     "bytes": 2545
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-010.png",
+     "mtime": 1797818782,
+     "bytes": 2312
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-014.png",
+     "mtime": 1797818782,
+     "bytes": 2052
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-018.png",
+     "mtime": 1797818783,
+     "bytes": 2414
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-01C.png",
+     "mtime": 1797818783,
+     "bytes": 2494
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-020.png",
+     "mtime": 1797818783,
+     "bytes": 2515
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-024.png",
+     "mtime": 1797818783,
+     "bytes": 2033
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-028.png",
+     "mtime": 1797818783,
+     "bytes": 2455
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-02C.png",
+     "mtime": 1797818783,
+     "bytes": 2006
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-030.png",
+     "mtime": 1797818783,
+     "bytes": 3100
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-034.png",
+     "mtime": 1797818783,
+     "bytes": 3093
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-038.png",
+     "mtime": 1797818783,
+     "bytes": 2890
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-03C.png",
+     "mtime": 1797818783,
+     "bytes": 2808
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-040.png",
+     "mtime": 1797818783,
+     "bytes": 3315
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-044.png",
+     "mtime": 1797818783,
+     "bytes": 2477
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-048.png",
+     "mtime": 1797818784,
+     "bytes": 2842
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-04C.png",
+     "mtime": 1797818784,
+     "bytes": 2910
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-050.png",
+     "mtime": 1797818784,
+     "bytes": 2117
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-054.png",
+     "mtime": 1797818784,
+     "bytes": 2647
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-058.png",
+     "mtime": 1797818784,
+     "bytes": 2862
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-05C.png",
+     "mtime": 1797818784,
+     "bytes": 2559
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-060.png",
+     "mtime": 1797818784,
+     "bytes": 2641
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-064.png",
+     "mtime": 1797818784,
+     "bytes": 2654
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-068.png",
+     "mtime": 1797818784,
+     "bytes": 2607
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-06C.png",
+     "mtime": 1797818784,
+     "bytes": 2635
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-070.png",
+     "mtime": 1797818784,
+     "bytes": 2165
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-074.png",
+     "mtime": 1797818785,
+     "bytes": 2848
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-078.png",
+     "mtime": 1797818785,
+     "bytes": 2868
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-07C.png",
+     "mtime": 1797818785,
+     "bytes": 2628
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-080.png",
+     "mtime": 1797818785,
+     "bytes": 2482
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-084.png",
+     "mtime": 1797818785,
+     "bytes": 2080
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-088.png",
+     "mtime": 1797818785,
+     "bytes": 2197
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-08C.png",
+     "mtime": 1797818785,
+     "bytes": 2316
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-090.png",
+     "mtime": 1797818785,
+     "bytes": 2255
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-094.png",
+     "mtime": 1797818785,
+     "bytes": 2221
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-098.png",
+     "mtime": 1797818785,
+     "bytes": 2000
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-09C.png",
+     "mtime": 1797818785,
+     "bytes": 2695
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0A0.png",
+     "mtime": 1797818785,
+     "bytes": 2505
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0A4.png",
+     "mtime": 1797818786,
+     "bytes": 2300
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0A8.png",
+     "mtime": 1797818786,
+     "bytes": 2393
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0AC.png",
+     "mtime": 1797818786,
+     "bytes": 2460
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0B0.png",
+     "mtime": 1797818786,
+     "bytes": 2535
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0B4.png",
+     "mtime": 1797818786,
+     "bytes": 2498
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0B8.png",
+     "mtime": 1797818786,
+     "bytes": 2654
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0BC.png",
+     "mtime": 1797818786,
+     "bytes": 2523
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0C0.png",
+     "mtime": 1797818786,
+     "bytes": 2943
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0C4.png",
+     "mtime": 1797818786,
+     "bytes": 2212
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0C8.png",
+     "mtime": 1797818786,
+     "bytes": 2037
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0CC.png",
+     "mtime": 1797818786,
+     "bytes": 2626
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0D0.png",
+     "mtime": 1797818787,
+     "bytes": 2718
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0D4.png",
+     "mtime": 1797818787,
+     "bytes": 2390
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0D8.png",
+     "mtime": 1797818787,
+     "bytes": 2261
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0DC.png",
+     "mtime": 1797818787,
+     "bytes": 2303
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0E0.png",
+     "mtime": 1797818787,
+     "bytes": 2119
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0E4.png",
+     "mtime": 1797818787,
+     "bytes": 2613
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0E8.png",
+     "mtime": 1797818787,
+     "bytes": 2469
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0EC.png",
+     "mtime": 1797818787,
+     "bytes": 2237
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0F0.png",
+     "mtime": 1797818787,
+     "bytes": 2095
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0F4.png",
+     "mtime": 1797818787,
+     "bytes": 2260
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0F8.png",
+     "mtime": 1797818787,
+     "bytes": 2571
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-0FC.png",
+     "mtime": 1797818787,
+     "bytes": 2548
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-100.png",
+     "mtime": 1797818788,
+     "bytes": 2038
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-104.png",
+     "mtime": 1797818788,
+     "bytes": 2414
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-108.png",
+     "mtime": 1797818788,
+     "bytes": 2897
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-10C.png",
+     "mtime": 1797818788,
+     "bytes": 3699
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-110.png",
+     "mtime": 1797818788,
+     "bytes": 3650
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-114.png",
+     "mtime": 1797818788,
+     "bytes": 3505
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-118.png",
+     "mtime": 1797818788,
+     "bytes": 3570
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-11C.png",
+     "mtime": 1797818788,
+     "bytes": 2580
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-120.png",
+     "mtime": 1797818788,
+     "bytes": 2927
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-124.png",
+     "mtime": 1797818788,
+     "bytes": 2812
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-128.png",
+     "mtime": 1797818788,
+     "bytes": 2808
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-12C.png",
+     "mtime": 1797818788,
+     "bytes": 2776
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-130.png",
+     "mtime": 1797818789,
+     "bytes": 2968
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-134.png",
+     "mtime": 1797818789,
+     "bytes": 2960
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-138.png",
+     "mtime": 1797818789,
+     "bytes": 2853
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-13C.png",
+     "mtime": 1797818789,
+     "bytes": 2780
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-140.png",
+     "mtime": 1797818789,
+     "bytes": 2474
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-144.png",
+     "mtime": 1797818789,
+     "bytes": 2463
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-148.png",
+     "mtime": 1797818789,
+     "bytes": 2434
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-14C.png",
+     "mtime": 1797818789,
+     "bytes": 2599
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-150.png",
+     "mtime": 1797818789,
+     "bytes": 2557
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-154.png",
+     "mtime": 1797818789,
+     "bytes": 2443
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-158.png",
+     "mtime": 1797818789,
+     "bytes": 2396
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-15C.png",
+     "mtime": 1797818789,
+     "bytes": 2287
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-160.png",
+     "mtime": 1797818790,
+     "bytes": 1977
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-164.png",
+     "mtime": 1797818790,
+     "bytes": 2179
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-168.png",
+     "mtime": 1797818790,
+     "bytes": 2272
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-16C.png",
+     "mtime": 1797818790,
+     "bytes": 1901
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-170.png",
+     "mtime": 1797818790,
+     "bytes": 1828
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-174.png",
+     "mtime": 1797818790,
+     "bytes": 2022
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-178.png",
+     "mtime": 1797818790,
+     "bytes": 2429
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-17C.png",
+     "mtime": 1797818790,
+     "bytes": 2487
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-180.png",
+     "mtime": 1797818790,
+     "bytes": 2507
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-184.png",
+     "mtime": 1797818790,
+     "bytes": 2394
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-188.png",
+     "mtime": 1797818790,
+     "bytes": 2928
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-18C.png",
+     "mtime": 1797818790,
+     "bytes": 1560
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-190.png",
+     "mtime": 1797818791,
+     "bytes": 1582
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-194.png",
+     "mtime": 1797818791,
+     "bytes": 1552
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-198.png",
+     "mtime": 1797818791,
+     "bytes": 1603
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-19C.png",
+     "mtime": 1797818791,
+     "bytes": 2564
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1A0.png",
+     "mtime": 1797818791,
+     "bytes": 2636
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1A4.png",
+     "mtime": 1797818791,
+     "bytes": 2549
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1A8.png",
+     "mtime": 1797818791,
+     "bytes": 2611
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1AC.png",
+     "mtime": 1797818791,
+     "bytes": 2550
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1B0.png",
+     "mtime": 1797818791,
+     "bytes": 2563
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1B4.png",
+     "mtime": 1797818791,
+     "bytes": 2325
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1B8.png",
+     "mtime": 1797818791,
+     "bytes": 2284
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1BC.png",
+     "mtime": 1797818791,
+     "bytes": 2325
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1C0.png",
+     "mtime": 1797818792,
+     "bytes": 2264
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1C4.png",
+     "mtime": 1797818792,
+     "bytes": 1794
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1C8.png",
+     "mtime": 1797818792,
+     "bytes": 149
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1CC.png",
+     "mtime": 1797818792,
+     "bytes": 188
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1D0.png",
+     "mtime": 1797818792,
+     "bytes": 306
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1D4.png",
+     "mtime": 1797818792,
+     "bytes": 192
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1D8.png",
+     "mtime": 1797818792,
+     "bytes": 202
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1DC.png",
+     "mtime": 1797818792,
+     "bytes": 304
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1E0.png",
+     "mtime": 1797818792,
+     "bytes": 216
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1E4.png",
+     "mtime": 1797818792,
+     "bytes": 198
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1E8.png",
+     "mtime": 1797818792,
+     "bytes": 315
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1EC.png",
+     "mtime": 1797818792,
+     "bytes": 2115
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1F0.png",
+     "mtime": 1797818793,
+     "bytes": 2607
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1F4.png",
+     "mtime": 1797818793,
+     "bytes": 2140
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-1F8.png",
+     "mtime": 1797818793,
+     "bytes": 2477
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-210.png",
+     "mtime": 1797818793,
+     "bytes": 3586
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-214.png",
+     "mtime": 1797818793,
+     "bytes": 3543
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-218.png",
+     "mtime": 1797818793,
+     "bytes": 3531
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-21C.png",
+     "mtime": 1797818793,
+     "bytes": 3514
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-220.png",
+     "mtime": 1797818793,
+     "bytes": 3339
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-224.png",
+     "mtime": 1797818793,
+     "bytes": 3137
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-228.png",
+     "mtime": 1797818793,
+     "bytes": 3534
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-22C.png",
+     "mtime": 1797818794,
+     "bytes": 3345
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-230.png",
+     "mtime": 1797818794,
+     "bytes": 3256
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-234.png",
+     "mtime": 1797818794,
+     "bytes": 3466
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-238.png",
+     "mtime": 1797818794,
+     "bytes": 3115
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-23C.png",
+     "mtime": 1797818794,
+     "bytes": 3250
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-240.png",
+     "mtime": 1797818794,
+     "bytes": 3228
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-244.png",
+     "mtime": 1797818794,
+     "bytes": 4009
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-248.png",
+     "mtime": 1797818794,
+     "bytes": 2699
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-24C.png",
+     "mtime": 1797818794,
+     "bytes": 3829
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-250.png",
+     "mtime": 1797818794,
+     "bytes": 3041
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-254.png",
+     "mtime": 1797818795,
+     "bytes": 3298
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-258.png",
+     "mtime": 1797818795,
+     "bytes": 3517
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-25C.png",
+     "mtime": 1797818795,
+     "bytes": 2713
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-260.png",
+     "mtime": 1797818795,
+     "bytes": 3591
+    },
+    {
+     "path": "extracted/assets/sprites/MOD-89-264.png",
+     "mtime": 1797818795,
+     "bytes": 2941
+    }
+   ]
+  },
+  "static_hud": {
+   "count": 21,
+   "files": [
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-100.png",
+     "mtime": 1797818851,
+     "bytes": 4475
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-104.png",
+     "mtime": 1797818851,
+     "bytes": 1916
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-108.png",
+     "mtime": 1797818851,
+     "bytes": 5081
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-10C.png",
+     "mtime": 1797818851,
+     "bytes": 5289
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-110.png",
+     "mtime": 1797818851,
+     "bytes": 4521
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-114.png",
+     "mtime": 1797818851,
+     "bytes": 4561
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-118.png",
+     "mtime": 1797818851,
+     "bytes": 2808
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-11C.png",
+     "mtime": 1797818851,
+     "bytes": 5405
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-120.png",
+     "mtime": 1797818851,
+     "bytes": 4535
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-124.png",
+     "mtime": 1797818851,
+     "bytes": 4591
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-128.png",
+     "mtime": 1797818851,
+     "bytes": 1895
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-12C.png",
+     "mtime": 1797818851,
+     "bytes": 5024
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-130.png",
+     "mtime": 1797818851,
+     "bytes": 5017
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-134.png",
+     "mtime": 1797818851,
+     "bytes": 1494
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-138.png",
+     "mtime": 1797818851,
+     "bytes": 3633
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-13C.png",
+     "mtime": 1797818851,
+     "bytes": 3599
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-160.png",
+     "mtime": 1797818851,
+     "bytes": 6132
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-190.png",
+     "mtime": 1797818851,
+     "bytes": 1675
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-198.png",
+     "mtime": 1797818851,
+     "bytes": 1022
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-1C8.png",
+     "mtime": 1797818851,
+     "bytes": 2755
+    },
+    {
+     "path": "extracted/assets/static_hud/STAT-8A-1CC.png",
+     "mtime": 1797818851,
+     "bytes": 2536
+    }
+   ]
+  },
+  "tilesets": {
+   "count": 7,
+   "files": [
+    {
+     "path": "extracted/assets/tilesets/blob-030.png",
+     "mtime": 1797818846,
+     "bytes": 534
+    },
+    {
+     "path": "extracted/assets/tilesets/blob-031.png",
+     "mtime": 1797818846,
+     "bytes": 442
+    },
+    {
+     "path": "extracted/assets/tilesets/blob-032.png",
+     "mtime": 1797818846,
+     "bytes": 6460
+    },
+    {
+     "path": "extracted/assets/tilesets/blob-033.png",
+     "mtime": 1797818846,
+     "bytes": 5749
+    },
+    {
+     "path": "extracted/assets/tilesets/blob-034.png",
+     "mtime": 1797818846,
+     "bytes": 7360
+    },
+    {
+     "path": "extracted/assets/tilesets/blob-036.png",
+     "mtime": 1797818846,
+     "bytes": 2477
+    },
+    {
+     "path": "extracted/assets/tilesets/blob-037.png",
+     "mtime": 1797818846,
+     "bytes": 4486
+    }
+   ]
+  },
+  "tilemaps": {
+   "count": 3,
+   "files": [
+    {
+     "path": "extracted/assets/tilemaps/blob-035.png",
+     "mtime": 1797818846,
+     "bytes": 5080
+    },
+    {
+     "path": "extracted/assets/tilemaps/blob-038.png",
+     "mtime": 1797818847,
+     "bytes": 13732
+    },
+    {
+     "path": "extracted/assets/tilemaps/blob-039.png",
+     "mtime": 1797818847,
+     "bytes": 7521
+    }
+   ]
+  }
+ },
+ "log": [
+  {
+   "ts": "2026-12-21",
+   "msg": "Galerij v1 live op poort 8000"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Titel v1 geleverd (t28); battle-kandidaten allemaal torn"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Root-cause: clobber + SRAM-queue + geen statische in state4"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Grijs-bewijs: b32/b33=tekst, b34=logo; decoder oké"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Live status-laag gestart (status.json + polling in gallery)"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Gradiënt-blender + venster/VOFS byte-geverifieerd; title v2 live in galerij (t52)"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "10-bit tn + pool-mapping + clobber-bereiken + NMI/flush + $8A:004-partlist byte-geverifieerd; letters MIGHTY/MORPHIN leesbaar in t69; strepen-glyfprobleem open"
+  }
+ ],
+ "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen."
+}

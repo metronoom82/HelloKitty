@@ -62,6 +62,35 @@
   .meta .id { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .meta .info { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #status { color: var(--muted); padding: 30px; text-align: center; }
+  /* Live voortgangspanel */
+  #live {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 16px; font-size: 13px;
+  }
+  #live h2 { margin: 0 0 8px; font-size: 15px; }
+  #live h2 .dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    margin-right: 6px; background: #666;
+  }
+  #live h2 .dot.on { background: #46d17a; box-shadow: 0 0 6px #46d17a; }
+  #live h2 .dot.off { background: #e05555; }
+  #live .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .chip { background: var(--panel2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+  .chip.done { border-color: #2e7d4f; color: #7ee2a8; }
+  .chip.active { border-color: #b07a1e; color: var(--accent); }
+  .chip.todo { color: var(--muted); }
+  #live table { width: 100%; border-collapse: collapse; }
+  #live td, #live th { text-align: left; padding: 4px 8px; border-top: 1px solid var(--border); vertical-align: top; }
+  #live th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  #live td.ev { color: var(--muted); font-size: 11.5px; word-break: break-word; }
+  #live .st { white-space: nowrap; font-weight: 600; }
+  #live .st.done { color: #7ee2a8; } #live .st.active { color: var(--accent); } #live .st.todo { color: var(--muted); }
+  #live-log { color: var(--muted); font-size: 12px; margin-top: 8px; max-height: 96px; overflow-y: auto; }
+  #live-log div { padding: 1px 0; }
+  #live .ts { color: var(--muted); opacity: .7; margin-right: 6px; }
+  #live .gen { color: var(--muted); font-size: 11.5px; margin-left: auto; }
+  #live details summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  #live .arts { font-size: 11.5px; color: var(--muted); max-height: 140px; overflow-y: auto; }
   /* Lightbox */
   #lightbox {
     position: fixed; inset: 0; z-index: 50; display: none;
@@ -107,6 +136,13 @@
   </div>
 </header>
 <main>
+  <section id="live">
+    <h2><span class="dot" id="live-dot"></span>Live voortgang <span class="gen" id="live-gen"></span></h2>
+    <div class="row" id="live-chips"></div>
+    <table id="live-steps"><thead><tr><th style="width:34px">#</th><th>Stap</th><th style="width:70px">Status</th><th>Bewijs</th></tr></thead><tbody></tbody></table>
+    <div id="live-log"></div>
+    <details><summary>Artefacten op schijf (mtime)</summary><div class="arts" id="live-arts"></div></details>
+  </section>
   <div id="status">Manifest laden…</div>
   <div class="grid" id="grid"></div>
 </main>
@@ -131,6 +167,7 @@ const TABS = [
   { key: "BG_TILESET",     label: "Achtergrond-tilesets" },
   { key: "BG_TILEMAP",     label: "Achtergrond-tilemaps" },
   { key: "BANK_SHEET",     label: "Bank-sheets (ruw)" },
+  { key: "BG_COMPOSED",    label: "Achtergronden (composed)" },
 ];
 let items = [], currentTab = "all", query = "", view = [], lbIndex = 0;
 
@@ -185,7 +222,9 @@ function renderGrid() {
     const thumb = document.createElement("div");
     thumb.className = "thumb" + (isAlpha(it) ? " alpha" : "");
     const img = document.createElement("img");
-    img.loading = "lazy"; img.src = it.file; img.alt = it.id;
+    img.loading = "lazy";
+    img.src = it.file + (imgVers.has(it.file) ? "?v=" + imgVers.get(it.file) : "");
+    img.alt = it.id;
     img.onerror = () => { card.style.display = "none"; };
     thumb.appendChild(img);
     const meta = document.createElement("div");
@@ -223,7 +262,7 @@ function closeLightbox() {
 function showLb() {
   const it = view[lbIndex];
   if (!it) return;
-  lbImg.src = it.file;
+  lbImg.src = it.file + (imgVers.has(it.file) ? "?v=" + imgVers.get(it.file) : "");
   lbImg.alt = it.id;
   lbStage.className = isAlpha(it) ? "alpha" : "";
   lbTitle.textContent = `${it.id}  —  ${metaLine(it)}`;
@@ -257,6 +296,106 @@ fetch("manifest.json")
   .catch(err => {
     statusEl.textContent = "Fout bij laden manifest.json: " + err;
   });
+
+/* ---------- Live status: status.json elke 5s, echte data ---------- */
+const liveDot = document.getElementById("live-dot");
+const liveGen = document.getElementById("live-gen");
+const liveChips = document.getElementById("live-chips");
+const liveStepsTb = document.querySelector("#live-steps tbody");
+const liveLog = document.getElementById("live-log");
+const liveArts = document.getElementById("live-arts");
+const imgVers = new Map();   // it.file -> mtime (voor cache-busting)
+let statusTick = 0, lastManifest = null;
+
+function artPath(file) { return file.replace(/^\.\.\//, ""); }  // "../extracted/.." -> "extracted/.."
+
+function renderStatus(st) {
+  liveGen.textContent = "gegenereerd " + st.generated + " UTC";
+  const ok = st.server && st.server.ok;
+  liveDot.className = "dot " + (ok ? "on" : "off");
+  liveChips.innerHTML = "";
+  const chips = [
+    ["server :8000 " + (ok ? "online" + (st.server.pid ? " (pid " + st.server.pid + ")" : "") : "OFFLINE"), ok ? "done" : "todo"],
+    ["done " + (st.counts.done || 0), "done"],
+    ["actief " + (st.counts.active || 0), "active"],
+    ["todo " + (st.counts.todo || 0), "todo"],
+    ["manifest " + items.length + " items", ""],
+  ];
+  for (const [txt, cls] of chips) {
+    const s = document.createElement("span");
+    s.className = "chip " + cls; s.textContent = txt;
+    liveChips.appendChild(s);
+  }
+  liveStepsTb.innerHTML = "";
+  (st.steps || []).forEach((s, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${i + 1}</td><td>${escapeHtml(s.title)}</td>` +
+      `<td class="st ${s.state}">${s.state}</td>` +
+      `<td class="ev">${escapeHtml(s.evidence || "—")}</td>`;
+    liveStepsTb.appendChild(tr);
+  });
+  liveLog.innerHTML = "";
+  (st.log || []).slice().reverse().forEach(l => {
+    const d = document.createElement("div");
+    d.innerHTML = `<span class="ts">${escapeHtml(l.ts)}</span>${escapeHtml(l.msg)}`;
+    liveLog.appendChild(d);
+  });
+  liveArts.innerHTML = "";
+  let n = 0;
+  for (const [g, grp] of Object.entries(st.artifacts || {})) {
+    const h = document.createElement("div");
+    h.textContent = `${g}: ${grp.count} bestanden`;
+    liveArts.appendChild(h);
+    for (const f of grp.files.slice(-40)) {
+      const d = document.createElement("div");
+      d.textContent = `  ${f.path} — ${new Date(f.mtime * 1000).toLocaleTimeString()} — ${f.bytes} B`;
+      liveArts.appendChild(d);
+      n++;
+    }
+  }
+  syncImages(st);
+}
+
+/* Nieuwe mtimes -> gallery-imgs verversen zonder reload */
+function syncImages(st) {
+  const byPath = new Map();
+  for (const grp of Object.values(st.artifacts || {}))
+    for (const f of grp.files) byPath.set(f.path, f.mtime);
+  let changed = false;
+  for (const it of items) {
+    const mt = byPath.get(artPath(it.file));
+    if (mt && imgVers.get(it.file) !== mt) { imgVers.set(it.file, mt); changed = true; }
+  }
+  if (changed && items.length) applyFilter();  // img.src wordt bij render opnieuw gezet
+}
+
+function pollStatus() {
+  fetch("status.json?t=" + Date.now())
+    .then(r => r.json())
+    .then(renderStatus)
+    .catch(err => {
+      liveDot.className = "dot off";
+      liveGen.textContent = "status.json onbereikbaar: " + err;
+    });
+  statusTick++;
+  if (statusTick % 6 === 0) {  // elke 30s manifest opnieuw (na build_gallery)
+    fetch("manifest.json?t=" + Date.now())
+      .then(r => r.text())
+      .then(txt => {
+        if (lastManifest !== null && txt !== lastManifest) {
+          try {
+            items = JSON.parse(txt).items;
+            buildTabs(); applyFilter();
+          } catch (e) { console.warn("manifest parse", e); }
+        }
+        lastManifest = txt;
+      })
+      .catch(() => {});
+  }
+}
+pollStatus();
+setInterval(pollStatus, 5000);
+
 </script>
 </body>
 </html>
