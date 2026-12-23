@@ -1,0 +1,132 @@
+{
+ "updated": "2026-12-23T19:40:00Z",
+ "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
+ "steps": [
+  {
+   "id": "rom",
+   "title": "ROM ontsluiten & bank-dissectie",
+   "state": "done",
+   "evidence": "rom/mmpr-fighting-edition-usa.sfc (1572864 B, MD5 bdfcd02f353bc9745dda4556fb7db08a); $0-$7FFFF=SNES $00-$0F, $140000+=engine $28-$2F"
+  },
+  {
+   "id": "disasm",
+   "title": "Pointer-scans + snesrc-disassemblage (gepatchte adressen)",
+   "state": "done",
+   "evidence": "disassembly/snesrc/ (committed) + /tmp/mmpr_addr/bank{00,01,03,15}.asm met ;XXXX-adressen"
+  },
+  {
+   "id": "sprites",
+   "title": "Sprite-extractie: modules/records/blobs",
+   "state": "done",
+   "evidence": "966 modules, 6185 records, 264 blobs; extracted/sprites/modules.json; inventory/sprite_inventory.csv"
+  },
+  {
+   "id": "fetch",
+   "title": "Fetch-model $A800 (tx+16·ty, 9-bit tile) + loadsim",
+   "state": "done",
+   "evidence": "924/924 frames misses=0; docs/SPRITE_MAP.md; commit e116af3"
+  },
+  {
+   "id": "gallery1",
+   "title": "Galerij v1 (manifest + HTML + server :8000)",
+   "state": "done",
+   "evidence": "gallery/manifest.json = 1234 items; python3 -m http.server 8000 (PID 9560); commits 7695407"
+  },
+  {
+   "id": "title1",
+   "title": "Titel-screen composite v1 (geleverd)",
+   "state": "done",
+   "evidence": "extracted/assets/composed/title_screen.png (512x448, t28-cfg); CSV BG-TITLE-SCREEN; oogcheck: structuur ok, logo gescheurd"
+  },
+  {
+   "id": "battle1",
+   "title": "Battle-kandidaten entry0 (afgelopen: alle torn)",
+   "state": "done",
+   "evidence": "b1_*/b2_*/t31-t39 allemaal afgekeurd; byte-format-varianten uitgesloten; niet geleverd"
+  },
+  {
+   "id": "rootcause",
+   "title": "Root-cause ronde: lagen/clobber/queue/staties",
+   "state": "done",
+   "evidence": "TM=$17; BGMODE eind=$01; $94B9-clobber woorden 648-655/672-679/704-927 + 1536-1631; id39/id38=$C0:4280/4600 SRAM (geen grafiek); state4 geen statische (A=0→BEQ); $917C/$91FD=gradiënt→$7EC400→CGRAM"
+  },
+  {
+   "id": "grayproof",
+   "title": "Grijs-bewijs: decoders + kaart-leesbaarheid",
+   "state": "done",
+   "evidence": "t49 (b33-copyright leesbaar), t51 (BG2-kaartblok leesbaar, twee kolommen); t48/t50 betroffen ANDERE ROM-regio's (64KB), niet de blob-bestsanden; blob-sheets (t60/t64) = gestreept — decoder decode_tile identiek aan tile_sheet_png (byte-repro)"
+  },
+  {
+   "id": "gradient",
+   "title": "$91FD-gradiënt simuleren -> echte CGRAM-paletten",
+   "state": "done",
+   "evidence": "$289034/289056-blender gedisassembleerd (file0x141034): EE=doelrij, F0/F2=bronrij (tabel $28:9824), E0=0=kopie, E0=1..31=lerp met $916C-tabel (t31=identiteit→vol). Titel-sequentie: boot $8BE9 rij0←64/rij1←65; $86DB $9593 rij6/7←73; hoofdfase $8C25 rij1←72, $8C38 rij0=blend(64→72,$0532), $8E7D rij6←78/rij7←79. Getest in t52: groen/roze/goud kloppen met referentie."
+  },
+  {
+   "id": "window",
+   "title": "Vensterpositie BG1/BG2 (VOFS + $052A)",
+   "state": "done",
+   "evidence": "$9705: VOFS1=$051C+$052A=$10+0=+16px (rij+2), VOFS2=$FFF0+0=-16px (rij-2); $052A=0 in hoofdfase ($89BD STZ na blink $89AD∈{0,2}). HOFS=$0114 onaangeroerd=0. $0150=fixed color (COLDATA via $8176→$2132), GEEN window. $014C/$014E=CGSWSEL/CGADSUB ($887D-flush)."
+  },
+  {
+   "id": "tn10",
+   "title": "Tilemap-tenantheid + pools + clobber gecorrigeerd (byte-geverifieerd)",
+   "state": "done",
+   "evidence": "10-bit tn=w&0x3FF (BG-tilemap bits0-9): logo=513-765->b34, blok=257-431->b33, tekst=144-233->b32. Pools absoluut tn*32 (id32/33/34->w$0000/1000/2000 = bytes $0000/$2000/$4000, $9463 raw bevestigd; $2116=wordadres). Clobber=$94C3-loop X=$0510..$058F (woorden648-711) + $9532 via $9511(X=$0580,bnd$0740 -> woorden704-927) + $951C(X=$0C00,bnd$0CC0 -> woorden1536-1631=BG2 r16-18); onderste tekst r23-26 BLIJFT (issue3=BG1-kaarttekst). NMI=$83BC (vector file0x7FEA); jumptable $83DE; mode4->$8655 $06xx-flush, $01xx-flush=$00887D; $8A:$004=4-byte tabel, records [x:i16][y:i16][tileattr:u16] t/m x=$7FFF, E0=$70/E2=-33, 11 delen; tile=ta&$01FF. LZ-bronnen: id33=$2C:E21A, id34=$2B:8000 (table $2F:8000+id*3), dec_lz identiek aan blob-bestsanden."
+  },
+  {
+   "id": "title2",
+   "title": "Titel composite v2/v3 (paletten+venster+logo) -> gallery",
+   "state": "active",
+   "evidence": "Geleverd: t52 als extracted/assets/composed/title_screen.png (manifest 1234). Iteraties t63/t65/t66a: 10-bit tn gefikst, letters=MIGHTY/MORPHIN via BG2-blok b33 leesbaar (t69), copyright onderaan via BG1 r23-26. OPEN: horizontale strepen in b32/b33-glyfcontent (b33-blob-sheet = gestreept, deinterleave/byteswap faalde); logo b34 nog torn; kleuren static/cyan af; FIGHTING-positie."
+  },
+  {
+   "id": "battle0",
+   "title": "Entry0 gevechts-achtergrond composite leveren",
+   "state": "todo",
+   "evidence": ""
+  },
+  {
+   "id": "allbg",
+   "title": "Alle achtergronden als echte composed items in galerij",
+   "state": "todo",
+   "evidence": ""
+  },
+  {
+   "id": "replace",
+   "title": "Sprites vervangen (einddoel)",
+   "state": "todo",
+   "evidence": ""
+  }
+ ],
+ "log": [
+  {
+   "ts": "2026-12-21",
+   "msg": "Galerij v1 live op poort 8000"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Titel v1 geleverd (t28); battle-kandidaten allemaal torn"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Root-cause: clobber + SRAM-queue + geen statische in state4"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Grijs-bewijs: b32/b33=tekst, b34=logo; decoder oké"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Live status-laag gestart (status.json + polling in gallery)"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Gradiënt-blender + venster/VOFS byte-geverifieerd; title v2 live in galerij (t52)"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "10-bit tn + pool-mapping + clobber-bereiken + NMI/flush + $8A:004-partlist byte-geverifieerd; letters MIGHTY/MORPHIN leesbaar in t69; strepen-glyfprobleem open"
+  }
+ ]
+}
