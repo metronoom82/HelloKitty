@@ -13674,15 +13674,26 @@
    "notes": "Titel-logo clean (intro-cinematic moment): MIGHTY MORPHIN POWER RANGERS THE FIGHTING EDITION + copyright op groene backdrop. 3-bit paletten (mode1), geen OBJ-overlay (menu-OEM-fout). Dumps uit intro-flow. Alternatief voor BG-TITLE-SCREEN-V4 (met bliksem-OBJ)."
   },
   {
-   "id": "BG-TITLE-FULL",
+   "id": "BG-FIGHTING-MENU",
    "type": "BG_COMPOSED",
    "category": "achtergrond_composed",
    "file": "../extracted/assets/screens/mode-select.png",
    "w": "256",
    "h": "224",
-   "size": "8266",
+   "size": "9213",
+   "parts": "bg2 banner + bg1 logo (4bpp, 3-bit pal) + bg3 tekstbalken (4bpp-decode op2bpp-laag)",
+   "notes": "FIGHTING MODE-menu volledig: MIGHTY MORPHIN-banner + POWER RANGERS-logo + STORY/FIGHTING/PRACTICE/EDIT MODE-balken + copyright op groene backdrop. Dumps via state-load keten na step900+start+step120 (64c7f111). Les: bg3-tiledata decodeert beter als4bpp ondanks bpp=2 in renderState; palet-bits &7. Diff61.97 (ref-timing), oogcheck volledig."
+  },
+  {
+   "id": "BG-VS-SCREEN",
+   "type": "BG_COMPOSED",
+   "category": "achtergrond_composed",
+   "file": "../extracted/assets/screens/arena-1.png",
+   "w": "256",
+   "h": "224",
+   "size": "14548",
    "parts": "",
-   "notes": "Titel volledig met banner: MIGHTY MORPHIN (roze banner, bg2) + POWER RANGERS logo (bg1) + THE FIGHTING EDITION + copyright op groene backdrop. 3-bit mode1, geen OBJ (keuzetekst-balken zitten in OAM, OBJ-render nog niet exact). Frame-moment FIGHTING-MENU-state. Diff62 (ref-timing), oogcheck: volledig logo."
+   "notes": "VS/intro-scherm voor het gevecht: PLAYER1/PLAYER2 balken + twee character-art vechters (groen/rood/goud links, zilver rechts) op blauwe lucht met wolken. Layers: bg1 $C000 32x32 (character-art) + bg2 $E000 64x64 (arena). cgram6c02d03f. Fight-route (a8/300 x2 + start8/2500) bereikt dit betrouwbaar (nz43). Tweede run identiek (default karakters)."
   }
  ]
 }

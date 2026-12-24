@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T19:28:16Z",
+ "generated": "2026-12-24T19:48:51Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -2472,6 +2472,10 @@
   {
    "ts": "2026-12-24",
    "msg": "allbg: BG-TITLE-FULL (MIGHTY MORPHIN-banner + logo via bg1/bg2 3-bit, OBJ-balken nog open)"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "allbg: BG-FIGHTING-MENU (balken via bg3-4bpp-decode) + BG-VS-SCREEN (fight-intro); player-select faalt door attract-cyclus-state-drift"
   }
  ],
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen."

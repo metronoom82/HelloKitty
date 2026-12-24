@@ -129,10 +129,14 @@ def read_png(path):
 # ---------- dumps ----------
 def dump_chain(D, frame_md5=None):
     """Dump everything immediately after a confirmed shot. Returns layers.
-    Saves the emulator state first so drift during the dump chain is recoverable."""
+    Saves state at the shot moment and reloads it before EVERY read so the
+    emulator's free-run can't drift the dumps to another screen."""
     os.makedirs(D, exist_ok=True)
     raw("state", {"op": "save"})
-    st, res = raw("background", {"view": "renderState"})
+    def rl(tool, args):
+        raw("state", {"op": "load"})
+        return raw(tool, args)
+    st, res = rl("background", {"view": "renderState"})
     json.dump(res, open(f"{D}/renderState.json", "w"))
     s = res.get("snes") or {}
     layers = [(L["bg"], L["tilemapBaseByte"], L["tileBaseByte"], L["bpp"],
@@ -141,28 +145,28 @@ def dump_chain(D, frame_md5=None):
     print("layers:", layers, "bright:", s.get("brightness"), "spr:", s.get("onscreenSprites"))
     for reg, f, ln in (("video_ram", "vram.bin", 0x10000), ("snes_cgram", "cgram.bin", 512),
                        ("snes_oam", "oam.bin", 544), ("system_ram", "wram.bin", 0x20000)):
-        raw("memory", {"op": "read", "region": reg, "offset": 0, "length": ln,
-                       "outputPath": f"{D}/{f}", "echo": False})
-    st, res = raw("sprites", {"op": "inspect"})
+        rl("memory", {"op": "read", "region": reg, "offset": 0, "length": ln,
+                      "outputPath": f"{D}/{f}", "echo": False})
+    st, res = rl("sprites", {"op": "inspect"})
     json.dump(res, open(f"{D}/sprites.json", "w"))
     print("sprites nonzero:", sum(1 for x in res.get("sprites", []) if x.get("tile")))
     for L in layers:
         bg, mapb, tileb, bpp, mw, mh, en = L
         if not en: continue
-        st, _ = raw("background", {"view": "map", "tilemapBaseByte": mapb, "tileBaseByte": tileb,
-                                    "bpp": bpp, "mapWidth": mw, "mapHeight": mh,
-                                    "outputPath": f"{D}/bg{bg}_map.png"})
+        st, _ = rl("background", {"view": "map", "tilemapBaseByte": mapb, "tileBaseByte": tileb,
+                                   "bpp": bpp, "mapWidth": mw, "mapHeight": mh,
+                                   "outputPath": f"{D}/bg{bg}_map.png"})
         print(f"bg{bg}_map:", st, hex(mapb), f"{mw}x{mh}")
     # cgram-stabiliteit als state-identiteit (frame-md5 faalt op animaties)
     import tempfile
     t1 = tempfile.NamedTemporaryFile(suffix=".bin", delete=False); t1.close()
-    raw("memory", {"op": "read", "region": "snes_cgram", "offset": 0, "length": 512,
-                   "outputPath": t1.name, "echo": False})
+    rl("memory", {"op": "read", "region": "snes_cgram", "offset": 0, "length": 512,
+                  "outputPath": t1.name, "echo": False})
     m1 = hashlib.md5(open(t1.name, "rb").read()).hexdigest()[:8]
     os.unlink(t1.name)
     t2 = tempfile.NamedTemporaryFile(suffix=".bin", delete=False); t2.close()
-    raw("memory", {"op": "read", "region": "snes_cgram", "offset": 0, "length": 512,
-                   "outputPath": t2.name, "echo": False})
+    rl("memory", {"op": "read", "region": "snes_cgram", "offset": 0, "length": 512,
+                  "outputPath": t2.name, "echo": False})
     m2 = hashlib.md5(open(t2.name, "rb").read()).hexdigest()[:8]
     os.unlink(t2.name)
     if m1 != m2:
