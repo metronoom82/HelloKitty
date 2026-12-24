@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T09:16:48Z",
+ "updated": "2026-12-24T19:28:16Z",
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
  "steps": [
   {
@@ -191,6 +191,10 @@
   {
    "ts": "2026-12-24",
    "msg": "allbg fase1: attract-zords + titel-logo-clean geleverd (3-bit/backdrop-les); player-select/FIGHTING-MENU composite blijft open"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "allbg: BG-TITLE-FULL (MIGHTY MORPHIN-banner + logo via bg1/bg2 3-bit, OBJ-balken nog open)"
   }
  ]
 }

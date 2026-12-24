@@ -13672,6 +13672,17 @@
    "size": "47790",
    "parts": "",
    "notes": "Titel-logo clean (intro-cinematic moment): MIGHTY MORPHIN POWER RANGERS THE FIGHTING EDITION + copyright op groene backdrop. 3-bit paletten (mode1), geen OBJ-overlay (menu-OEM-fout). Dumps uit intro-flow. Alternatief voor BG-TITLE-SCREEN-V4 (met bliksem-OBJ)."
+  },
+  {
+   "id": "BG-TITLE-FULL",
+   "type": "BG_COMPOSED",
+   "category": "achtergrond_composed",
+   "file": "../extracted/assets/screens/mode-select.png",
+   "w": "256",
+   "h": "224",
+   "size": "8266",
+   "parts": "",
+   "notes": "Titel volledig met banner: MIGHTY MORPHIN (roze banner, bg2) + POWER RANGERS logo (bg1) + THE FIGHTING EDITION + copyright op groene backdrop. 3-bit mode1, geen OBJ (keuzetekst-balken zitten in OAM, OBJ-render nog niet exact). Frame-moment FIGHTING-MENU-state. Diff62 (ref-timing), oogcheck: volledig logo."
   }
  ]
 }
