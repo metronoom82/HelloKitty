@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T20:00:31Z",
+ "generated": "2026-12-24T20:16:23Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -95,7 +95,7 @@
    "id": "allbg",
    "title": "Alle achtergronden als echte composed items in galerij",
    "state": "active",
-   "evidence": "Geleverd: BG-TITLE-SCREEN-V4, BG-TITLE-LOGO-CLEAN, BG-TITLE-FULL(→BG-FIGHTING-MENU), BG-ATTRACT-ZORDS, BG-BATTLE-SCREEN(v2), BG-VS-SCREEN (manifest1245). FIGHTING-MENU: bg3-4bpp-decode-op-bpp2 + palet-bits&7. Open: PLAYER SELECT (transient attract-fase f39e0136 ~200f; inputs stoppen attract niet; state-save/load herstelt machine maar niet frame-exact: liveness framebufferChanged; dumps vangen altijd menu-state). Les: dump_chain met load-vóór-elke-read, shot_stable zonder extra steps, green_score-detectie."
+   "evidence": "6 items geleverd (manifest1245): BG-TITLE-SCREEN-V4, BG-TITLE-LOGO-CLEAN, BG-FIGHTING-MENU, BG-ATTRACT-ZORDS, BG-BATTLE-SCREEN(v2), BG-VS-SCREEN. Player-select ONOPLOSBAAR zonder CPU-pauze: venster <100ms (shot1=flash f39e0136, shot2=menu), dumps altijd menu-tilemaps ($8000/$8800/$A000 identiek elke run), state-save/load herstelt machine maar niet frame (liveness framebufferChanged), runUntil framebufferPixel niet ondersteund (faalt ook op bestaand pixel), inputs breken attract-cyclus niet. Attract-scene-dumps: drift door scene-wissel vóór render. Volgende opties: breakpoint on:write (state-byte vinden via wram-diff) of replace-tak."
   },
   {
    "id": "replace",
@@ -2480,6 +2480,10 @@
   {
    "ts": "2026-12-24",
    "msg": "allbg: player-select-horde onderzocht (attract-cyclus niet te stoppen via inputs; save/load frame-restore faalt) —6 composed items geleverd"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "allbg: player-select venster <100ms bewezen (flash); runUntil-pixel niet ondersteund;6 items blijven geleverd"
   }
  ],
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen."
