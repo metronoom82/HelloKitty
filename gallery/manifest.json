@@ -13578,12 +13578,78 @@
    "id": "BG-BATTLE-SCREEN",
    "type": "BG_COMPOSED",
    "category": "achtergrond_composed",
+   "file": "../extracted/assets/battle/battle_screen_v2.png",
+   "w": "256",
+   "h": "224",
+   "size": "13762",
+   "parts": "BG1 $C000 64x64 arena-crop(100,18) + BG2 $F800 32x32 HUD y>=165 + 29 OBJ uit sprites.inspect (cgram 128+)",
+   "notes": "Battle v2: kleur0-masker-fix (romdev BG-renders vulden palet-kleur0 ondoorzichtig; idx p*16 = transparant in echte PPU) → muren-palet OK (olijf (132,123,57)=palet4-kleur0 weg). Arena $C000-crop(119,16) diff28.5, composite39.1/255. BG2 $F800-HUD +29 OBJ."
+  },
+  {
+   "id": "BG-BATTLE-REF",
+   "type": "BG_COMPOSED",
+   "category": "achtergrond_composed",
+   "file": "../extracted/assets/battle/battle_screen_v2_check.png",
+   "w": "256",
+   "h": "224",
+   "size": "16572",
+   "parts": "",
+   "notes": "Echt romdev-stepAndShot frame van het gevecht (Thunder Megazord vs Megazord, TIME59) — referentie voor BG-BATTLE-SCREEN."
+  },
+  {
+   "id": "BG-BATTLE-SCREEN-V1",
+   "type": "BG_COMPOSED",
+   "category": "achtergrond_composed",
    "file": "../extracted/assets/battle/battle_screen_v1.png",
    "w": "256",
    "h": "224",
    "size": "13777",
-   "parts": "BG1 $C000 64x64 arena-crop(100,18) + BG2 $F800 32x32 HUD y>=165 + 29 OBJ uit sprites.inspect (cgram 128+)",
-   "notes": "Battle-screen v1 (romdev ground-truth): stepAndShot-frame + renderState + vram/cgram/oam-dumps + sprites.inspect in keten <=0.3s (free-run gevonden: screenshots tonen verouderd framebuffer, stepAndShot rendert vers). Arenacrop uit bg1_map; vloerkleur (0,33,156) matcht frame (0,32,156); paars matcht; muren-palet wijkt (olijf in render, donker in frame). Diff vs frame mean-abs68.98/255 (gedreven door muren-palet + OBJ-beweging). Check: battle_screen_v1_check.png."
+   "parts": "",
+   "notes": "Battle v1 (voor kleur0-fix): olijf-muren zichtbaar (palet4-kleur0 foutief gevuld). Diff68.98."
+  },
+  {
+   "id": "BG-TITLE-SCREEN-V4",
+   "type": "BG_COMPOSED",
+   "category": "achtergrond_composed",
+   "file": "../extracted/assets/composed/title_screen_v4.png",
+   "w": "256",
+   "h": "224",
+   "size": "10953",
+   "parts": "",
+   "notes": "Titel v4 (beste):99.6% vs romdev-frame; bliksem=11 OBJ pal2/cgram160, id32-tegelbron (file0x164397, dec_lz dist=off+1), BG dy+1. Check: title_screen_v4_check.png."
+  },
+  {
+   "id": "BG-TITLE-SCREEN-V4-REF",
+   "type": "BG_COMPOSED",
+   "category": "achtergrond_composed",
+   "file": "../extracted/assets/composed/title_screen_v4_check.png",
+   "w": "256",
+   "h": "224",
+   "size": "22308",
+   "parts": "",
+   "notes": "Echt romdev-frame van het titelscherm — referentie voor BG-TITLE-SCREEN-V4."
+  },
+  {
+   "id": "BG-BATTLE-ARENA-MAP",
+   "type": "BG_COMPOSED",
+   "category": "achtergrond_composed",
+   "file": "../extracted/assets/battle/dump/bg1_map.png",
+   "w": "512",
+   "h": "512",
+   "size": "60793",
+   "parts": "",
+   "notes": "Ruwe romdev-render BG1 $C000 64x64 (arena-tilemap) uit ground-truth keten; kleur0(olijf/geel) nog ongemaskerd."
+  },
+  {
+   "id": "BG-BATTLE-HUD-MAP",
+   "type": "BG_COMPOSED",
+   "category": "achtergrond_composed",
+   "file": "../extracted/assets/battle/dump/bg2_map.png",
+   "w": "256",
+   "h": "256",
+   "size": "22347",
+   "parts": "",
+   "notes": "Ruwe romdev-render BG2 $F800 32x32 (HUD: TIME, health, portretten) uit ground-truth keten."
   }
  ]
 }

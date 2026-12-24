@@ -123,6 +123,15 @@
   }
   #lb-close:hover { border-color: var(--accent); }
   footer { color: var(--muted); font-size: 12px; padding: 0 20px 26px; }
+  /* Klaar-nu sectie */
+  #ready { margin-bottom: 18px; background: var(--panel); border: 1px solid var(--accent);
+           border-radius: 10px; padding: 12px 14px; }
+  #ready h2 { margin: 0 0 10px; font-size: 15px; }
+  #ready h2 .gen { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 8px; }
+  #ready .grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+  #ready .card { border-color: var(--border); }
+  #ready .badge { display: inline-block; background: #2e7d4f; color: #d9ffe9; font-size: 10.5px;
+                  border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -142,6 +151,10 @@
     <table id="live-steps"><thead><tr><th style="width:34px">#</th><th>Stap</th><th style="width:70px">Status</th><th>Bewijs</th></tr></thead><tbody></tbody></table>
     <div id="live-log"></div>
     <details><summary>Artefacten op schijf (mtime)</summary><div class="arts" id="live-arts"></div></details>
+  </section>
+  <section id="ready">
+    <h2>🔥 Klaar nu <span class="gen">direct te bekijken</span></h2>
+    <div class="grid" id="ready-grid"></div>
   </section>
   <div id="status">Manifest laden…</div>
   <div class="grid" id="grid"></div>
@@ -242,6 +255,45 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+/* Klaar-nu sectie: direct zichtbare deliverables */
+const READY_IDS = [
+  ["BG-TITLE-SCREEN-V4",      "titel v4 · 99.6%"],
+  ["BG-TITLE-SCREEN-V4-REF",  "titel-ref"],
+  ["BG-BATTLE-SCREEN",        "battle v2 · muren fix"],
+  ["BG-BATTLE-REF",           "battle-ref"],
+  ["BG-BATTLE-SCREEN-V1",     "battle v1 (oud)"],
+  ["BG-BATTLE-ARENA-MAP",     "arena-render"],
+  ["BG-BATTLE-HUD-MAP",       "hud-render"],
+];
+function renderReady() {
+  const el = document.getElementById("ready-grid");
+  if (!el) return;
+  el.innerHTML = "";
+  const list = [];
+  READY_IDS.forEach(([id, badge]) => {
+    const it = items.find(i => i.id === id);
+    if (!it) return;
+    list.push(it);
+    const card = document.createElement("div");
+    card.className = "card";
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.src = it.file + (imgVers.has(it.file) ? "?v=" + imgVers.get(it.file) : "");
+    img.alt = it.id;
+    img.onerror = () => { card.style.display = "none"; };
+    thumb.appendChild(img);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = `<div class="id" title="${escapeHtml(it.id)}">${escapeHtml(it.id)}<span class="badge">${escapeHtml(badge)}</span></div>` +
+                     `<div class="info" title="${escapeHtml(it.notes || "")}">${escapeHtml(metaLine(it))}</div>`;
+    card.appendChild(thumb); card.appendChild(meta);
+    card.onclick = () => openLightbox(list.indexOf(it), list);
+    el.appendChild(card);
+  });
+}
+
 /* Lightbox */
 const lb = document.getElementById("lightbox");
 const lbImg = document.getElementById("lb-img");
@@ -249,7 +301,9 @@ const lbStage = document.getElementById("lb-stage");
 const lbTitle = document.getElementById("lb-title");
 const lbNotes = document.getElementById("lb-notes");
 
-function openLightbox(idx) {
+let lbView = null; // als gezet: lightbox browsed deze lijst i.p.v. view
+function openLightbox(idx, list) {
+  lbView = list || view;
   lbIndex = idx;
   showLb();
   lb.classList.add("open");
@@ -260,7 +314,8 @@ function closeLightbox() {
   document.body.style.overflow = "";
 }
 function showLb() {
-  const it = view[lbIndex];
+  const list = lbView || view;
+  const it = list[lbIndex];
   if (!it) return;
   lbImg.src = it.file + (imgVers.has(it.file) ? "?v=" + imgVers.get(it.file) : "");
   lbImg.alt = it.id;
@@ -269,7 +324,8 @@ function showLb() {
   lbNotes.textContent = it.notes || "";
 }
 function stepLb(d) {
-  lbIndex = (lbIndex + d + view.length) % view.length;
+  const list = lbView || view;
+  lbIndex = (lbIndex + d + list.length) % list.length;
   showLb();
 }
 document.getElementById("lb-close").onclick = closeLightbox;
@@ -292,6 +348,7 @@ fetch("manifest.json")
     statusEl.style.display = "none";
     buildTabs();
     applyFilter();
+    renderReady();
   })
   .catch(err => {
     statusEl.textContent = "Fout bij laden manifest.json: " + err;
