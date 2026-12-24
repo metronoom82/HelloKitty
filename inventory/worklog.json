@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T21:27:29Z",
+ "updated": "2026-12-24T21:35:13Z",
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
  "steps": [
   {
@@ -96,7 +96,7 @@
    "id": "replace",
    "title": "Sprites vervangen (einddoel)",
    "state": "active",
-   "evidence": "extracted/assets/battle/battle_obj_v3.png,extracted/assets/battle/dump5/"
+   "evidence": "tools/battle_swap.py,extracted/assets/battle/battle_swap_poc_identity.png,extracted/assets/battle/battle_swap_poc_tint.png"
   },
   {
    "id": "title4",
@@ -215,6 +215,10 @@
   {
    "ts": "2026-12-24",
    "msg": "OBJ-decode gefikst: flip = quadrant-INDEX-wissel + per-tegel pixel-flip SAMEN (niet het een of het ander). dump5: rechts-vechter 100% per sprite, totaal 76.9% (was 20-31%). Beide vechters zichtbaar in battle_obj_v3.png. 32x32 = 4x4 tegels (was 2x2 = kwart). json-bron (romdev) betrouwbaarder dan raw-OAM-decodering."
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "Swap-mechanisme (gat3) PoC bewezen: set_tile_data + remap + render. Identity-swap (tile196..213 <- tile4..19): Tigerzord-deel draagt Megazord-materiaal. Tint-swap (plane3 XOR): match 76.9%->62.6%, kleuren zichtbaar veranderd. Keten: nieuwe data -> render -> nieuwe composite werkt."
   }
  ]
 }
