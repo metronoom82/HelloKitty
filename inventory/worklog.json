@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T21:55:00Z",
+ "updated": "2026-12-24T04:58:59Z",
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
  "steps": [
   {
@@ -77,8 +77,8 @@
   {
    "id": "title2",
    "title": "Titel composite v2/v3 (paletten+venster+logo) -> gallery",
-   "state": "active",
-   "evidence": "v3 GELEVERD als extracted/assets/composed/title_screen.png (512x448, manifest 1234). g16-decoder (16-bit flags + dist=off+1) = glyf-strepen WEG + logo on-torn (oogcheck 3/3 op b32/b33/b34); byte-geverifieerde CGRAM-kaart via JSL $289034-callers: r0~72, r1=72 ($8C25), r3=75 ($8EA7), r4=76, r5=77 ($8EDB), r6=78, r7=79 ($8E7D) → copyright WIT (pal77[15]=7fff, ref-match), letters roze (pal79 = ref-pixel-match), FIGHTING r16-18 op plek, backdrop=pal72[0]=ref-groen. Numeriek vs referentie: 68.6% exact (tol3), +11.7% rand-ruis → structureel ~80%. OPEN: bliksem+wisps (overlay) ontbreken — bewijs: bolt-kleuren=palette74 (3/3) via rij10 ($8E07/$964A, EE=10,F0=74 = OBJ-pal2); BG3-chunk2 (blob35 w2048+, rijen0-9, w$2000-tiles = bliksem-diagonaal) reproduceert niet met 2bpp/4bpp×rij0-7; 11 parts ($8A:004/$97B4, X0=112/y0=-33) leveren nul match in elke pool/positie/palet-config → niet zichtbaar in ref-frame; STATIC-DMA-ONDERZOEK (deze ronde, byte-geverifieerd): $A283=OAM-compiler (bank00.asm autoriteit): x=rec.x+E0, y=rec.y+E2, bounds x<256/>=-32 y<224/>=-32, attr=(ta&$CFFF)^(E4&$78FF)+((E4&$0700)|E6), E4=$2000 forceert size16; shadow-OAM $0D00, cursor $20 init $01FC afdalend x4; $A57D=clear; DB=$08 via PEA $0800. Consument $97F1: E0=$1101, E2=$1181-$052A-1 (=$FFE0-1=-33 bevestigt X0/y0), E4=$1382=$2000, Y=$1302x4=$8004 -> JSL $00A27F. PARTLIST = $08:$8000+n*4 pointer-tabel (NIET $8A:004): $1500=1->$08:A0D0=7 delen alle pal2->rij10=palette74 (bliksem!), $1500=2->$A0FC=13 delen; ANIM $1500=$2016/$2017/$2018/$2000->$08:0058/5C/60/0000=$A766(20)/$A7E0(14)/$A836(17)/LEEG=blik; $8543-tabel: ($2016,3),($2017,3),($2018,2),($2000,1),($2018,1),($2000,1),($2018,1). $84DA-engine: $1000,X=slot-flag, $1101,X/$1181,X=E0/E2 per slot, $84FB->$A27F, $8516=anim, $8561=motion. Uploads: $9463-batch id32/33/34->w$0000/1000/2000 + id1->w$6000 (64 FONT-tegels); scene-entries $83EC id40->w$0000, $83FB id41->w$6000 (LDX #$1000), $8414 id36/37, $8431 id39/38, $844E id8->$7F:0800. id-tabel-struct=3B (addr16, bank8) op $2F:8000+id*3, stream=[subtype][size u16], dec_g16 incl header p=3. RENDER-STATUS EERLIJK: tegels cb=0 (b32) lijken bliksem (tile6/8/64=ref-gradiënten); vorm-overlap $2016@(104,110)=1044/1081 op niet-bg (zwak: letters-zone); MAAR exact-kleur max 70/1081 en tol3-bijdrage max +185 boven baseline 7753 -> ref-bolt NOG NIET gereproduceerd; les: ref=screenshot met kleurdrift (239,181,0~=p74[4]=247,181,16) -> altijd tol>=3 scoren. OPEN: (a) OBJ-charbase/tilebron onzeker (cb=0 vermoed, id41-entry $83FB alternatief), (b) per-slot E0/E2 met $8561-motion = ref is specifieke animatiefase, (c) mogelijk meerdere slots tegelijk + palette75-wisps apart."
+   "state": "done",
+   "evidence": "v3 GELEVERD als extracted/assets/composed/title_screen.png (512x448, manifest 1234). g16-decoder (16-bit flags + dist=off+1) = glyf-strepen WEG + logo on-torn (oogcheck 3/3 op b32/b33/b34); byte-geverifieerde CGRAM-kaart via JSL $289034-callers: r0~72, r1=72 ($8C25), r3=75 ($8EA7), r4=76, r5=77 ($8EDB), r6=78, r7=79 ($8E7D) → copyright WIT (pal77[15]=7fff, ref-match), letters roze (pal79 = ref-pixel-match), FIGHTING r16-18 op plek, backdrop=pal72[0]=ref-groen. Numeriek vs referentie: 68.6% exact (tol3), +11.7% rand-ruis → structureel ~80%. v3 GELEVERD; bliksem-open is OPGELOST in step title4 (romdev ground truth) — bewijs: bolt-kleuren=palette74 (3/3) via rij10 ($8E07/$964A, EE=10,F0=74 = OBJ-pal2); BG3-chunk2 (blob35 w2048+, rijen0-9, w$2000-tiles = bliksem-diagonaal) reproduceert niet met 2bpp/4bpp×rij0-7; 11 parts ($8A:004/$97B4, X0=112/y0=-33) leveren nul match in elke pool/positie/palet-config → niet zichtbaar in ref-frame; STATIC-DMA-ONDERZOEK (deze ronde, byte-geverifieerd): $A283=OAM-compiler (bank00.asm autoriteit): x=rec.x+E0, y=rec.y+E2, bounds x<256/>=-32 y<224/>=-32, attr=(ta&$CFFF)^(E4&$78FF)+((E4&$0700)|E6), E4=$2000 forceert size16; shadow-OAM $0D00, cursor $20 init $01FC afdalend x4; $A57D=clear; DB=$08 via PEA $0800. Consument $97F1: E0=$1101, E2=$1181-$052A-1 (=$FFE0-1=-33 bevestigt X0/y0), E4=$1382=$2000, Y=$1302x4=$8004 -> JSL $00A27F. PARTLIST = $08:$8000+n*4 pointer-tabel (NIET $8A:004): $1500=1->$08:A0D0=7 delen alle pal2->rij10=palette74 (bliksem!), $1500=2->$A0FC=13 delen; ANIM $1500=$2016/$2017/$2018/$2000->$08:0058/5C/60/0000=$A766(20)/$A7E0(14)/$A836(17)/LEEG=blik; $8543-tabel: ($2016,3),($2017,3),($2018,2),($2000,1),($2018,1),($2000,1),($2018,1). $84DA-engine: $1000,X=slot-flag, $1101,X/$1181,X=E0/E2 per slot, $84FB->$A27F, $8516=anim, $8561=motion. Uploads: $9463-batch id32/33/34->w$0000/1000/2000 + id1->w$6000 (64 FONT-tegels); scene-entries $83EC id40->w$0000, $83FB id41->w$6000 (LDX #$1000), $8414 id36/37, $8431 id39/38, $844E id8->$7F:0800. id-tabel-struct=3B (addr16, bank8) op $2F:8000+id*3, stream=[subtype][size u16], dec_g16 incl header p=3."
   },
   {
    "id": "battle0",
@@ -97,6 +97,18 @@
    "title": "Sprites vervangen (einddoel)",
    "state": "todo",
    "evidence": ""
+  },
+  {
+   "id": "title4",
+   "title": "Titel v4 via romdev ground truth (bliksem=OBJ, 99.6%)",
+   "state": "done",
+   "evidence": "romdev-emulator frame1040 dumps (/tmp/romdev-feas/{vram,cgram,oam,wram}.bin, final.png diff0.30); PPU mode1 live: BG1 w$8000/4bpp, BG2 w$8800/4bpp, BG3 w$A000/chars w$6000/2bpp, OBJ w$0000 16/32px. Bliksem = 11 OAM-slots (119-127 zichtbaar + 117/118/122 Y=247-wrap top=-9), palet2=cgram160, tegelregel tile=t+(rij//8)*16+(kolom//8) -> bliksem alleen 98.8% tol3. Compositie BG3->BG2->BG1->OBJ met tile10-bit (e&$3FF), BG dy=+1 (ref(x,y)=bg(x,y+1)), backdrop=CGRAM[0]: 57100/57344=99.6% tol3, GEEN=0 (rest: BG3=161, OBJ=44, BG1=39). Oogcheck geslaagd: extracted/assets/composed/title_screen_v4.png + title_screen_v4_check.png (ref|mine identiek incl wisps). Provenance OAM-writer=$00:A283 (breakpoint write $7E0EDC -> PC=$A31D STA $0D00,X; code bank00, data db=$0A, entry Y=$97F0, shadow $7E:0D00). Docs: docs/TITLE_BOLT.md; commit 552b816"
+  },
+  {
+   "id": "tilesrc",
+   "title": "Tegel-herkomst ROM->VRAM (bliksem-tegels 6-44)",
+   "state": "active",
+   "evidence": "Niet raw in ROM; niet in bank7F-staging; id40(0x179FA9)/id32/id33/id36/37/39-decodes missen de tegels; lz-brute-force = false positives. Open: DMA-trace ($420B/$2116-breakpoint) of queue-bron ($04C0/$D68F/$D6FE); mogelijk word-swap/transformatie."
   }
  ],
  "log": [
@@ -135,6 +147,30 @@
   {
    "ts": "2026-12-23",
    "msg": "Bolt-engine ontleed: $A283-compiler, $08:8000-partlist (7/13/20/14/17 delen), anim $2016/17/18+$2000-blink, E0=$70/E2=-33 bevestigd; render-match nog open (tol3-les: screenshot-drift)"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "romdev-feasibility: server+38 tools, loadMedia+step1040 deterministisch (diff 0.30 vs ref)"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "Ground truth dumps frame1040 (vram/cgram/oam/wram) + renderState PPU-config"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "BLIKSEM GEVONDEN: 11 OAM-sprites (Y=247-wrap, tegel-rij-stride 16), alleen-render 98.8% + oogcheck"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "Volledige titel reconstructie 99.6% (BG dy=+1, tile 10-bit); GEEN=0; v4 + check-PNG opgeleverd"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "Provenance OAM-writer=$00:A283 via live breakpoint ($7E0EDC, PC $A31D); tegel-herkomst ROM nu actief"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "volg-infra ververst: worklog+status.json bijgewerkt, log_step.py toegevoegd"
   }
  ]
 }
