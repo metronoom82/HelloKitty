@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T06:26:57Z",
+ "generated": "2026-12-24T08:18:37Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -88,8 +88,8 @@
   {
    "id": "battle0",
    "title": "Entry0 gevechts-achtergrond composite leveren",
-   "state": "todo",
-   "evidence": ""
+   "state": "done",
+   "evidence": "battle_screen_v1.png (256x224): stepAndShot-frame + renderState + dumps-keten <=0.3s; BG1 $C000-arena-crop(100,18) + BG2 $F800-HUD y>=165 + 29 OBJ; vloer-match (0,33,156)~(0,32,156); gallery-item BG-BATTLE-SCREEN; free-run-les: screenshots=verouderd framebuffer, stepAndShot rendert vers"
   },
   {
    "id": "allbg",
@@ -113,13 +113,13 @@
    "id": "tilesrc",
    "title": "Tegel-herkomst ROM->VRAM (bliksem-tegels 6-44)",
    "state": "done",
-   "evidence": "id32 file0x164397 (C:C397, sub=1 lz-g16, size8192): dec_lz gefixt (dist=off+1) → 256/256 tegels byte-gelijk met vram[0:0x2000]; incl bliksem-t6; upload-route /bin/bash1:946D id32→9AE→F0000→897→DMA w$0000"
+   "evidence": "id32 file0x164397 ($2C:C397, sub=1 lz-g16, size8192): dec_lz gefixt (dist=off+1) → 256/256 tegels byte-gelijk met vram[0:0x2000]; incl bliksem-t6; upload-route $01:946D id32→$99AE→$7F0000→$9897→DMA w$0000"
   }
  ],
  "counts": {
-  "done": 15,
+  "done": 16,
   "active": 0,
-  "todo": 3
+  "todo": 2
  },
  "artifacts": {
   "composed": {
@@ -2456,6 +2456,10 @@
   {
    "ts": "2026-12-24",
    "msg": "Tegelbron GEVONDEN: id32 = LZ-g16 op file 0x164397 ($2C:C397) -> $7F0000-staging -> DMA naar VRAM w$0000; dec_lz-bug (dist=off+1) gefixt"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "Battle-screen ronde: ground-trace via romdev (state bereiken + renderState + dumps + oogcheck)"
   }
  ],
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen."
