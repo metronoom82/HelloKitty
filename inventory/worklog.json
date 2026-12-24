@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T04:58:59Z",
+ "updated": "2026-12-24T06:25:58Z",
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
  "steps": [
   {
@@ -107,8 +107,8 @@
   {
    "id": "tilesrc",
    "title": "Tegel-herkomst ROM->VRAM (bliksem-tegels 6-44)",
-   "state": "active",
-   "evidence": "Niet raw in ROM; niet in bank7F-staging; id40(0x179FA9)/id32/id33/id36/37/39-decodes missen de tegels; lz-brute-force = false positives. Open: DMA-trace ($420B/$2116-breakpoint) of queue-bron ($04C0/$D68F/$D6FE); mogelijk word-swap/transformatie."
+   "state": "done",
+   "evidence": "id32 file0x164397 (C:C397, sub=1 lz-g16, size8192): dec_lz gefixt (dist=off+1) → 256/256 tegels byte-gelijk met vram[0:0x2000]; incl bliksem-t6; upload-route /bin/bash1:946D id32→9AE→F0000→897→DMA w$0000"
   }
  ],
  "log": [
@@ -171,6 +171,14 @@
   {
    "ts": "2026-12-24",
    "msg": "volg-infra ververst: worklog+status.json bijgewerkt, log_step.py toegevoegd"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "DMA-trace ronde gestart: breakpoints op $2116 (VRAM-adres) en $420B (DMA-kick) om tegel-upload-bron te vinden"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "Tegelbron GEVONDEN: id32 = LZ-g16 op file 0x164397 ($2C:C397) -> $7F0000-staging -> DMA naar VRAM w$0000; dec_lz-bug (dist=off+1) gefixt"
   }
  ]
 }

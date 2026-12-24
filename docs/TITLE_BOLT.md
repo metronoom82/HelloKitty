@@ -139,16 +139,47 @@ BG3=161, OBJ=44, BG1=39, **GEEN=0**. Deliverables:
   $A283-E4-formule); offscreen → park-write `$E0E0`; grootte via
   `$A37F,X`-hi-tabel. Schrijft shadow **$0D00+slot×4** (Y, X, attr),
   hi-tabel vanaf $0E00. DMA → PPU-OAM.
-* Tile-herkomst (ROM→VRAM) nog **open**: niet raw in ROM, niet in
-  bank7F-staging, id40/id32/id33/id36/37/39-decodes matchen niet;
-  lz-brute-force gaf alleen false positives. Volgende: $420B-DMA-trace
-  of $2116-breakpoint met andere conditie.
+* Tile-herkomst (ROM→VRAM): **OPGELOST** — zie sectie "Tegelbron via
+  DMA-trace" hieronder (id32, file 0x164397).
+
+## Tegelbron via DMA-trace (2026-12-24): OPGELOST = id32 LZ-g16
+
+**Bewijs: `dec_lz(id32)` == `vram[0:0x2000]` byte-voor-byte
+(256/256 tegels), incl. bliksem-t6 ($00C0) en t0.**
+
+* **BRON**: id32-entry in id-tabel file 0x178000+32·3 = `2C C3 97` →
+  **$2C:C397 → file 0x164397**, hdr `[01][00 20]` = subtype1
+  (LZ-g16), size **$2000 = 8192 B**.
+* **ROUTINE**: `$01:946D`: `LDA #$0020 / JSL $99AE / LDY #$0000 /
+  JSL $9897`. $99AE zet dst-staging **$7F0000** ($E4/$E6); $99C1
+  leest id-tabel ($2F:$8000+id×3 = [src16][bank], `pea $2F00/plb`);
+  $95F8-sub1 ($963F) decodeert LZ-g16 naar $7F0000; $9897 zet
+  src=$7F:0000 → **$98A6**: `sty $2116` (Y=dst), `stx $4305`
+  (X=size), $420B=1 → DMA naar **VRAM w$0000** (byte $0000-$1FFF).
+* **DECODER-FIX** (`tools/extract_sprites.py` dec_lz): copy-afstand
+  = **off+1** (`pos = len(out)-(off+1)`, bewegende copy-ptr), niet
+  `off`. Zonder fix: 0% match; met fix: **256/256**. id40/id84 etc.
+  blijven laag = niet de tegelbron.
+* **$98A6-callers** (ROM-scan `22 A6 98 00`,8 stuks): dst=$0060
+  size=$1000 met id84 (file 0x471A-blok), dst=$0020/$0030 met
+  id82/83, dst=$007C met id85 — id84/82/83/85-decodes matchen
+  VRAM NIET (id84-dekking $00C0+ wordt door id32 al gedekt).
+* **Methodologie-kennis (valkuilen)**:
+  - conditions op PPU-regs ($2116/$2117) en $4305/$4306 **werken
+    niet** (churn-filter of DMA-engine-afhandeling); WRAM-conds
+    ($7E00xx) wél.
+  - `watch on:'range'` logt alleen value-**changes**; last-write-
+    per-frame breakpoint verbergt mainline-uploads (NMI-flush
+    $87D5/$89EF is altijd laatst).
+  - $2116-setup met dst=$xx00 is churn-onzichtbaar (init=$00).
+  - Titel-load-timing ~frame 250-300 (niet-deterministisch).
+  - `watch on:'dma'` = Genesis-only; `outputPath` werkt niet voor
+    range-watches; `limit` max 4000.
 
 ## Open leads (volgende stap)
 
-1. **Tegel-herkomst bliksem**: ROM-bron van VRAM w$0000-tegels6-44 —
-   DMA-trace ($420B/$2116-breakpoint) of queue-bron ($04C0-$04D6,
-   $D68F/$D6FE) uitzoeken; mogelijk word-swap of andere transformatie.
+1. ~~Tegel-herkomst bliksem~~ **AFGEROND** (id32, zie boven). Rest:
+   integratie v4-render in repo kan nu ook ROM→VRAM-only.
 2. **V4-pipeline ROM→image**: BG-dump-route (romdev) vastleggen als
    herhaalbaar script; of static-renderer updaten met dy=+1/10-bit/
    OBJ-regels zodat v4 zonder emulator reproduceerbaar is.

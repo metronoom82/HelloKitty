@@ -185,8 +185,10 @@ def dec_lz(src: bytes) -> bytes:
                 p += 2
                 off = tok & 0x7FF
                 ln = ((tok >> 11) & 0x1F) + 3
+                pos = len(out) - (off + 1)
                 for _ in range(ln):
-                    out.append(rb(len(out) - off))
+                    out.append(rb(pos) if 0 <= pos < len(out) else 0)
+                    pos += 1
             else:
                 out.append(src[p]); p += 1
     return bytes(out[:size])
