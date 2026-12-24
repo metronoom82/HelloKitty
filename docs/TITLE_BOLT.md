@@ -83,23 +83,80 @@ Titel-fase zet `$05B6=$5000` ($86C8) → **$800 → BG3-map w$5000**.
 * Rauwe-ROM-tegelzoek (4bpp+2bpp, alle banken): 0 hits = gecomprimeerd.
 * Statische exact-kleur-tol0 (rr-les); 'o'-zones-klassificatie.
 
+## ROMDEV-ROUND (2026-12-24): bliksem = OBJ-sprites, reconstructie 99.6%
+
+Ground truth via romdev-emulator (sessie `title-bolt-research`,
+herstel-script `/tmp/romdev-feas/rd.py`): frame 1040 gedumpt
+(`/tmp/romdev-feas/{vram,cgram,oam,wram}.bin` + `final.png`, diff 0.30
+vs `ref.raw`).
+
+### PPU-config live (`background{view:renderState}`)
+mode1, brightness15, TM=$17. BG1 map w$8000/chars w$0000/4bpp;
+BG2 map w$8800/chars w$0000/4bpp; BG3 map w$A000/chars w$6000/2bpp;
+OBJ OBSEL=$60 → small 16×16 / large 32×32, tilebase w$0000, page-gap
+$2000; 8 zichtbare sprites.
+
+### De gouden bliksem = 11 OBJ-slots (OAM $7E:0D00-shadow)
+| slot | xy | tile | size | bijzonderheid |
+|---|---|---|---|---|
+| 123 | (93,7) | 32 | 32×32 | |
+| 124 | (125,7) | 36 | 32×32 | |
+| 125 | (93,39) | 40 | 32×32 | |
+| 119 | (125,39) | 6 | 16×16 | |
+| 120 | (141,39) | 8 | 16×16 | |
+| 121 | (125,55) | 10 | 16×16 | |
+| 126 | (101,71) | 44 | 32×32 | |
+| 127 | (109,103) | 12 | 16×16 | |
+| 117/118/122 | (125/109/93, **247**) | 4/2/14 | 16×16 | **Y-wrap: top = 247−256 = −9** → bedekt y0-6 |
+
+* Allemaal palet 2 → CGRAM **160+v**, pri 2, geen flips.
+* **Tegel-indexregel: `tile = t + (rij//8)*16 + (kolom//8)`** — de
+  tegel-rij-stride is **16** (niet de sprite-breedte!); zo komen de
+  kwadranten op de juiste plek (98.8% match).
+* Bliksem-render matcht ref: **3481/3525 = 98.8% tol3** + oogcheck
+  identiek (`bolt_check2.png`).
+* OAM-bytevolgorde in dumps/tool = **[X][Y][tile][attr]** (niet de
+  hardware-volgorde; bevestigd doordat tool-waarden exact renderen).
+
+### Volledige scherm-reconstructie = 99.6%
+`ref(x,y) = BG(x, y+1)` — **alle BG's moeten 1 px omhoog** (dy=+1);
+sprites zónder verschuiving. Verder: tile-mask **10 bit** (`e&0x3FF`),
+pal = bits10-12 (4bpp) resp. bits10-11×8 (2bpp), backdrop = CGRAM[0].
+Compositie BG3→BG2→BG1→OBJ: **57100/57344 = 99.6% tol3**, restfouten
+BG3=161, OBJ=44, BG1=39, **GEEN=0**. Deliverables:
+`extracted/assets/composed/title_screen_v4.png` + `title_screen_v4_check.png`
+(ref | mine, oogcheck geslaagd: bliksem, wisps, logo, teksten identiek).
+
+### Provenance: OAM-writer = `$00:A283` (live breakpoint)
+* Breakpoint `write $7E0EDC` (shadow-slot119) → **PC=$A31D**,
+  X=$1DC (119×4), Y=$97F0 (entry in `$0A:97xx`), DB=$0A, P=$80.
+  Writer-instructie = `STA $0D00,X` op **file 0x231D → bank $00**
+  (code in bank $00, data in bank $0A — db≠pbr!).
+* Routine `$00:A283` (file 0x2283): A = lijst-pointer; bits14-15 kiezen
+  DB ∈ {$08,$09,$0A,$0B}; Y=A&$0FFF; head = $xx:8000+Y; entries = 6-byte
+  records, term **$7FFF**; per entry: `y=$00+scrollY`, `x=$02+scrollX`,
+  `attr=($04 & $CFFF) ^ (E4&$78FF) + ((E4&$0700)|E6)` (exact de bekende
+  $A283-E4-formule); offscreen → park-write `$E0E0`; grootte via
+  `$A37F,X`-hi-tabel. Schrijft shadow **$0D00+slot×4** (Y, X, attr),
+  hi-tabel vanaf $0E00. DMA → PPU-OAM.
+* Tile-herkomst (ROM→VRAM) nog **open**: niet raw in ROM, niet in
+  bank7F-staging, id40/id32/id33/id36/37/39-decodes matchen niet;
+  lz-brute-force gaf alleen false positives. Volgende: $420B-DMA-trace
+  of $2116-breakpoint met andere conditie.
+
 ## Open leads (volgende stap)
 
-1. **$8140-familie @141,23 met palet-shift = 1812/2523 (72%)** — hoogste
-   enige score; parts lijken visueel op bliksem-zigzag maar staan verkeerd.
-   Wie schrijft `$1302=$2050` (A=$8140)? Nog niet gevonden — traceer
-   `$9F56/$9F5A/$9F5E`-tabellen (slot1, `$0592`-geïndexeerd) en
-   `$9FB0`-tabel (slots2+) volledig uit, inclusief `$0522`-offset.
-2. **E4-per-engine uitzoeken**: `$AD56`/`$AF5B`/`$AEC1` (AE8A-familie),
-   `$A220` ($E4=$0300 → palet+3?), `$84DA` — elk engine-call heeft een
-   eigen E4 die (16×16/palet/spiegel) forceert; verkeerde E4 = verkeerde
-   vorm, zoals nu bewezen.
-3. **Slot-tabel `$9FB0`** (lists $2043/42/44/45 → $810C/8108/8110/8114)
-   met `$0522`-y-offset renderen met E4=$3000 (16×16+palet4).
-4. Fase-bepaling: welke `$0520`/`$05B0`/`$05B2`-fase is `ref.raw`? (Bepaalt
-   $05B8-bron en of $8F00/$9725-patches al gedraaid zijn.)
-5. De bliksem-dekt **y0-130**, patches/engines dekken vooral y64+ — de
-   top (y0-64) is nog onverklaard.
+1. **Tegel-herkomst bliksem**: ROM-bron van VRAM w$0000-tegels6-44 —
+   DMA-trace ($420B/$2116-breakpoint) of queue-bron ($04C0-$04D6,
+   $D68F/$D6FE) uitzoeken; mogelijk word-swap of andere transformatie.
+2. **V4-pipeline ROM→image**: BG-dump-route (romdev) vastleggen als
+   herhaalbaar script; of static-renderer updaten met dy=+1/10-bit/
+   OBJ-regels zodat v4 zonder emulator reproduceerbaar is.
+3. **Battle-screen** — dezelfde techniek (renderState + dumps +
+   attributie) toepassen.
+4. Eerdere engine-vragen ($8140-familie, E4-per-engine, $9FB0) zijn
+   minder dringend nu de bliksem via OAM is opgelost; alleen bewaren
+   als aanvulling op de slot-walker-theorie.
 
 ## Ref-layout (256×224, `ref.raw`)
 
