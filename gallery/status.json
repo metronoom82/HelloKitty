@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T21:42:57Z",
+ "generated": "2026-12-24T03:16:35Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -83,7 +83,7 @@
    "id": "title2",
    "title": "Titel composite v2/v3 (paletten+venster+logo) -> gallery",
    "state": "active",
-   "evidence": "v3 GELEVERD als extracted/assets/composed/title_screen.png (512x448, manifest 1234). g16-decoder (16-bit flags + dist=off+1) = glyf-strepen WEG + logo on-torn (oogcheck 3/3 op b32/b33/b34); byte-geverifieerde CGRAM-kaart via JSL $289034-callers: r0~72, r1=72 ($8C25), r3=75 ($8EA7), r4=76, r5=77 ($8EDB), r6=78, r7=79 ($8E7D) → copyright WIT (pal77[15]=7fff, ref-match), letters roze (pal79 = ref-pixel-match), FIGHTING r16-18 op plek, backdrop=pal72[0]=ref-groen. Numeriek vs referentie: 68.6% exact (tol3), +11.7% rand-ruis → structureel ~80%. OPEN: bliksem+wisps (overlay) ontbreken — bewijs: bolt-kleuren=palette74 (3/3) via rij10 ($8E07/$964A, EE=10,F0=74 = OBJ-pal2); BG3-chunk2 (blob35 w2048+, rijen0-9, w$2000-tiles = bliksem-diagonaal) reproduceert niet met 2bpp/4bpp×rij0-7; 11 parts ($8A:004/$97B4, X0=112/y0=-33) leveren nul match in elke pool/positie/palet-config → niet zichtbaar in ref-frame; static-DMA-pad ($97E9→$1101/$1181/$1382/$1302, $9897→$7F:0000) = volgende aanpak."
+   "evidence": "v3 GELEVERD als extracted/assets/composed/title_screen.png (512x448, manifest 1234). g16-decoder (16-bit flags + dist=off+1) = glyf-strepen WEG + logo on-torn (oogcheck 3/3 op b32/b33/b34); byte-geverifieerde CGRAM-kaart via JSL $289034-callers: r0~72, r1=72 ($8C25), r3=75 ($8EA7), r4=76, r5=77 ($8EDB), r6=78, r7=79 ($8E7D) → copyright WIT (pal77[15]=7fff, ref-match), letters roze (pal79 = ref-pixel-match), FIGHTING r16-18 op plek, backdrop=pal72[0]=ref-groen. Numeriek vs referentie: 68.6% exact (tol3), +11.7% rand-ruis → structureel ~80%. OPEN: bliksem+wisps (overlay) ontbreken — bewijs: bolt-kleuren=palette74 (3/3) via rij10 ($8E07/$964A, EE=10,F0=74 = OBJ-pal2); BG3-chunk2 (blob35 w2048+, rijen0-9, w$2000-tiles = bliksem-diagonaal) reproduceert niet met 2bpp/4bpp×rij0-7; 11 parts ($8A:004/$97B4, X0=112/y0=-33) leveren nul match in elke pool/positie/palet-config → niet zichtbaar in ref-frame; STATIC-DMA-ONDERZOEK (deze ronde, byte-geverifieerd): $A283=OAM-compiler (bank00.asm autoriteit): x=rec.x+E0, y=rec.y+E2, bounds x<256/>=-32 y<224/>=-32, attr=(ta&$CFFF)^(E4&$78FF)+((E4&$0700)|E6), E4=$2000 forceert size16; shadow-OAM $0D00, cursor $20 init $01FC afdalend x4; $A57D=clear; DB=$08 via PEA $0800. Consument $97F1: E0=$1101, E2=$1181-$052A-1 (=$FFE0-1=-33 bevestigt X0/y0), E4=$1382=$2000, Y=$1302x4=$8004 -> JSL $00A27F. PARTLIST = $08:$8000+n*4 pointer-tabel (NIET $8A:004): $1500=1->$08:A0D0=7 delen alle pal2->rij10=palette74 (bliksem!), $1500=2->$A0FC=13 delen; ANIM $1500=$2016/$2017/$2018/$2000->$08:0058/5C/60/0000=$A766(20)/$A7E0(14)/$A836(17)/LEEG=blik; $8543-tabel: ($2016,3),($2017,3),($2018,2),($2000,1),($2018,1),($2000,1),($2018,1). $84DA-engine: $1000,X=slot-flag, $1101,X/$1181,X=E0/E2 per slot, $84FB->$A27F, $8516=anim, $8561=motion. Uploads: $9463-batch id32/33/34->w$0000/1000/2000 + id1->w$6000 (64 FONT-tegels); scene-entries $83EC id40->w$0000, $83FB id41->w$6000 (LDX #$1000), $8414 id36/37, $8431 id39/38, $844E id8->$7F:0800. id-tabel-struct=3B (addr16, bank8) op $2F:8000+id*3, stream=[subtype][size u16], dec_g16 incl header p=3. RENDER-STATUS EERLIJK: tegels cb=0 (b32) lijken bliksem (tile6/8/64=ref-gradiënten); vorm-overlap $2016@(104,110)=1044/1081 op niet-bg (zwak: letters-zone); MAAR exact-kleur max 70/1081 en tol3-bijdrage max +185 boven baseline 7753 -> ref-bolt NOG NIET gereproduceerd; les: ref=screenshot met kleurdrift (239,181,0~=p74[4]=247,181,16) -> altijd tol>=3 scoren. OPEN: (a) OBJ-charbase/tilebron onzeker (cb=0 vermoed, id41-entry $83FB alternatief), (b) per-slot E0/E2 met $8561-motion = ref is specifieke animatiefase, (c) mogelijk meerdere slots tegelijk + palette75-wisps apart."
   },
   {
    "id": "battle0",
@@ -111,8 +111,78 @@
  },
  "artifacts": {
   "composed": {
-   "count": 1,
+   "count": 15,
    "files": [
+    {
+     "path": "extracted/assets/composed/bolt_ae8a_eye.png",
+     "mtime": 1798080923,
+     "bytes": 5664
+    },
+    {
+     "path": "extracted/assets/composed/bolt_best_eye.png",
+     "mtime": 1798081976,
+     "bytes": 6044
+    },
+    {
+     "path": "extracted/assets/composed/bolt_bg3_eye.png",
+     "mtime": 1798081346,
+     "bytes": 4618
+    },
+    {
+     "path": "extracted/assets/composed/bolt_bg3b_eye.png",
+     "mtime": 1798081460,
+     "bytes": 4441
+    },
+    {
+     "path": "extracted/assets/composed/bolt_eye.png",
+     "mtime": 1798078320,
+     "bytes": 5882
+    },
+    {
+     "path": "extracted/assets/composed/bolt_id41_block.png",
+     "mtime": 1798078734,
+     "bytes": 412
+    },
+    {
+     "path": "extracted/assets/composed/bolt_id41_eye.png",
+     "mtime": 1798078634,
+     "bytes": 4940
+    },
+    {
+     "path": "extracted/assets/composed/bolt_id8_eye.png",
+     "mtime": 1798079989,
+     "bytes": 10663
+    },
+    {
+     "path": "extracted/assets/composed/bolt_n1_16_eye.png",
+     "mtime": 1798081692,
+     "bytes": 5289
+    },
+    {
+     "path": "extracted/assets/composed/bolt_n1_eye.png",
+     "mtime": 1798078358,
+     "bytes": 5080
+    },
+    {
+     "path": "extracted/assets/composed/bolt_n1_id33.png",
+     "mtime": 1798080144,
+     "bytes": 5470
+    },
+    {
+     "path": "extracted/assets/composed/bolt_s02_bg3_eye.png",
+     "mtime": 1798081276,
+     "bytes": 5249
+    },
+    {
+     "path": "extracted/assets/composed/bolt_top3_eye.png",
+     "mtime": 1798079080,
+     "bytes": 6890
+    },
+    {
+     "path": "extracted/assets/composed/bolt_union3_eye.png",
+     "mtime": 1798081008,
+     "bytes": 5961
+    },
     {
      "path": "extracted/assets/composed/title_screen.png",
      "mtime": 1798062075,
@@ -2328,6 +2398,10 @@
   {
    "ts": "2026-12-23",
    "msg": "Titel v3: g16-strepen/torn weg + CGRAM-kaart r0-r7 byte-geverifieerd (copyright wit, letters roze) opgeleverd; bliksem+wisps = open overlay-laag (palette74=rij10, parts=$97B4 geen match)"
+  },
+  {
+   "ts": "2026-12-23",
+   "msg": "Bolt-engine ontleed: $A283-compiler, $08:8000-partlist (7/13/20/14/17 delen), anim $2016/17/18+$2000-blink, E0=$70/E2=-33 bevestigd; render-match nog open (tol3-les: screenshot-drift)"
   }
  ],
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen."
