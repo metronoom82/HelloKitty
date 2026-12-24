@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T08:30:35Z",
+ "generated": "2026-12-24T09:17:04Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -94,8 +94,8 @@
   {
    "id": "allbg",
    "title": "Alle achtergronden als echte composed items in galerij",
-   "state": "todo",
-   "evidence": ""
+   "state": "active",
+   "evidence": "attract-zords.png (diff27.2, zords-scene) + intro-rangers.png (titel-logo clean, 3-bit mode1) als gallery-items BG-ATTRACT-ZORDS/BG-TITLE-LOGO-CLEAN (manifest1243); screen_pipeline.py met verified-dump-protocol (state-save/load, shot1==shot2, cgram-stabiel) + 3-bit compose + backdrop-les (idx0=zichtbaar, palet1-7-kleur0=transparant); menu-OEM-fout: OBJ's overslaan; Klaar-nu sectie uitgebreid"
   },
   {
    "id": "replace",
@@ -118,8 +118,8 @@
  ],
  "counts": {
   "done": 16,
-  "active": 0,
-  "todo": 2
+  "active": 1,
+  "todo": 1
  },
  "artifacts": {
   "composed": {
@@ -2464,6 +2464,10 @@
   {
    "ts": "2026-12-24",
    "msg": "muren-palet gefixed (kleur0-masker) + klaar-PNG's live in gallery-html (Klaar-nu sectie)"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "allbg fase1: attract-zords + titel-logo-clean geleverd (3-bit/backdrop-les); player-select/FIGHTING-MENU composite blijft open"
   }
  ],
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen."

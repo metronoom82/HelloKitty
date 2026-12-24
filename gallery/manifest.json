@@ -13650,6 +13650,28 @@
    "size": "22347",
    "parts": "",
    "notes": "Ruwe romdev-render BG2 $F800 32x32 (HUD: TIME, health, portretten) uit ground-truth keten."
+  },
+  {
+   "id": "BG-ATTRACT-ZORDS",
+   "type": "BG_COMPOSED",
+   "category": "achtergrond_composed",
+   "file": "../extracted/assets/screens/attract-zords.png",
+   "w": "256",
+   "h": "224",
+   "size": "16628",
+   "parts": "",
+   "notes": "Attract-intro scene: drie zords (groene auto, blauw/gele zord, rode vogel) op blauwe lucht met wolken+bergen. Diff27.2 vs romdev-frame. Ground-truth keten: step400+start+A-cinematic, kleur0-masker(palet1-7)+backdrop, sweep(0,1)."
+  },
+  {
+   "id": "BG-TITLE-LOGO-CLEAN",
+   "type": "BG_COMPOSED",
+   "category": "achtergrond_composed",
+   "file": "../extracted/assets/screens/intro-rangers.png",
+   "w": "256",
+   "h": "224",
+   "size": "47790",
+   "parts": "",
+   "notes": "Titel-logo clean (intro-cinematic moment): MIGHTY MORPHIN POWER RANGERS THE FIGHTING EDITION + copyright op groene backdrop. 3-bit paletten (mode1), geen OBJ-overlay (menu-OEM-fout). Dumps uit intro-flow. Alternatief voor BG-TITLE-SCREEN-V4 (met bliksem-OBJ)."
   }
  ]
 }
