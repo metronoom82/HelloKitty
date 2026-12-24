@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T20:16:22Z",
+ "updated": "2026-12-24T20:28:42Z",
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
  "steps": [
   {
@@ -90,7 +90,7 @@
    "id": "allbg",
    "title": "Alle achtergronden als echte composed items in galerij",
    "state": "active",
-   "evidence": "6 items geleverd (manifest1245): BG-TITLE-SCREEN-V4, BG-TITLE-LOGO-CLEAN, BG-FIGHTING-MENU, BG-ATTRACT-ZORDS, BG-BATTLE-SCREEN(v2), BG-VS-SCREEN. Player-select ONOPLOSBAAR zonder CPU-pauze: venster <100ms (shot1=flash f39e0136, shot2=menu), dumps altijd menu-tilemaps ($8000/$8800/$A000 identiek elke run), state-save/load herstelt machine maar niet frame (liveness framebufferChanged), runUntil framebufferPixel niet ondersteund (faalt ook op bestaand pixel), inputs breken attract-cyclus niet. Attract-scene-dumps: drift door scene-wissel vóór render. Volgende opties: breakpoint on:write (state-byte vinden via wram-diff) of replace-tak."
+   "evidence": "6 items (manifest1245). BREAKPOINT-TECHNIEK WERKT: read-break $7E0000 (dispatcher pc=$82E9) bevriest machine na hit (reads stabiel, pas na step verandert) -> dumps in bevroren state mogelijk. ECHTER: player-select/fade-frames zijn STALE FRAMEBUFFERS — op het moment dat shot f39e0136 toont, is machine-state al menu ($7E0000=02, VRAM=menu-tilemaps, sprites nz11) — de flash-VRAM bestaat niet meer meetbaar. WRAM $7E0000/2 = block-write (MVP/MVN, geen per-byte writes). runUntil framebufferPixel niet ondersteund. Player-select als ROM-compositie = niet haalbaar; volgende: replace-tak."
   },
   {
    "id": "replace",
@@ -207,6 +207,10 @@
   {
    "ts": "2026-12-24",
    "msg": "allbg: player-select venster <100ms bewezen (flash); runUntil-pixel niet ondersteund;6 items blijven geleverd"
+  },
+  {
+   "ts": "2026-12-24",
+   "msg": "breakpoint-techniek bewezen (freezen na read-hit); player-select = stale-framebuffer, niet dumpbaar;6 items blijven"
   }
  ]
 }
