@@ -13694,6 +13694,20 @@
    "size": "14548",
    "parts": "",
    "notes": "VS/intro-scherm voor het gevecht: PLAYER1/PLAYER2 balken + twee character-art vechters (groen/rood/goud links, zilver rechts) op blauwe lucht met wolken. Layers: bg1 $C000 32x32 (character-art) + bg2 $E000 64x64 (arena). cgram6c02d03f. Fight-route (a8/300 x2 + start8/2500) bereikt dit betrouwbaar (nz43). Tweede run identiek (default karakters)."
+  },
+  {
+   "id": "BG-BATTLE-OBJ-V3",
+   "file": "../extracted/assets/battle/battle_obj_v3.png",
+   "notes": "OBJ-only vechters-render (dump5 d6c27cb3): flip=index+pixel, 32x32=4x4. 76.9% match, rechts-groep 100%. Beide vechters herkenbaar.",
+   "w": 256,
+   "h": 224
+  },
+  {
+   "id": "BG-BATTLE-OBJ-V3-DIFF",
+   "file": "../extracted/assets/battle/battle_obj_v3_diff.png",
+   "notes": "Diff-map bij battle_obj_v3: groen=match(<=48), rood=mismatch, oranje=alleen-OBJ, blauwig=alleen-ref.",
+   "w": 256,
+   "h": 224
   }
  ]
 }
