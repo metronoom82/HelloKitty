@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T21:21:15Z",
+ "updated": "2026-12-25T21:37:47Z",
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
  "steps": [
   {
@@ -115,6 +115,13 @@
    "title": "Zwakke tegels en tegelmaat gerepareerd (crop_bbox-bug + schaal-regeling)",
    "state": "done",
    "evidence": "tools/tile_audit.py: gemiddelde hoogte 38.8 -> 45.6 px, gemarkeerd 75 -> 29 van 424, 236 tegels naar >=44 px; 400 cellen opnieuw geslicet, 0 verworpen, 95 geisoleerde witte pixels; guard-vel heropname v4_shadow_guard.png (rond gevuld schild) met cel-herordening; battle.html +lucht-arc, tools/jump_proef.js piek 120 px; node tools/battle_rok.js: 9000 frames, 0 runtime-fouten, 18 labels, 0 ontbrekende id's",
+   "datum": "2026-12-25"
+  },
+  {
+   "id": "gevechtskern",
+   "title": "Demo van slideshow naar echte gevechtslogica (bereik, blok, meter, KO uit HP)",
+   "state": "done",
+   "evidence": "battle.html: MOVES-tabel (19 moves) + AI + resolveMove/stepProjectiles vervangen de ronde-script-sturing; tools/game_audit.js meet: 0 treffers buiten bereik, 0 schade boven chip in blok, 2500 meter verbruikt, 15 K.O.-rondes uit HP, 6 match-winsten; node tools/battle_rok.js: 9000 frames, 0 runtime-fouten, 0 ontbrekende id's",
    "datum": "2026-12-25"
   }
  ],

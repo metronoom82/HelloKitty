@@ -519,5 +519,24 @@
    "fix": "f.lift parabool (0 -> 120 -> 0 px) over de stap, schaduw krimpt mee, 'air' als NOLOOP-reeks met 175 ms/frame zodat klim/piek/schop/landing op de stapduur valt.",
    "gemeten": "jump_proef.js: lift begin 0, piek 120, einde 8 px over beide sprong-stappen"
   }
- ]
+ ],
+ "gevechtslogica": {
+  "sinds": "commit na 6e6d516 — engine in battle.html, bron van waarheid is die code",
+  "moves": 19,
+  "regels": {
+   "bereik": "elke move heeft start/active/rec (ms) en reach (px tussen de/lichamen); een aanval op te grote afstand MIST",
+   "blok": "guard/crouch dekt mits en hoog voor chip-schade; werpen (grapple) en overheads (hoge trap) gaan erdoorheen",
+   "lucht": "grondaanvallen missen een doel met lift > 46 px; luchtaanvallen raken pas vanaf lift 40; projectielen vliegen onder een sprong door",
+   "meter": "meter is een grondstof: super kost 50 en wordt ingetekt; zonder meter wordt de poging afgeslagen",
+   "knockback": "vx met verval per frame + lichamen duwen elkaar uiteen onder 64 px",
+   "hitstop": "treffer bevroor 80-170 ms, super 170 ms + schermflits",
+   "combo": "opeenvolgende treffers tellen op en lopen na 1,2 s af",
+   "ronde": "KO volgt uit HP <= 0 (niet uit het script); tijdop beslist HP; best-of-3, daarna match-reset"
+  },
+  "meetdata": {
+   "voor": "133/133 treffers buiten elk fysiek bereik (max 519 px), 501 HP door blok heen, 0 meter-bestedingen, KO opgelegd door script",
+   "na": "0 treffers buiten bereik, 23 afstand-whiffs, 60 dektingen, 2500 meter verbruikt over 50 supers, 15 K.O.-rondes uit HP, 6 match-winsten in 288 s",
+   "tool": "node tools/game_audit.js battle.html"
+  }
+ }
 }

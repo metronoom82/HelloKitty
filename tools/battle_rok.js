@@ -43,9 +43,11 @@ vm.createContext(sandbox);
 vm.runInContext(js, sandbox);
 
 const peek = () => vm.runInContext(
-  '({round, si, len: script.length, hpA: A.hp, hpB: B.hp, mA: Math.round(A.meter), mB: Math.round(B.meter), ' +
-  'xA: Math.round(A.x), xB: Math.round(B.x), proj: projectiles.length, sparks: sparks.length, wins: A.wins + "-" + B.wins, ' +
-  'label: (script[si] || {}).label, loaded: Object.keys(imgCache).length, miss: missing.length})', sandbox);
+  '({round, phase, hpA: A.hp, hpB: B.hp, mA: Math.round(A.meter), mB: Math.round(B.meter), ' +
+  'xA: Math.round(A.x), xB: Math.round(B.x), proj: projectiles.length, sparks: sparks.length, ' +
+  'wins: A.wins + "-" + B.wins, label: label, tm: Math.ceil(timer), ' +
+  'combo: Math.max(A.combo, B.combo), ' +
+  'loaded: Object.keys(imgCache).length, miss: missing.length})', sandbox);
 
 (async () => {
   await new Promise(r => setTimeout(r, 20));           // fetch-ketting laten landen
@@ -59,17 +61,19 @@ const peek = () => vm.runInContext(
       const pad = (v, n) => String(v).padStart(n);
       console.log('t=' + pad((i * 16 / 1000) | 0, 4) + 's  ronde=' + pad(p.round, 3) + '  stap=' + pad(p.si + 1, 2) + '/' + p.len +
         '  HP ' + pad(p.hpA, 3) + '/' + pad(p.hpB, 3) + '  meter ' + pad(p.mA, 3) + '/' + pad(p.mB, 3) +
-        '  x=' + pad(p.xA, 4) + '/' + pad(p.xB, 4) + '  proj=' + p.proj + '  wins=' + p.wins + '  labels=' + seen.size);
+        '  x=' + pad(p.xA, 4) + '/' + pad(p.xB, 4) + '  proj=' + p.proj + '  fase=' + p.phase +
+        '  timer=' + pad(p.tm, 2) + '  wins=' + p.wins + '  labels=' + seen.size);
     }
   }
   const p = peek();
   console.log('\n=== ROOKTEST ===');
   console.log('frames gedraaid :', frames);
   console.log('runtime-fouten  :', errors);
-  console.log('rondes doorlopen:', p.round - 1);
+  console.log('rondes doorlopen:', p.round);
   console.log('labels gezien   :', seen.size);
   console.log('sprites geladen :', p.loaded, '| ontbrekende id\'s:', p.miss);
-  console.log('einde-stand     : HP %d/%d · pos %d/%d · wins %s', p.hpA, p.hpB, p.xA, p.xB, p.wins);
+  console.log('einde-stand     : HP %d/%d · pos %d/%d · wins %s · timer %d · fase %s',
+              p.hpA, p.hpB, p.xA, p.xB, p.wins, p.tm, p.phase);
   console.log('\ngetoonde moves:');
   for (const l of [...seen].sort()) console.log('   ·', l);
 })();

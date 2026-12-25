@@ -21,6 +21,8 @@
          border-radius:6px; padding:10px 12px; height:150px; overflow:hidden; }
   #log b { color:#e8e9ee; font-weight:600; }
   .miss { color:#ffb02e; }
+  .ok { color:#63e6a5; }
+  .cb { color:#ffd232; font-weight:700; }
   a { color:var(--pink); }
 </style>
 </head>
@@ -88,11 +90,14 @@ const KETEN = { jab:1, cross:1, highkick:1, sweep:1, walkc:1, backc:1, piethrow:
 const NOLOOP = new Set(['air']);
 
 /* ---------- vechters ---------- */
-function mkFighter(name, color, x, face) {
-  return { name, color, x, face, hp: 100, meter: 0, anim: null, t: 0, flash: 0, wins: 0, lift: 0 };
+function mkFighter(name, color, x, face, side) {
+  /* side = 'a'|'b': bepaalt welke animatietabel en welk projectielensemble geldt */
+  return { name, color, x, face, side, hp: 100, meter: 0, anim: null, t: 0, flash: 0, wins: 0, lift: 0,
+           act: null, stun: 0, vx: 0, blocking: false, guardMode: null, guardT: 0, blockCount: 0,
+           combo: 0, comboT: 0, think: 240, retreat: 0 };
 }
-const A = mkFighter('KITTEN',  '#ff6b9d', 180, 1);
-const B = mkFighter('HOOD',    '#9a6aff', 844, -1);
+const A = mkFighter('KITTEN',  '#ff6b9d', 320, 1, 'a');
+const B = mkFighter('HOOD',    '#9a6aff', 704, -1, 'b');
 
 /* ---------- moves: id-sets per rol ---------- */
 const M = {
@@ -187,64 +192,187 @@ function F(team, key) {
   return fc[k];
 }
 
-/* ---------- ronde-script ---------- */
-/* stap = { a, b, dur, dmg, contact, fx, proj, move:[adx,bdx], label } */
-function roundFor(winner) {
-  const W = winner === 'a' ? 'a' : 'b', L = winner === 'a' ? 'b' : 'a';
-  const S = [];
-  S.push({ a:'walkc', b:'walkc', dur:1500, move:[62,-62], label:'betroopt het podium (4-fase loop)' });
-  S.push({ a:'intro', b:'intro', dur:900, label:'intro-pose' });
-  S.push({ a:'taunt', b:'taunt', dur:800, label:'taunt' });
-  S.push({ a:'jab', b:'guard', dur:640, contact:.6, dmg:5, fx:'spark', move:[26,-8], label:'starter: jab (4 fases) → block' });
-  S.push({ a:'cross', b:'guard', dur:700, contact:.6, dmg:7, fx:'spark', move:[30,-12], label:'cross (4 fases) → block' });
-  S.push({ a:'chain', b:'guard', dur:900, contact:.6, dmg:9, fx:'spark', move:[34,-14], label:'chain: double-jab / triple' });
-  S.push({ a:'guard', b:'rush', dur:900, contact:.55, dmg:10, fx:'arcs', move:[-18,34], label:'counter: claw-rush (4 fases)' });
-  S.push({ a:'piethrow', b:'hurt', dur:1150, contact:.62, dmg:12, proj:'pie', label:'SPECIAL: taartworp (4 fases)' });
-  S.push({ a:'dash', b:'backc', dur:520, move:[70,-40], label:'spacing: dash vs 4-fase backwalk' });
-  S.push({ a:'air', b:'guard', dur:700, contact:.5, dmg:9, fx:'star', move:[34,-10], label:'JUMP-IN: klim → luchtschop (4 fases)' });
-  S.push({ b:'air', a:'hurt', dur:700, contact:.5, dmg:9, fx:'arcs', move:[-30,28], label:'counter-jump: Shadow duikt in' });
-  S.push({ a:'highkick', b:'guard', dur:900, contact:.6, dmg:8, fx:'star', move:[24,-6], label:'high kick (4 fases)' });
-  S.push({ a:'grapple', b:'hurt2', dur:1300, contact:.5, dmg:16, fx:'heart', move:[18,26], label:'GRAPPLE: lift → throw' });
-  S.push({ b:'pagethrow', a:'dizzy', dur:1100, contact:.6, dmg:11, proj:'page', label:'SPECIAL: dagboekpagina (4 fases)' });
-  S.push({ b:'spinkick', a:'hurt', dur:900, contact:.6, dmg:9, fx:'arcs', move:[-16,30], label:'spin kick (4 fases)' });
-  S.push({ b:'super', a:'hurt2', dur:2100, contact:.72, dmg:26, fx:'ringV', super:true, label:'★ SUPER: 8-frame reeks ★' });
-  S.push({ [W]:'idle', [L]:'ko', dur:1200, label:'KO' });
-  S.push({ [W]:'win', [L]:'lose', dur:1600, label:'winner pose' });
-  return S;
+/* ---------- gevechtsdata: frames, bereik, schade ---------- */
+/* Vóór deze tabel was "contact" een script-bevel: schade werd toegevoegd onge-
+   acht afstand (gemeten: 133 van 133 treffers vonden plaats buiten elk fysiek
+   bereik, tot 519 px uit elkaar) en "guard" was een pose zonder betekenis
+   (gemeten: 501 HP verliep terwijl de verdediger dekt). Hier staat de fysica:
+   wanneer de hitbox opengaat, hoe ver hij reikt en wat hij aanricht.          */
+const MOVES = {
+  jab:      { naam:'jab',            start:80,  active:80,  rec:90,  reach:88,  dmg:5,  chip:1, push:14, stun:170, gain:6 },
+  cross:    { naam:'kruisklap',      start:110, active:90,  rec:130, reach:94,  dmg:7,  chip:1, push:20, stun:220, gain:7 },
+  chain:    { naam:'keten (4 fase)', start:110, active:200, rec:150, reach:98,  dmg:9,  chip:2, push:26, stun:270, gain:9 },
+  highkick: { naam:'hoge trap',      start:150, active:110, rec:200, reach:106, dmg:8,  chip:2, push:20, stun:240, gain:8, overhead:true },
+  spinkick: { naam:'spintrap',       start:140, active:130, rec:180, reach:110, dmg:9,  chip:2, push:28, stun:260, gain:9 },
+  sidekick: { naam:'zijtrap',        start:130, active:110, rec:160, reach:102, dmg:8,  chip:2, push:22, stun:240, gain:8 },
+  sweep:    { naam:'veegtrap',       start:150, active:110, rec:230, reach:114, dmg:7,  chip:2, push:18, stun:320, gain:8, low:true },
+  lariat:   { naam:'lariat',         start:150, active:140, rec:190, reach:116, dmg:9,  chip:2, push:30, stun:270, gain:9 },
+  heavy:    { naam:'zware slag',     start:180, active:120, rec:220, reach:106, dmg:11, chip:3, push:34, stun:290, gain:10 },
+  rush:     { naam:'klauwrush',      start:130, active:180, rec:190, reach:102, dmg:10, chip:2, push:36, stun:280, gain:10, travel:130 },
+  grapple:  { naam:'grapple',        start:180, active:90,  rec:280, reach:74,  dmg:16, chip:0, push:52, stun:430, gain:12, throw:true },
+  air:      { naam:'luchtschop',     start:70,  active:250, rec:120, reach:104, dmg:9,  chip:2, push:20, stun:250, gain:9, aerial:true },
+  piethrow: { naam:'taartworp',      start:210, rec:230, proj:1, dmg:8,  gain:6, high:true },
+  pagethrow:{ naam:'paginawerp',     start:210, rec:230, proj:1, dmg:8,  gain:6, high:true },
+  orbcast:  { naam:'orbworp',        start:220, rec:240, proj:1, dmg:9,  gain:6, high:true },
+  special:  { naam:'speciaal',       start:220, rec:240, proj:1, dmg:9,  gain:7 },
+  special2: { naam:'speciaal twee',  start:220, rec:240, proj:1, dmg:9,  gain:7 },
+  special3: { naam:'speciaal drie',  start:230, rec:250, proj:1, dmg:10, gain:8 },
+  super:    { naam:'★ SUPER ★',      start:270, active:420, rec:280, reach:136, dmg:26, chip:6, push:96, stun:640, gain:0, cost:50 }
+};
+/* projectiel-per-move, want de twee helden gooien different spul */
+const PROJ_A = { piethrow:'pie', special:'pie', special2:'heart', special3:'star' };
+const PROJ_B = { pagethrow:'page', orbcast:'ball', special:'skull', special2:'bomb', special3:'arcs' };
+/* per team de aanvalsknoppen die ze ís hebben (anders teken je een leeg frame) */
+const LIST_A = ['jab', 'cross', 'chain', 'highkick', 'sweep', 'lariat', 'heavy', 'grapple', 'air'];
+const LIST_B = ['jab', 'rush', 'chain', 'sidekick', 'spinkick', 'heavy', 'grapple', 'air'];
+const POK_A = ['piethrow', 'special2'];
+const POK_B = ['orbcast', 'pagethrow'];
+
+/* ---------- engine: de uitkomst rolt uit positie en frames ---------- */
+let phase = 'intro', phaseT = 0, label = 'ronde 1', hitstop = 0;
+let banner = '', bannerT = 0;
+let projectiles = [], sparks = [], shake = 0, flash = 0, round = 1, timer = 99;
+let playing = true, speed = 1;
+
+function has(f, key) { return F(f.side, key).length > 0; }
+
+function setAnim(f, key, keep) {
+  if (!has(f, key)) return false;
+  const zelfde = f.anim && f.anim.key === key;
+  f.anim = { key: key, frames: F(f.side, key), t: (zelfde && keep) ? f.anim.t : 0 };
+  return true;
 }
 
-/* ---------- engine ---------- */
-let script = [], si = -1, stepT = 0, playing = true, speed = 1;
-let projectiles = [], sparks = [], shake = 0, flash = 0, round = 1, timer = 99;
-let lastWinner = 'b';
+function guard(f, modus) {                // dekt mits/hoog, verliest van werpen
+  f.blocking = true;
+  f.guardMode = modus || (Math.random() < 0.34 ? 'crouch' : 'stand');
+  setAnim(f, f.guardMode === 'crouch' ? 'crouch' : 'guard');
+  f.guardT = 460 + Math.random() * 380;
+  label = 'dekken';
+  return true;
+}
+function backdash(f) { setAnim(f, 'backc'); f.vx = -f.face * 0.24; label = 'wegduiken'; return true; }
+
+function startMove(f, key) {
+  const m = MOVES[key];
+  if (!m || f.act || f.stun > 0 || !has(f, key)) return false;
+  if (m.cost) {
+    if (f.meter < m.cost) {
+      log('<b>' + f.name + '</b> · ' + m.naam + ' heeft ' + m.cost + ' meter nodig (' +
+          Math.round(f.meter) + ') — afgeslagen');
+      return false;
+    }
+    f.meter -= m.cost;                   // meter is een grondstof geworden, geen sierraad
+  }
+  f.act = { key: key, m: m, t: 0, raak: false };
+  f.blocking = false; f.guardMode = null;
+  setAnim(f, key);
+  label = m.naam;
+  return true;
+}
+
+function mist(f, m, waarom) {
+  log('<b>' + f.name + '</b> · ' + m.naam + ' <i>mist</i> — ' + waarom);
+  label = m.naam + ' · mist';
+}
+
+function resolveMove(f, o) {
+  const a = f.act, m = a.m;
+  if (m.proj) {
+    const k = (f.side === 'a' ? PROJ_A : PROJ_B)[a.key] || 'spark';
+    projectiles.push({ id: FX[k], x: f.x + f.face * 46, y: FLOOR - 92, vx: f.face * 0.44,
+                       dmg: m.dmg, owner: f, target: o, high: !!m.high, t: 0 });
+    f.meter = Math.min(100, f.meter + m.gain);
+    log('<b>' + f.name + '</b> · ' + m.naam + ' → ' + k);
+    return;
+  }
+  const d = Math.abs(f.x - o.x);
+  if (m.aerial && f.lift < 40) return mist(f, m, 'niet in de lucht');
+  if (!m.aerial && !m.throw && o.lift > 46) return mist(f, m, 'doel is in de lucht');
+  if (d > m.reach) return mist(f, m, 'afstand ' + Math.round(d) + ' > bereik ' + m.reach);
+  if (o.blocking && !m.throw && !m.overhead) {
+    const chip = m.chip || 1;
+    o.hp = Math.max(0, o.hp - chip);
+    o.vx = (o.x >= f.x ? 1 : -1) * 0.055; f.vx = -o.vx * 0.6;
+    o.meter = Math.min(100, o.meter + chip * 1.5);
+    o.blockCount++;
+    sparks.push({ id: FX.spark, x: o.x + (o.x >= f.x ? -30 : 30), y: FLOOR - 104, t: 0, blok: true });
+    hitstop = 50; label = 'gedekt';
+    log('<b>' + o.name + '</b> · <span class="ok">dekt</span> ' + m.naam + ' (chip ' + chip + ')');
+    if (o.hp <= 0) endRound(f, o, 'K.O.');
+    return;
+  }
+  o.hp = Math.max(0, o.hp - m.dmg);
+  o.flash = 170; o.stun = m.stun;
+  o.vx = (o.x >= f.x ? 1 : -1) * (m.push / 950);
+  if (m.overhead && o.blocking) log('<b>' + o.name + '</b> · overdruk: hoge aanval door het blok');
+  setAnim(o, m.throw ? 'hurt2' : (m.dmg >= 12 ? 'hurt2' : 'hurt'));
+  f.combo++; f.comboT = 1200;
+  f.meter = Math.min(100, f.meter + m.gain);
+  o.meter = Math.min(100, o.meter + m.dmg * 0.7);
+  sparks.push({ id: m.super ? FX.ringV : (m.dmg >= 12 ? FX.heart : FX.spark),
+                x: o.x, y: FLOOR - 112, t: 0, big: !!m.super });
+  hitstop = m.super ? 170 : (m.dmg >= 12 ? 120 : 80);
+  shake = Math.max(shake, m.super ? 340 : 90 + m.dmg * 6);
+  if (m.super) flash = 260;
+  log('<b>' + f.name + '</b> · ' + m.naam + ' treft (' + m.dmg + ')' +
+      (f.combo > 1 ? ' <span class="cb">' + f.combo + ' hit combo</span>' : ''));
+  if (o.hp <= 0) endRound(f, o, 'K.O.');
+}
+
+function ai(f, o, dt) {
+  if (phase !== 'fight' || f.act || f.stun > 0) return;
+  f.think -= dt; if (f.think > 0) return;
+  f.think = 200 + Math.random() * 340;
+  const d = Math.abs(f.x - o.x);
+  const o_m = o.act && o.act.m;
+  if (o_m && !o_m.proj && o_m.reach + 34 > d) {          // dreiging: reageer
+    const r = Math.random();
+    if (o_m.throw) { if (r < 0.34) return backdash(f); }
+    else if (o_m.overhead) { if (r < 0.5) return guard(f, 'crouch'); }
+    else if (r < (o.blockCount > 4 ? 0.44 : 0.66)) return guard(f);
+  }
+  if (f.meter >= MOVES.super.cost && d < MOVES.super.reach && Math.random() < 0.6)
+    return void startMove(f, 'super');
+  if (d > 152) {
+    if (Math.random() < 0.36) {
+      const p = (f.side === 'a' ? POK_A : POK_B).filter(k => has(f, k));
+      if (p.length) return void startMove(f, p[(Math.random() * p.length) | 0]);
+    }
+    if (Math.random() < 0.22) return void startMove(f, 'air');
+    return;
+  }
+  if (d < 68 && Math.random() < 0.35) { f.retreat = 260; return; }
+  const list = (f.side === 'a' ? LIST_A : LIST_B).filter(k => has(f, k) && d <= MOVES[k].reach);
+  if (!list.length) return;
+  startMove(f, list[(Math.random() * list.length) | 0]);
+}
+
+function endRound(w, l, reden) {
+  if (phase === 'ko' || phase === 'post') return;
+  w.wins++; phase = 'ko'; phaseT = 0;
+  setAnim(l, l.hp <= 0 ? 'ko' : 'lose'); setAnim(w, 'win');
+  banner = reden === 'K.O.' ? 'K.O.' : 'TIJD OP'; bannerT = 1700;
+  log('◆ <b>' + w.name + '</b> wint ronde ' + round + ' — ' + reden + ', ' +
+      Math.round(w.hp) + ' HP over  (stand ' + A.wins + '-' + B.wins + ')');
+}
+function timeOver() {
+  if (A.hp === B.hp) { phase = 'ko'; phaseT = 0; banner = 'GELIJK'; bannerT = 1500; log('◆ gelijk spel op tijd'); return; }
+  const w = A.hp > B.hp ? A : B;
+  endRound(w, w === A ? B : A, 'TIJD OP');
+}
 
 function startRound() {
-  lastWinner = (round % 2 === 1) ? 'b' : 'a';
-  script = roundFor(lastWinner);
-  si = -1; stepT = 0;
   A.hp = B.hp = 100; A.meter = B.meter = 0;
-  A.x = 180; B.x = 844; A.anim = B.anim = null;
-  projectiles = []; sparks = []; timer = 99;
-  log('--- ronde ' + round + ' --- <b>' + (lastWinner === 'a' ? A.name : B.name) + ' wint deze ronde</b>');
-  nextStep();
-}
-
-function nextStep() {
-  if (si + 1 >= script.length) { round++; startRound(); return; }
-  si++;
-  stepT = 0;
-  const s = script[si];
-  for (const [who, key] of [['a', s.a], ['b', s.b]]) {
-    const f = who === 'a' ? A : B;
-    f.anim = key ? { key, frames: F(who, key), t: 0 } : null;
-  }
-  /* KO-moment: winnaar optellen en HP-coherentie */
-  if (s.a === 'ko') { A.hp = 0; B.wins++; }
-  if (s.b === 'ko') { B.hp = 0; A.wins++; }
-  if (s.label) {
-    const who = s.a && !['idle','walk','guard','back','hurt','hurt2','dizzy','ko','lose'].includes(s.a) ? A : B;
-    log('<b>' + who.name + '</b> · ' + s.label);
-  }
+  A.x = 320; B.x = 704; A.lift = B.lift = 0; A.vx = B.vx = 0;
+  A.act = B.act = null; A.stun = B.stun = 0; A.combo = B.combo = 0; A.comboT = B.comboT = 0;
+  A.blocking = B.blocking = false; A.guardMode = B.guardMode = null;
+  A.guardT = B.guardT = 0; A.blockCount = B.blockCount = 0; A.retreat = B.retreat = 0;
+  A.think = B.think = 240; A.face = 1; B.face = -1;
+  projectiles = []; sparks = []; timer = 99; hitstop = 0;
+  phase = 'intro'; phaseT = 0; label = 'ronde ' + round;
+  setAnim(A, 'intro'); setAnim(B, 'intro');
+  log('--- ronde ' + round + ' ---');
 }
 
 function curFrame(f) {
@@ -259,65 +387,107 @@ function curFrame(f) {
 }
 
 function step(dt) {
-  for (const f of [A, B]) if (f.anim) f.anim.t += dt;
-  timer = Math.max(0, timer - dt / 1000);
-  const s = script[si] || {};
-  const dur = s.dur || 600;
-  const prev = stepT;
-  stepT += dt;
+  if (hitstop > 0) {                     // treffer-bevriezing: geeft gewicht
+    hitstop -= dt;
+    if (shake > 0) shake -= dt;
+    if (flash > 0) flash -= dt;
+    return;
+  }
+  phaseT += dt;
+  if (bannerT > 0) bannerT -= dt;
 
-  /* sprong-arc: luchtaanvallen verlaten de grond (parabool over de stap) */
-  for (const f of [A, B]) {
-    if (f.anim && (f.anim.key === 'air' || f.anim.key === 'dive')) {
-      const p = Math.min(1, stepT / dur), H = 120;
-      f.lift = 4 * H * p * (1 - p);
-    } else if (f.lift) {
-      f.lift = Math.max(0, f.lift - dt * 0.7);
+  if (phase === 'intro') {
+    if (phaseT > 1600) { phase = 'fight'; banner = 'FIGHT!'; bannerT = 900; label = 'gevecht'; setAnim(A, 'idle'); setAnim(B, 'idle'); }
+  } else if (phase === 'ko') {
+    if (phaseT > 2300) {
+      if (A.wins >= 2 || B.wins >= 2) {
+        const mw = A.wins > B.wins ? A : B;
+        banner = mw.name + ' WINT DE MATCH'; bannerT = 2000; phase = 'post'; phaseT = 0;
+        log('★ <b>' + mw.name + '</b> wint de match ' + Math.max(A.wins, B.wins) + '-' + Math.min(A.wins, B.wins));
+        A.wins = B.wins = 0; round = 0;
+      } else { round++; startRound(); }
     }
+  } else if (phase === 'post') {
+    if (phaseT > 2200) { round++; startRound(); }
   }
 
-  /* beweging */
-  if (s.move) {
-    const p = Math.min(1, stepT / dur);
-    if (prev / dur < 1) {
-      A.x += s.move[0] * (dt / dur);
-      B.x += s.move[1] * (dt / dur);
+  if (phase === 'fight') {
+    timer = Math.max(0, timer - dt / 1000);
+    if (timer === 0) timeOver();
+  }
+
+  for (const paar of [[A, B], [B, A]]) {
+    const f = paar[0], o = paar[1];
+    if (f.anim) f.anim.t += dt;
+    if (f.flash > 0) f.flash -= dt;
+    if (f.comboT > 0) { f.comboT -= dt; if (f.comboT <= 0) f.combo = 0; }
+    if (f.guardT > 0) { f.guardT -= dt; if (f.guardT <= 0) { f.blocking = false; f.guardMode = null; } }
+    if (f.retreat > 0) f.retreat -= dt;
+    if (f.stun > 0) {
+      f.stun -= dt;
+      if (f.stun <= 0 && phase === 'fight' && !f.act) setAnim(f, 'idle');
     }
-  }
-  /* projectiel op contactmoment */
-  const ct = (s.contact || 0) * dur;
-  if (s.proj && prev < ct && stepT >= ct) {
-    const from = s.a === 'special' || (s.a && s.a.startsWith('special')) || s.a === 'super' ? A : B;
-    const to = from === A ? B : A;
-    projectiles.push({ id: FX[s.proj] || FX.spark, x: from.x, y: FLOOR - 74, vx: (to.x > from.x ? 1 : -1) * 0.62, owner: from, target: to, dmg: (s.dmg || 8) * 0.6 });
-  }
-  /* directe damage + spark op contact */
-  if (s.dmg && s.fx) {
-    if (prev < ct && stepT >= ct) {
-      const atk = s.a && !['idle','walk','guard','back','hurt','hurt2','dizzy','ko','lose'].includes(s.a) ? A : B;
-      const def = atk === A ? B : A;
-      def.hp = Math.max(0, def.hp - s.dmg);
-      def.flash = 170;
-      atk.meter = Math.min(100, atk.meter + s.dmg * 1.1);
-      sparks.push({ id: FX[s.fx] || FX.spark, x: def.x, y: FLOOR - 100, t: 0, big: !!s.super });
-      if (s.super) { shake = 340; flash = 260; }
+    if (f.vx) { f.x += f.vx * dt; f.vx *= Math.pow(0.86, dt / 16); if (Math.abs(f.vx) < 0.006) f.vx = 0; }
+
+    if (f.act && f.act.m.aerial) {       // sprong-arc past zich aan de actieve frames aan
+      const T = f.act.m.start + f.act.m.active + f.act.m.rec;
+      const p = Math.min(1, f.act.t / T);
+      f.lift = 4 * 118 * p * (1 - p);
+    } else if (f.lift > 0) f.lift = Math.max(0, f.lift - dt * 0.35);
+
+    if (f.act) {
+      const m = f.act.m;
+      f.act.t += dt;
+      if (m.travel && f.act.t < m.start + m.active) f.x += f.face * m.travel / (m.start + m.active) * dt;
+      if (!f.act.raak && f.act.t >= m.start) { f.act.raak = true; if (phase === 'fight') resolveMove(f, o); }
+      if (f.act && f.act.t >= m.start + (m.active || 0) + m.rec) {
+        f.act = null;
+        if (phase === 'fight' && f.stun <= 0) setAnim(f, 'idle');
+      }
+    } else if (phase === 'fight') ai(f, o, dt);
+
+    if (phase === 'fight' && !f.act && f.stun <= 0 && !f.blocking) {
+      const d = Math.abs(f.x - o.x);
+      const richting = f.retreat > 0 ? -1 : 1;
+      if (d > 106 && richting > 0) { f.x += f.face * 0.185 * dt; if (f.anim && f.anim.key !== 'walkc') setAnim(f, 'walkc', true); }
+      else if (d < 60 || richting < 0) { f.x -= f.face * 0.13 * dt; if (f.anim && f.anim.key !== 'backc') setAnim(f, 'backc', true); }
+      else if (f.anim && f.anim.key !== 'idle') setAnim(f, 'idle', true);
     }
+    f.face = o.x >= f.x ? 1 : -1;
   }
-  /* meters vullen bij verwonden */
-  for (const f of [A, B]) if (f.flash > 0) f.flash -= dt;
-  if (stepT >= dur) nextStep();
+  /* lichamen duwen elkaar uiteen, en blijven binnen de ring */
+  const dx = B.x - A.x;
+  if (Math.abs(dx) < 64) { const p = (64 - Math.abs(dx)) / 2 * (dx < 0 ? -1 : 1); A.x -= p; B.x += p; }
+  A.x = Math.min(980, Math.max(44, A.x)); B.x = Math.min(980, Math.max(44, B.x));
 }
 
 function stepProjectiles(dt) {
   for (const p of projectiles) {
-    p.x += p.vx * dt;
-    if (Math.abs(p.x - p.target.x) < 26) {
-      p.dead = true;
-      p.target.hp = Math.max(0, p.target.hp - p.dmg);
-      p.target.flash = 180;
-      sparks.push({ id: p.id, x: p.target.x, y: FLOOR - 100, t: 0 });
-      p.target.meter = Math.min(100, p.target.meter + p.dmg * 0.8);
-      log('<b>' + (p.owner === A ? A.name : B.name) + '</b> · treft met ' + p.id.split('-').pop());
+    p.x += p.vx * dt; p.t += dt;
+    const o = p.target;
+    if (!p.geraakt && Math.abs(p.x - o.x) < 42) {
+      if (o.lift > 58) {
+        if (!p.logd) { p.logd = true; log('<b>' + o.name + '</b> · <span class="ok">springt eroverheen</span>'); }
+      } else if (p.high && o.guardMode === 'crouch') {
+        if (!p.logd) { p.logd = true; log('<b>' + o.name + '</b> · <span class="ok">bukt eronderdoor</span>'); }
+      } else if (o.blocking) {
+        p.geraakt = true; p.dead = true;
+        o.hp = Math.max(0, o.hp - 1); o.meter = Math.min(100, o.meter + 2); o.blockCount++;
+        sparks.push({ id: FX.spark, x: o.x, y: FLOOR - 104, t: 0, blok: true });
+        log('<b>' + o.name + '</b> · <span class="ok">dekt</span> het projectiel (chip 1)');
+        if (o.hp <= 0) endRound(p.owner, o, 'K.O.');
+      } else {
+        p.geraakt = true; p.dead = true;
+        o.hp = Math.max(0, o.hp - p.dmg); o.flash = 180; o.stun = 230;
+        o.vx = (p.vx > 0 ? 1 : -1) * 0.05;
+        setAnim(o, 'hurt');
+        p.owner.meter = Math.min(100, p.owner.meter + p.dmg);
+        o.meter = Math.min(100, o.meter + p.dmg * 0.7);
+        sparks.push({ id: p.id, x: o.x, y: FLOOR - 110, t: 0 });
+        hitstop = 70; shake = Math.max(shake, 90);
+        log('<b>' + p.owner.name + '</b> · projectiel treft (' + p.dmg + ')');
+        if (o.hp <= 0) endRound(p.owner, o, 'K.O.');
+      }
     }
     if (p.x < -80 || p.x > CW + 80) p.dead = true;
   }
@@ -410,17 +580,36 @@ function drawHUD() {
   ctx.textAlign = 'center';
   ctx.fillText(String(Math.max(0, Math.ceil(timer))).padStart(2, '0'), CW / 2, 40);
   ctx.font = '11px ui-monospace,monospace'; ctx.fillStyle = '#8b8fa3';
-  ctx.fillText('RONDE ' + round + '   ·   ' + (si + 1) + '/' + script.length + '   ·   wins ' + A.wins + '-' + B.wins, CW / 2, 58);
+  ctx.fillText('RONDE ' + round + '   ·   ' + phase.toUpperCase() + '   ·   wins ' + A.wins + '-' + B.wins, CW / 2, 58);
   ctx.textAlign = 'left';
-  /* caption van de huidige stap */
-  const s = script[si];
-  if (s && s.label) {
+  /* caption: welke move er nu live gaande is */
+  if (label) {
     ctx.font = 'bold 13px ui-monospace,monospace';
     ctx.fillStyle = 'rgba(255,255,255,.86)';
     ctx.textAlign = 'center';
-    ctx.fillText(s.label.toUpperCase(), CW / 2, CH - 18);
-    ctx.textAlign = 'left';
+    ctx.fillText(label.toUpperCase(), CW / 2, CH - 18);
   }
+  /* comboteller boven de aanvaller */
+  for (const f of [A, B]) {
+    if (f.combo > 1) {
+      ctx.font = 'bold 18px ui-monospace,monospace';
+      ctx.fillStyle = '#ffd232'; ctx.textAlign = 'center';
+      ctx.fillText(f.combo + ' HIT', f.x, FLOOR - 168);
+      ctx.font = '10px ui-monospace,monospace'; ctx.fillStyle = 'rgba(255,210,50,.75)';
+      ctx.fillText('COMBO', f.x, FLOOR - 154);
+    }
+  }
+  /* banner: FIGHT! / K.O. / matchwinst */
+  if (bannerT > 0 && banner) {
+    const a = Math.min(1, bannerT / 380);
+    ctx.globalAlpha = a; ctx.textAlign = 'center';
+    ctx.font = 'bold 46px ui-monospace,monospace';
+    ctx.fillStyle = '#0a0a12'; ctx.fillText(banner, CW / 2 + 3, CH / 2 - 22);
+    ctx.fillStyle = banner.indexOf('MATCH') >= 0 ? '#63e6a5' : '#ffd232';
+    ctx.fillText(banner, CW / 2, CH / 2 - 25);
+    ctx.globalAlpha = 1;
+  }
+  ctx.textAlign = 'left';
   ctx.restore();
 }
 
@@ -452,8 +641,10 @@ function render() {
   for (const s of sparks) {
     const im = resolveImg(s.id);
     const k = 1 + s.t / 260;
-    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - s.t / 320);
-    ctx.translate(s.x, s.y); ctx.scale(k * (s.big ? 2.4 : 1.4), k * (s.big ? 2.4 : 1.4));
+    const schaal = s.big ? 2.4 : (s.blok ? 1.05 : 1.4);   // blok: klein, groen vonkje
+    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - s.t / (s.blok ? 220 : 320));
+    if (s.blok) { ctx.filter = 'hue-rotate(90deg) brightness(1.3)'; }
+    ctx.translate(s.x, s.y); ctx.scale(k * schaal, k * schaal);
     if (im && im.ok) ctx.drawImage(im, -im.naturalWidth * 1.2, -im.naturalHeight * 1.2, im.naturalWidth * 2.4, im.naturalHeight * 2.4);
     ctx.restore();
   }
@@ -487,7 +678,7 @@ document.getElementById('pp').onclick = e => {
   e.target.textContent = playing ? '❚❚ pauze' : '▶ afspelen';
   e.target.classList.toggle('on', playing);
 };
-document.getElementById('next').onclick = () => { stepT = (script[si] || {}).dur || 600; };
+document.getElementById('next').onclick = () => { if (phase === 'intro') phaseT = 1600; };
 for (const b of document.querySelectorAll('[data-sp]')) {
   b.onclick = () => {
     speed = parseFloat(b.dataset.sp);
