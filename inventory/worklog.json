@@ -130,6 +130,13 @@
    "state": "done",
    "evidence": "battle.html: rnd(seed) in plaats van Math.random() op 10 beslispunten -> twee runs van tools/game_audit.js byte-identiek (21 rondes, 0 buiten bereik, 0 boven chip, 41 whiffs = 13%, 2700 meter over 54 supers, max 301 px, 9,6 HP gemiddeld). tools/battle_rok.js: strengere canvas-stub (onload vuurt, every ctx-aanroep op eindige getallen en echte Canvas2D-ledenlijst, teken-invarianties) -> 27001 drawImage / 52932 fillText / 0 NaN / 0 onbekende leden; vond dat de sprong onzichtbaar was. drawFighter tekent nu FLOOR - lift met meekrimpende schaduw -> lucht-frames 0 -> 347, y-afwijking 62 -> 0, max lift 118 px = LIFT. Bewijsbeeld: extracted/assets/battle/hk_sheets/sprong_bewijs.png",
    "datum": "2026-12-25"
+  },
+  {
+   "id": "mechanica-terug-naar-origineel",
+   "title": "Mechanica op originiele waardes gezet: dur/contact/dmg/px/fx/reactie + projectiel-en meter-formules uit git c6c2056",
+   "state": "done",
+   "evidence": "inventory/origineel.json uit roundFor()/step() geparseerd (11 moves, 12 kentallen, 18 stappen). tools/moves_uit_origineel.py genereert de MOVES-tabel eruit: start=round(contact*dur), start+active+rec=dur exact, gain=dmg*1.1, adv/kbv uit move:[adx,bdx]. tools/moves_controleer.js: 100 OK / 0 fout. Engine: startposities 180/844, sprong H=120, projectiel vx 0.62 / y FLOOR-74 / dmg*0.6 / trefstraal 26, fonkel FLOOR-100, super shake 340 flash 260, geen meter voor doelman bij directe treffer. AI: reik = reach + adv → max afstand 564→139 px. Ritme: 6.79 vs 6.58 HP/s, 21.4 treffers per ronde. Audit: 0 buiten bereik, 0 boven chip, 9 KO uit HP, 24 supers/1200 meter, twee runs byte-identiek. Rok: 9000 frames, 0 fouten, 432 lucht-frames, max lift 120. Scope: EMBED/M/FX/KETEN/NOLOOP + curFrame/drawImg/loadImg/frames IDENTIEK aan c6c2056",
+   "datum": "2026-12-25"
   }
  ],
  "log": [
@@ -260,6 +267,10 @@
   {
    "ts": "2026-12-25",
    "msg": "Game-polish binnen moves/logica-scope: seed-RNG (audit reproduceerbaar), canvas-stub aangescherpt (tekenpad echt getest), onzichtbare sprong gevonden en gefixt (0 -> 347 lucht-frames), EMBED/M/FX/KETEN/NOLOOP blijven byte-identiek."
+  },
+  {
+   "ts": "2026-12-25",
+   "msg": "Mechanica teruggezet op originiele waardes (git c6c2056): 100/100 controles OK, karakter-data byte-identiek, ritme 6,79 vs 6,58 HP/s."
   }
  ]
 }

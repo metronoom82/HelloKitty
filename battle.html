@@ -92,12 +92,12 @@ const NOLOOP = new Set(['air']);
 /* ---------- vechters ---------- */
 function mkFighter(name, color, x, face, side) {
   /* side = 'a'|'b': bepaalt welke animatietabel en welk projectielensemble geldt */
-  return { name, color, x, face, side, hp: 100, meter: 0, anim: null, t: 0, flash: 0, wins: 0, lift: 0,
+  return { name, color, x, face, side, hp: 100, meter: 0, anim: null, t: 0, flash: 0, wins: 0, lift: 0, schuif: null,
            act: null, stun: 0, vx: 0, blocking: false, guardMode: null, guardT: 0, blockCount: 0,
            combo: 0, comboT: 0, think: 240, retreat: 0 };
 }
-const A = mkFighter('KITTEN',  '#ff6b9d', 320, 1, 'a');
-const B = mkFighter('HOOD',    '#9a6aff', 704, -1, 'b');
+const A = mkFighter('KITTEN',  '#ff6b9d', 180, 1, 'a');
+const B = mkFighter('HOOD',    '#9a6aff', 844, -1, 'b');
 
 /* ---------- moves: id-sets per rol ---------- */
 const M = {
@@ -210,25 +210,25 @@ function rnd() {
    (gemeten: 501 HP verliep terwijl de verdediger dekt). Hier staat de fysica:
    wanneer de hitbox opengaat, hoe ver hij reikt en wat hij aanricht.          */
 const MOVES = {
-  jab:      { naam:'jab',            start:80,  active:80,  rec:90,  reach:88,  dmg:5,  chip:1, push:14, stun:170, gain:6 },
-  cross:    { naam:'kruisklap',      start:110, active:90,  rec:130, reach:94,  dmg:7,  chip:1, push:20, stun:220, gain:7 },
-  chain:    { naam:'keten (4 fase)', start:110, active:200, rec:150, reach:98,  dmg:9,  chip:2, push:26, stun:270, gain:9 },
-  highkick: { naam:'hoge trap',      start:150, active:110, rec:200, reach:106, dmg:8,  chip:2, push:20, stun:240, gain:8, overhead:true },
-  spinkick: { naam:'spintrap',       start:140, active:130, rec:180, reach:110, dmg:9,  chip:2, push:28, stun:260, gain:9 },
-  sidekick: { naam:'zijtrap',        start:130, active:110, rec:160, reach:102, dmg:8,  chip:2, push:22, stun:240, gain:8 },
-  sweep:    { naam:'veegtrap',       start:150, active:110, rec:230, reach:114, dmg:7,  chip:2, push:18, stun:320, gain:8, low:true },
-  lariat:   { naam:'lariat',         start:150, active:140, rec:190, reach:116, dmg:9,  chip:2, push:30, stun:270, gain:9 },
-  heavy:    { naam:'zware slag',     start:180, active:120, rec:220, reach:106, dmg:11, chip:3, push:34, stun:290, gain:10 },
-  rush:     { naam:'klauwrush',      start:130, active:180, rec:190, reach:102, dmg:10, chip:2, push:36, stun:280, gain:10, travel:130 },
-  grapple:  { naam:'grapple',        start:180, active:90,  rec:280, reach:74,  dmg:16, chip:0, push:52, stun:430, gain:12, throw:true },
-  air:      { naam:'luchtschop',     start:70,  active:250, rec:120, reach:104, dmg:9,  chip:2, push:20, stun:250, gain:9, aerial:true },
-  piethrow: { naam:'taartworp',      start:210, rec:230, proj:1, dmg:8,  gain:6, high:true },
-  pagethrow:{ naam:'paginawerp',     start:210, rec:230, proj:1, dmg:8,  gain:6, high:true },
-  orbcast:  { naam:'orbworp',        start:220, rec:240, proj:1, dmg:9,  gain:6, high:true },
-  special:  { naam:'speciaal',       start:220, rec:240, proj:1, dmg:9,  gain:7 },
-  special2: { naam:'speciaal twee',  start:220, rec:240, proj:1, dmg:9,  gain:7 },
-  special3: { naam:'speciaal drie',  start:230, rec:250, proj:1, dmg:10, gain:8 },
-  super:    { naam:'★ SUPER ★',      start:270, active:420, rec:280, reach:136, dmg:26, chip:6, push:96, stun:640, gain:0, cost:50 }
+  jab       : {naam:'jab', start:384, active:115, rec:141, reach:88, chip:1, dmg:5, stun:170, gain:5.5, adv:26, kbv:8, fx:'spark', react:'guard', label:'starter: jab (4 fases)', labelblok:'block', bron:'c6c2056'},
+  cross     : {naam:'kruisklap', start:420, active:126, rec:154, reach:94, chip:1, dmg:7, stun:220, gain:7.7, adv:30, kbv:12, fx:'spark', react:'guard', label:'cross (4 fases)', labelblok:'block', bron:'c6c2056'},
+  chain     : {naam:'keten (4 fase)', start:540, active:162, rec:198, reach:98, chip:2, dmg:9, stun:270, gain:9.9, adv:34, kbv:14, fx:'spark', react:'guard', label:'chain: double-jab / triple', bron:'c6c2056'},
+  highkick  : {naam:'hoge trap', start:540, active:162, rec:198, reach:106, chip:2, dmg:8, stun:240, gain:8.8, adv:24, kbv:6, fx:'star', react:'guard', overhead:true, label:'high kick (4 fases)', bron:'c6c2056'},
+  spinkick  : {naam:'spintrap', start:540, active:162, rec:198, reach:110, chip:2, dmg:9, stun:260, gain:9.9, adv:-30, kbv:16, fx:'arcs', react:'hurt', label:'spin kick (4 fases)', bron:'c6c2056'},
+  sidekick  : {naam:'zijtrap', start:540, active:162, rec:198, reach:102, chip:2, dmg:8, stun:240, gain:8.8, adv:24, kbv:6, fx:'spark', react:'guard', label:'zijtrap', bron:'afgeleid van highkick'},
+  sweep     : {naam:'veegtrap', start:540, active:162, rec:198, reach:114, chip:2, dmg:7, stun:320, gain:7.7, adv:24, kbv:6, fx:'arcs', react:'guard', low:true, label:'veegtrap', bron:'afgeleid van highkick'},
+  lariat    : {naam:'lariat', start:540, active:162, rec:198, reach:116, chip:2, dmg:9, stun:270, gain:9.9, adv:34, kbv:14, fx:'arcs', react:'guard', label:'lariat', bron:'afgeleid van chain'},
+  heavy     : {naam:'zware slag', start:540, active:162, rec:198, reach:106, chip:3, dmg:11, stun:290, gain:12.1, adv:34, kbv:14, fx:'star', react:'guard', label:'zware slag', bron:'afgeleid van chain'},
+  rush      : {naam:'klauwrush', start:495, active:182, rec:223, reach:102, chip:2, dmg:10, stun:280, gain:11.0, adv:-34, kbv:18, fx:'arcs', react:'guard', label:'counter: claw-rush (4 fases)', bron:'c6c2056'},
+  grapple   : {naam:'grapple', start:650, active:200, rec:450, reach:74, chip:0, dmg:16, stun:430, gain:17.6, adv:18, kbv:-26, fx:'heart', react:'hurt2', throw:true, label:'GRAPPLE: lift → throw', bron:'c6c2056'},
+  air       : {naam:'luchtschop', start:350, active:158, rec:192, reach:104, chip:2, dmg:9, stun:250, gain:9.9, adv:34, kbv:10, fx:'star', react:'guard', aerial:true, label:'JUMP-IN: klim → luchtschop (4 fases)', bron:'c6c2056', teamA:{fx:'star',adv:34,kbv:10,react:'guard'}, teamB:{fx:'arcs',adv:-28,kbv:30,react:'hurt'}},
+  super     : {naam:'★ SUPER ★', start:1512, active:200, rec:388, reach:136, chip:6, dmg:26, stun:640, gain:28.6, cost:50, fx:'ringV', react:'hurt2', superflag:true, label:'★ SUPER: 8-frame reeks ★', bron:'c6c2056'},
+  piethrow  : {naam:'taartworp', start:713, active:0, rec:437, dmg:12, gain:13.2, react:'hurt', proj:1, label:'SPECIAL: taartworp (4 fases)', bron:'c6c2056'},
+  pagethrow : {naam:'paginawerp', start:660, active:0, rec:440, dmg:11, gain:12.1, react:'dizzy', proj:1, label:'SPECIAL: dagboekpagina (4 fases)', bron:'c6c2056'},
+  orbcast   : {naam:'orbworp', start:660, active:0, rec:440, dmg:9, gain:9.9, react:'dizzy', proj:1, label:'orbworp', bron:'afgeleid van pagethrow'},
+  special   : {naam:'speciaal', start:713, active:0, rec:437, dmg:9, gain:9.9, react:'hurt', proj:1, label:'speciaal', bron:'afgeleid van piethrow'},
+  special2  : {naam:'speciaal twee', start:713, active:0, rec:437, dmg:9, gain:9.9, react:'hurt', proj:1, label:'speciaal twee', bron:'afgeleid van piethrow'},
+  special3  : {naam:'speciaal drie', start:713, active:0, rec:437, dmg:10, gain:11.0, react:'hurt', proj:1, label:'speciaal drie', bron:'afgeleid van piethrow'},
 };
 /* projectiel-per-move, want de twee helden gooien different spul */
 const PROJ_A = { piethrow:'pie', special:'pie', special2:'heart', special3:'star' };
@@ -278,7 +278,7 @@ function startMove(f, key) {
   f.act = { key: key, m: m, t: 0, raak: false };
   f.blocking = false; f.guardMode = null;
   setAnim(f, key);
-  label = m.naam;
+  label = m.label || m.naam;
   return true;
 }
 
@@ -291,8 +291,8 @@ function resolveMove(f, o) {
   const a = f.act, m = a.m;
   if (m.proj) {
     const k = (f.side === 'a' ? PROJ_A : PROJ_B)[a.key] || 'spark';
-    projectiles.push({ id: FX[k], x: f.x + f.face * 46, y: FLOOR - 92, vx: f.face * 0.44,
-                       dmg: m.dmg, owner: f, target: o, high: !!m.high, t: 0 });
+    projectiles.push({ id: FX[k], x: f.x + f.face * 46, y: FLOOR - 74, vx: f.face * 0.62,
+                       dmg: m.dmg * 0.6, owner: f, target: o, high: !!m.high, t: 0 });
     f.meter = Math.min(100, f.meter + m.gain);
     log('<b>' + f.name + '</b> · ' + m.naam + ' → ' + k);
     return;
@@ -304,28 +304,32 @@ function resolveMove(f, o) {
   if (o.blocking && !m.throw && !m.overhead) {
     const chip = m.chip || 1;
     o.hp = Math.max(0, o.hp - chip);
-    o.vx = (o.x >= f.x ? 1 : -1) * 0.055; f.vx = -o.vx * 0.6;
-    o.meter = Math.min(100, o.meter + chip * 1.5);
+    const asB = o.x >= f.x ? 1 : -1;
+    if (m.kbv) o.schuif = { px: m.kbv * asB, over: Math.max(160, m.stun || 220), t: 0 };
+    if (m.adv) f.x -= m.adv * asB * 0.35;          // dekkende aanval glijdt licht terug
     o.blockCount++;
     sparks.push({ id: FX.spark, x: o.x + (o.x >= f.x ? -30 : 30), y: FLOOR - 104, t: 0, blok: true });
-    hitstop = 50; label = 'gedekt';
+    hitstop = 50; label = 'gedekt' + (m.labelblok ? ' \u2192 ' + m.labelblok : '');
     log('<b>' + o.name + '</b> · <span class="ok">dekt</span> ' + m.naam + ' (chip ' + chip + ')');
     if (o.hp <= 0) endRound(f, o, 'K.O.');
     return;
   }
   o.hp = Math.max(0, o.hp - m.dmg);
   o.flash = 170; o.stun = m.stun;
-  o.vx = (o.x >= f.x ? 1 : -1) * (m.push / 950);
+  const asA = o.x >= f.x ? 1 : -1;
+  if (m.kbv) o.schuif = { px: m.kbv * asA, over: Math.max(160, m.stun || 220), t: 0 };
   if (m.overhead && o.blocking) log('<b>' + o.name + '</b> · overdruk: hoge aanval door het blok');
-  setAnim(o, m.throw ? 'hurt2' : (m.dmg >= 12 ? 'hurt2' : 'hurt'));
+  const rr = (f.side === 'b' && m.teamB && m.teamB.react) ? m.teamB.react : m.react;
+  setAnim(o, has(o, rr) ? rr : (m.dmg >= 12 ? 'hurt2' : 'hurt'));
   f.combo++; f.comboT = 1200;
   f.meter = Math.min(100, f.meter + m.gain);
-  o.meter = Math.min(100, o.meter + m.dmg * 0.7);
-  sparks.push({ id: m.super ? FX.ringV : (m.dmg >= 12 ? FX.heart : FX.spark),
-                x: o.x, y: FLOOR - 112, t: 0, big: !!m.super });
-  hitstop = m.super ? 170 : (m.dmg >= 12 ? 120 : 80);
-  shake = Math.max(shake, m.super ? 340 : 90 + m.dmg * 6);
-  if (m.super) flash = 260;
+  /* Het origineel gaf het doel hier geen meter: alleen een projectiel-tref
+     gaf de geraakte 0.8× (die regel staat in stepProjectiles). */
+  const fxNaam = (f.side === 'b' && m.teamB && m.teamB.fx) ? m.teamB.fx : (m.fx || 'spark');
+  sparks.push({ id: FX[fxNaam] || FX.spark, x: o.x, y: FLOOR - 100, t: 0, big: !!m.superflag });
+  hitstop = m.superflag ? 170 : (m.dmg >= 12 ? 120 : 80);
+  shake = Math.max(shake, m.superflag ? 340 : 90 + m.dmg * 6);   // originiele schok/flits
+  if (m.superflag) flash = 260;
   log('<b>' + f.name + '</b> · ' + m.naam + ' treft (' + m.dmg + ')' +
       (f.combo > 1 ? ' <span class="cb">' + f.combo + ' hit combo</span>' : ''));
   if (o.hp <= 0) endRound(f, o, 'K.O.');
@@ -336,6 +340,9 @@ function ai(f, o, dt) {
   f.think -= dt; if (f.think > 0) return;
   f.think = 200 + rnd() * 340;
   const d = Math.abs(f.x - o.x);
+  /* reikwijdte inclusief de stap-paden uit het origineel: een move met adv = 34 px
+     sluit zelf 34 px, dus daar mag de AI al op beslissen (move:[adx,bdx], git c6c2056) */
+  const reik = k => MOVES[k].reach + (MOVES[k].adv > 0 ? MOVES[k].adv : 0);
   const o_m = o.act && o.act.m;
   if (o_m && !o_m.proj && o_m.reach + 34 > d) {          // dreiging: reageer
     const r = rnd();
@@ -350,11 +357,11 @@ function ai(f, o, dt) {
       const p = (f.side === 'a' ? POK_A : POK_B).filter(k => has(f, k));
       if (p.length) return void startMove(f, p[(rnd() * p.length) | 0]);
     }
-    if (rnd() < 0.22) return void startMove(f, 'air');
+    if (rnd() < 0.22 && d <= reik('air') + 44) return void startMove(f, 'air');
     return;
   }
   if (d < 68 && rnd() < 0.35) { f.retreat = 260; return; }
-  const list = (f.side === 'a' ? LIST_A : LIST_B).filter(k => has(f, k) && d <= MOVES[k].reach);
+  const list = (f.side === 'a' ? LIST_A : LIST_B).filter(k => has(f, k) && d <= reik(k));
   if (!list.length) return;
   startMove(f, list[(rnd() * list.length) | 0]);
 }
@@ -375,7 +382,7 @@ function timeOver() {
 
 function startRound() {
   A.hp = B.hp = 100; A.meter = B.meter = 0;
-  A.x = 320; B.x = 704; A.lift = B.lift = 0; A.vx = B.vx = 0;
+  A.x = 180; B.x = 844; A.lift = B.lift = 0; A.vx = B.vx = 0; A.schuif = B.schuif = null;
   A.act = B.act = null; A.stun = B.stun = 0; A.combo = B.combo = 0; A.comboT = B.comboT = 0;
   A.blocking = B.blocking = false; A.guardMode = B.guardMode = null;
   A.guardT = B.guardT = 0; A.blockCount = B.blockCount = 0; A.retreat = B.retreat = 0;
@@ -443,13 +450,23 @@ function step(dt) {
     if (f.act && f.act.m.aerial) {       // sprong-arc past zich aan de actieve frames aan
       const T = f.act.m.start + f.act.m.active + f.act.m.rec;
       const p = Math.min(1, f.act.t / T);
-      f.lift = 4 * 118 * p * (1 - p);
+      f.lift = 4 * 120 * p * (1 - p);
     } else if (f.lift > 0) f.lift = Math.max(0, f.lift - dt * 0.35);
 
     if (f.act) {
       const m = f.act.m;
       f.act.t += dt;
-      if (m.travel && f.act.t < m.start + m.active) f.x += f.face * m.travel / (m.start + m.active) * dt;
+      /* Originele verplaatsing: `A.x += s.move[0] * (dt / dur)` — px gespreid over de
+         hele stap, niet een impuls. adv/kbv komen 1-op-1 uit move:[adx,bdx]. */
+      if (m.adv) {
+        const as = o.x >= f.x ? 1 : -1, T = m.start + (m.active || 0) + m.rec;
+        f.x += m.adv * as * (dt / T);
+      }
+      if (f.schuif) {
+        const sc = f.schuif, rest = Math.min(dt, Math.max(0, sc.over - sc.t));
+        f.x += sc.px * (rest / sc.over); sc.t += dt;
+        if (sc.t >= sc.over) f.schuif = null;
+      }
       if (!f.act.raak && f.act.t >= m.start) { f.act.raak = true; if (phase === 'fight') resolveMove(f, o); }
       if (f.act && f.act.t >= m.start + (m.active || 0) + m.rec) {
         f.act = null;
@@ -476,25 +493,24 @@ function stepProjectiles(dt) {
   for (const p of projectiles) {
     p.x += p.vx * dt; p.t += dt;
     const o = p.target;
-    if (!p.geraakt && Math.abs(p.x - o.x) < 42) {
+    if (!p.geraakt && Math.abs(p.x - o.x) < 26) {
       if (o.lift > 58) {
         if (!p.logd) { p.logd = true; log('<b>' + o.name + '</b> · <span class="ok">springt eroverheen</span>'); }
       } else if (p.high && o.guardMode === 'crouch') {
         if (!p.logd) { p.logd = true; log('<b>' + o.name + '</b> · <span class="ok">bukt eronderdoor</span>'); }
       } else if (o.blocking) {
         p.geraakt = true; p.dead = true;
-        o.hp = Math.max(0, o.hp - 1); o.meter = Math.min(100, o.meter + 2); o.blockCount++;
-        sparks.push({ id: FX.spark, x: o.x, y: FLOOR - 104, t: 0, blok: true });
+        o.hp = Math.max(0, o.hp - 1); o.blockCount++;
+        sparks.push({ id: FX.spark, x: o.x, y: FLOOR - 100, t: 0, blok: true });
         log('<b>' + o.name + '</b> · <span class="ok">dekt</span> het projectiel (chip 1)');
         if (o.hp <= 0) endRound(p.owner, o, 'K.O.');
       } else {
         p.geraakt = true; p.dead = true;
         o.hp = Math.max(0, o.hp - p.dmg); o.flash = 180; o.stun = 230;
-        o.vx = (p.vx > 0 ? 1 : -1) * 0.05;
-        setAnim(o, 'hurt');
-        p.owner.meter = Math.min(100, p.owner.meter + p.dmg);
-        o.meter = Math.min(100, o.meter + p.dmg * 0.7);
-        sparks.push({ id: p.id, x: o.x, y: FLOOR - 110, t: 0 });
+        setAnim(o, has(o, 'hurt') ? 'hurt' : 'hurt2');
+        /* het origineel: alleen het doel krijgt meter, met 0.8x */
+        o.meter = Math.min(100, o.meter + p.dmg * 0.8);
+        sparks.push({ id: p.id, x: o.x, y: FLOOR - 100, t: 0 });
         hitstop = 70; shake = Math.max(shake, 90);
         log('<b>' + p.owner.name + '</b> · projectiel treft (' + p.dmg + ')');
         if (o.hp <= 0) endRound(p.owner, o, 'K.O.');

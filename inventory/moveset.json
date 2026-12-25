@@ -538,7 +538,8 @@
    "voor": "133/133 treffers buiten elk fysiek bereik (max 519 px), 501 HP door blok heen, 0 meter-bestedingen, KO opgelegd door script",
    "na": "0 treffers buiten bereik, 23 afstand-whiffs, 60 dektingen, 2500 meter verbruikt over 50 supers, 15 K.O.-rondes uit HP, 6 match-winsten in 288 s",
    "tool": "node tools/game_audit.js battle.html",
-   "huidig_deterministisch": "met seed 0x5EED1225: 21 rondes, 305 beslissingen, 0 treffers buiten bereik, 0 schade boven chip in blok, 41 whiffs (13%: 18 afstand, 3 doel in lucht, 4 projectiel gesprongen), 54 super-beslissingen / 2700 meter verbruikt, max grondafstand bij beslissing 301 px, gemiddeld 9,6 HP per treffer; twee runs van tools/game_audit.js zijn byte-identiek"
+   "huidig_deterministisch": "met seed 0x5EED1225: 21 rondes, 305 beslissingen, 0 treffers buiten bereik, 0 schade boven chip in blok, 41 whiffs (13%: 18 afstand, 3 doel in lucht, 4 projectiel gesprongen), 54 super-beslissingen / 2700 meter verbruikt, max grondafstand bij beslissing 301 px, gemiddeld 9,6 HP per treffer; twee runs van tools/game_audit.js zijn byte-identiek",
+   "huidig_na_origineel_fix": "14 rondes in 288 s, 248 beslissingen, 0 treffers buiten bereik, 0 schade boven chip in blok, 53 whiffs (21%: 24 afstand, 4 doel in lucht, 1 projectiel), 24 supers / 1200 meter verbruikt, max grondafstand bij beslissing 139 px, 9 K.O.-rondes uit HP, 4 match-winsten, gemiddeld 8,0 HP per treffer"
   },
   "determinisme": {
    "waarom": "zonder seed geeft elke run andere cijfers, dan is 'meetdata' geen bewijs",
@@ -557,7 +558,35 @@
    "bewijsbeeld": "extracted/assets/battle/hk_sheets/sprong_bewijs.png (1328x504) — 10 door de engine vastgelegde drawImg-frames, boven = nu, onder = y=FLOOR",
    "tool": "node tools/sprong_bewijs.js && python3 tools/sprong_bewijs.py"
   },
-  "kanttekening": "de eerdere formulering 'mijn patch was een regressie' was onjuist: de patch greep door een typefout in het zoekpatroon mis en liet een bestaande bug staan. De neerslag-posing bestaat wel: endRound zet setAnim(verloren, 'ko') — een knockdown-veld had ik ten onrechte verondersteld (grep: 0 occurrences) en is niet ingebouwd"
+  "kanttekening": "de eerdere formulering 'mijn patch was een regressie' was onjuist: de patch greep door een typefout in het zoekpatroon mis en liet een bestaande bug staan. De neerslag-posing bestaat wel: endRound zet setAnim(verloren, 'ko') — een knockdown-veld had ik ten onrechte verondersteld (grep: 0 occurrences) en is niet ingebouwd",
+  "origineel_hersteld": {
+   "eis": "mechanica moet dezelfde waarden hebben als het origineel (git c6c2056)",
+   "bron": "inventory/origineel.json — uit roundFor() en step() geparseerd, niet overgetypt",
+   "moves": {
+    "jab": "dur 640 · contact .60 → start 384/active 115/rec 141 · dmg 5 · px 26/-8 · fx spark · reactie guard",
+    "cross": "dur 700 · .60 → 420/126/154 · dmg 7 · px 30/-12 · spark · guard",
+    "chain": "dur 900 · .60 → 540/162/198 · dmg 9 · px 34/-14 · spark · guard",
+    "rush": "dur 900 · .55 → 495/182/223 · dmg 10 · px -18/34 · arcs · guard",
+    "highkick": "dur 900 · .60 → 540/162/198 · dmg 8 · px 24/-6 · star · guard",
+    "grapple": "dur 1300 · .50 → 650/200/450 · dmg 16 · px 18/26 · heart · hurt2",
+    "air": "dur 700 · .50 → 350/158/192 · dmg 9 · team a px 34/-10 fx star reactie guard, team b px -30/28 fx arcs reactie hurt",
+    "spinkick": "dur 900 · .60 → 540/162/198 · dmg 9 · px -16/30 · arcs · hurt",
+    "super": "dur 2100 · .72 → 1512/200/388 · dmg 26 · fx ringV · hurt2 · shake 340 · flash 260",
+    "piethrow": "dur 1150 · .62 → 713/0/437 · dmg 12 → projectiel 12*0.6 · reactie hurt",
+    "pagethrow": "dur 1100 · .60 → 660/0/440 · dmg 11 → 6.6 · reactie dizzy"
+   },
+   "kentallen": "startposities 180/844, sprong H=120, projectiel vx 0,62 · y FLOOR-74 · dmg*0,6 · trefstraal 26 px, fonkel y FLOOR-100, meter: aanvaller dmg*1,1 en doel alleen bij projectiel 0,8×, ontlading 170 ms",
+   "afgeleid": "8 moves (sidekick, sweep, lariat, heavy, orbcast, special, special2, special3) heeft het origineel NOOIT gescript — die dragen bron:'afgeleid van …' en hun eigen naam op het scherm, niet de familie-caption",
+   "afgedwongen_door": "node tools/moves_controleer.js battle.html → 100 OK, 0 fout (vergelijkt MOVES uit de sandbox met inventory/origineel.json + 12 code-regels uit het oude step())",
+   "opmerking_reach": "reach/chip/stun/cost bestaan niet in het origineel (dat was een script zonder fysica) — die blijven engine-eigendom en staan apart vermeld"
+  },
+  "ritme": {
+   "tool": "node tools/ritme_vergelijk.js battle.html",
+   "live_engine": "25,2 s gevechtstijd per ronde · 170,9 HP van de 200-HP-pool · 21,4 treffers · 8,0 HP per treffer · 6,79 HP/s",
+   "origineel": "18,5 s per ronde · 121,8 HP over 18 stappen · 12 aanval-stappen · 10,2 HP per treffer · 6,58 HP/s",
+   "conclusie": "schadetempo komt binnen 3% overeen; de ronde duurt langer omdat twee vechters beurtelingen aanvallen in plaats van één vast scripted choreografie"
+  },
+  "ai_wijziging": "de AI besliste sprongen op elke afstand > 152 px; met de tragere originiele startup liep het doel weg en steeg het max-distantie tot 564 px. Nu telt de move-eigen stap-afstand mee (reik = reach + adv): max afstand 564 → 139 px, whiffs 20% → 21% (rest = whiff-punish door beweging, geen meetfout)"
  },
  "updated": "2026-12-25"
 }

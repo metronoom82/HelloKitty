@@ -1,0 +1,374 @@
+{
+ "bron": "git c6c2056 — battle.html, functie roundFor() + step()",
+ "constantes": {
+  "start_x": [
+   "180",
+   "844"
+  ],
+  "sprong_H": 120,
+  "proj_vx": 0.62,
+  "proj_y": "FLOOR - 74",
+  "proj_dmg": [
+   null,
+   "0.6"
+  ],
+  "proj_hitStraal": 26,
+  "spark_y": "FLOOR - 100",
+  "meter_gain_aanvaller": "1.1",
+  "meter_gain_doel": "0.8",
+  "super_shake": 340,
+  "super_flash": 260,
+  "flash_treffer": 170,
+  "air_frame_ms": 175,
+  "super_frame_ms": 220,
+  "fases": [
+   4,
+   700
+  ]
+ },
+ "moves": {
+  "jab": {
+   "per_team": {
+    "a": {
+     "dur": 640,
+     "contact": 0.6,
+     "dmg": 5,
+     "fx": "spark",
+     "proj": null,
+     "move": [
+      26,
+      -8
+     ],
+     "super": false,
+     "label": "starter: jab (4 fases) → block",
+     "defensie": "guard"
+    }
+   },
+   "dur": 640,
+   "contact": 0.6,
+   "dmg": 5,
+   "fx": "spark",
+   "proj": null,
+   "move": [
+    26,
+    -8
+   ],
+   "super": false,
+   "label": "starter: jab (4 fases) → block"
+  },
+  "cross": {
+   "per_team": {
+    "a": {
+     "dur": 700,
+     "contact": 0.6,
+     "dmg": 7,
+     "fx": "spark",
+     "proj": null,
+     "move": [
+      30,
+      -12
+     ],
+     "super": false,
+     "label": "cross (4 fases) → block",
+     "defensie": "guard"
+    }
+   },
+   "dur": 700,
+   "contact": 0.6,
+   "dmg": 7,
+   "fx": "spark",
+   "proj": null,
+   "move": [
+    30,
+    -12
+   ],
+   "super": false,
+   "label": "cross (4 fases) → block"
+  },
+  "chain": {
+   "per_team": {
+    "a": {
+     "dur": 900,
+     "contact": 0.6,
+     "dmg": 9,
+     "fx": "spark",
+     "proj": null,
+     "move": [
+      34,
+      -14
+     ],
+     "super": false,
+     "label": "chain: double-jab / triple",
+     "defensie": "guard"
+    }
+   },
+   "dur": 900,
+   "contact": 0.6,
+   "dmg": 9,
+   "fx": "spark",
+   "proj": null,
+   "move": [
+    34,
+    -14
+   ],
+   "super": false,
+   "label": "chain: double-jab / triple"
+  },
+  "rush": {
+   "per_team": {
+    "b": {
+     "dur": 900,
+     "contact": 0.55,
+     "dmg": 10,
+     "fx": "arcs",
+     "proj": null,
+     "move": [
+      -18,
+      34
+     ],
+     "super": false,
+     "label": "counter: claw-rush (4 fases)",
+     "defensie": "guard"
+    }
+   },
+   "dur": 900,
+   "contact": 0.55,
+   "dmg": 10,
+   "fx": "arcs",
+   "proj": null,
+   "move": [
+    -18,
+    34
+   ],
+   "super": false,
+   "label": "counter: claw-rush (4 fases)"
+  },
+  "piethrow": {
+   "per_team": {
+    "a": {
+     "dur": 1150,
+     "contact": 0.62,
+     "dmg": 12,
+     "fx": null,
+     "proj": "pie",
+     "move": null,
+     "super": false,
+     "label": "SPECIAL: taartworp (4 fases)",
+     "defensie": "hurt"
+    }
+   },
+   "dur": 1150,
+   "contact": 0.62,
+   "dmg": 12,
+   "fx": null,
+   "proj": "pie",
+   "move": null,
+   "super": false,
+   "label": "SPECIAL: taartworp (4 fases)"
+  },
+  "air": {
+   "per_team": {
+    "a": {
+     "dur": 700,
+     "contact": 0.5,
+     "dmg": 9,
+     "fx": "star",
+     "proj": null,
+     "move": [
+      34,
+      -10
+     ],
+     "super": false,
+     "label": "JUMP-IN: klim → luchtschop (4 fases)",
+     "defensie": "guard"
+    },
+    "b": {
+     "dur": 700,
+     "contact": 0.5,
+     "dmg": 9,
+     "fx": "arcs",
+     "proj": null,
+     "move": [
+      -30,
+      28
+     ],
+     "super": false,
+     "label": "counter-jump: Shadow duikt in",
+     "defensie": "hurt"
+    }
+   },
+   "dur": 700,
+   "contact": 0.5,
+   "dmg": 9,
+   "fx": "arcs",
+   "proj": null,
+   "move": [
+    -30,
+    28
+   ],
+   "super": false,
+   "label": "counter-jump: Shadow duikt in"
+  },
+  "highkick": {
+   "per_team": {
+    "a": {
+     "dur": 900,
+     "contact": 0.6,
+     "dmg": 8,
+     "fx": "star",
+     "proj": null,
+     "move": [
+      24,
+      -6
+     ],
+     "super": false,
+     "label": "high kick (4 fases)",
+     "defensie": "guard"
+    }
+   },
+   "dur": 900,
+   "contact": 0.6,
+   "dmg": 8,
+   "fx": "star",
+   "proj": null,
+   "move": [
+    24,
+    -6
+   ],
+   "super": false,
+   "label": "high kick (4 fases)"
+  },
+  "grapple": {
+   "per_team": {
+    "a": {
+     "dur": 1300,
+     "contact": 0.5,
+     "dmg": 16,
+     "fx": "heart",
+     "proj": null,
+     "move": [
+      18,
+      26
+     ],
+     "super": false,
+     "label": "GRAPPLE: lift → throw",
+     "defensie": "hurt2"
+    }
+   },
+   "dur": 1300,
+   "contact": 0.5,
+   "dmg": 16,
+   "fx": "heart",
+   "proj": null,
+   "move": [
+    18,
+    26
+   ],
+   "super": false,
+   "label": "GRAPPLE: lift → throw"
+  },
+  "pagethrow": {
+   "per_team": {
+    "b": {
+     "dur": 1100,
+     "contact": 0.6,
+     "dmg": 11,
+     "fx": null,
+     "proj": "page",
+     "move": null,
+     "super": false,
+     "label": "SPECIAL: dagboekpagina (4 fases)",
+     "defensie": "dizzy"
+    }
+   },
+   "dur": 1100,
+   "contact": 0.6,
+   "dmg": 11,
+   "fx": null,
+   "proj": "page",
+   "move": null,
+   "super": false,
+   "label": "SPECIAL: dagboekpagina (4 fases)"
+  },
+  "spinkick": {
+   "per_team": {
+    "b": {
+     "dur": 900,
+     "contact": 0.6,
+     "dmg": 9,
+     "fx": "arcs",
+     "proj": null,
+     "move": [
+      -16,
+      30
+     ],
+     "super": false,
+     "label": "spin kick (4 fases)",
+     "defensie": "hurt"
+    }
+   },
+   "dur": 900,
+   "contact": 0.6,
+   "dmg": 9,
+   "fx": "arcs",
+   "proj": null,
+   "move": [
+    -16,
+    30
+   ],
+   "super": false,
+   "label": "spin kick (4 fases)"
+  },
+  "super": {
+   "per_team": {
+    "b": {
+     "dur": 2100,
+     "contact": 0.72,
+     "dmg": 26,
+     "fx": "ringV",
+     "proj": null,
+     "move": null,
+     "super": true,
+     "label": "★ SUPER: 8-frame reeks ★",
+     "defensie": "hurt2"
+    }
+   },
+   "dur": 2100,
+   "contact": 0.72,
+   "dmg": 26,
+   "fx": "ringV",
+   "proj": null,
+   "move": null,
+   "super": true,
+   "label": "★ SUPER: 8-frame reeks ★"
+  }
+ },
+ "aanval_stappen": 12,
+ "beweging": {
+  "walkc": {
+   "dur": 1500,
+   "px_team_a": 62,
+   "px_team_b": -62,
+   "label": "betroopt het podium (4-fase loop)"
+  },
+  "dash": {
+   "dur": 520,
+   "px_team_a": 70,
+   "px_team_b": -40,
+   "label": "spacing: dash vs 4-fase backwalk"
+  },
+  "backc": {
+   "dur": 520,
+   "px_team_a": 70,
+   "px_team_b": -40,
+   "label": "spacing: dash vs 4-fase backwalk"
+  }
+ },
+ "script_stappen": 18,
+ "ronde": {
+  "stappen": 18,
+  "duur_ms": 18510,
+  "schade": 121.8,
+  "toelichting": "som van alle stappen uit roundFor(); schade met de origionele projectielfactor 0,6"
+ }
+}
