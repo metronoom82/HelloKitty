@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""sprite_convert.py — maakt AI-sprites game-ready (pixel-perfect op raster).
+
+Pipeline: bg-remove -> crop -> scale (tile-aligned) -> palet-quantisatie.
+
+CLI:
+  one <in.png> <out.png> [--team kat|schaduw] [--height N]
+  batch <team> [--height N]      verwerkt alle sprites van een team
+"""
+import os
+import struct
+import sys
+import zlib
+from collections import Counter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sprite_measure import read_png, measure  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GEN = os.path.join(ROOT, "extracted/assets/gen")
+TILE = 8
+
+# Rol-paletten uit tools/reskin_map.py (pixel-perfect reskin-kleuren)
+KAT_PAL = [
+    (16, 16, 16),    # 1 outline
+    (16, 16, 16),    # 2
+    (200, 200, 200), # 3 schaduw
+    (232, 232, 232), # 4 licht
+    (176, 24, 40),   # 5 rood
+    (208, 208, 208), # 6
+    (255, 255, 255), # 7 wit
+    (255, 210, 50),  # 8 goud
+    (232, 40, 60),   # 10 rood-2
+    (232, 232, 232), # 11
+    (255, 255, 255), # 15
+]
+SHADOW_PAL = [
+    (10, 10, 10),    # 1 zwart
+    (30, 16, 48),    # 2 donker-paars
+    (58, 36, 80),    # 3 paars
+    (232, 224, 240), # 4 licht
+    (42, 16, 48),    # 5
+    (106, 42, 176),  # 6 paars
+    (138, 58, 208),  # 7 lila
+    (255, 255, 255), # 8 wit
+    (90, 16, 112),   # 9
+    (154, 58, 224),  # 10
+    (122, 42, 208),  # 11
+    (154, 74, 255),  # 12
+]
+
+
+def write_png(path, w, h, rgba):
+    def chunk(t, d):
+        c = t + d
+        return struct.pack(">I", len(d)) + c + struct.pack(">I", zlib.crc32(c))
+    raw = b""
+    for y in range(h):
+        raw += b"\x00" + rgba[y * w * 4:(y + 1) * w * 4]
+    png = b"\x89PNG\r\n\x1a\n"
+    png += chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+    png += chunk(b"IDAT", zlib.compress(raw, 6))
+    png += chunk(b"IEND", b"")
+    open(path, "wb").write(png)
+
+
+def bg_remove(rgba, w, h, bg=(255, 255, 255), tol=24):
+    """Witte achtergrond -> transparant (alleen randen flood-fill, niet wit in sprite)."""
+    out = bytearray(rgba)
+    # flood-fill vanaf randen op bijna-wit
+    seen = [False] * (w * h)
+    stack = []
+    for x in range(w):
+        stack.append((x, 0)); stack.append((x, h - 1))
+    for y in range(h):
+        stack.append((0, y)); stack.append((w - 1, y))
+    while stack:
+        x, y = stack.pop()
+        if not (0 <= x < w and 0 <= y < h):
+            continue
+        i = y * w + x
+        if seen[i]:
+            continue
+        seen[i] = True
+        r, g, b, a = out[i * 4], out[i * 4 + 1], out[i * 4 + 2], out[i * 4 + 3]
+        if a < 16:
+            continue
+        if abs(r - bg[0]) <= tol and abs(g - bg[1]) <= tol and abs(b - bg[2]) <= tol:
+            out[i * 4 + 3] = 0
+            stack.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+    return bytes(out)
+
+
+def crop_bbox(rgba, w, h):
+    """Snijdt weg tot de niet-transparante bbox (tile-aligned naar buiten)."""
+    minx, miny, maxx, maxy = w, h, -1, -1
+    for y in range(h):
+        for x in range(w):
+            if rgba[(y * w + x) * 4 + 3] > 16:
+                minx = min(minx, x); maxx = max(maxx, x)
+                miny = min(miny, y); maxy = max(maxy, y)
+    if maxx < 0:
+        return None
+    # tile-align naar buiten
+    minx = (minx // TILE) * TILE
+    miny = (miny // TILE) * TILE
+    maxx = ((maxx // TILE) + 1) * TILE - 1
+    maxy = ((maxy // TILE) + 1) * TILE - 1
+    cw, ch = maxx - minx + 1, maxy - miny + 1
+    out = bytearray(cw * ch * 4)
+    for y in range(ch):
+        for x in range(cw):
+            si = ((miny + y) * w + (minx + x)) * 4
+            di = (y * cw + x) * 4
+            out[di:di + 4] = rgba[si:si + 4]
+    return cw, ch, bytes(out)
+
+
+def scale_tile(rgba, w, h, target_h):
+    """Schaalt naar doel-hoogte, breedte tile-aligned naar boven."""
+    th = max(TILE, (target_h // TILE) * TILE)
+    tw = max(TILE, round(w * th / h / TILE) * TILE)
+    # nearest-neighbor (pixel-art)
+    out = bytearray(tw * th * 4)
+    for y in range(th):
+        sy = min(h - 1, y * h // th)
+        for x in range(tw):
+            sx = min(w - 1, x * w // tw)
+            si = (sy * w + sx) * 4
+            di = (y * tw + x) * 4
+            out[di:di + 4] = rgba[si:si + 4]
+    return tw, th, bytes(out)
+
+
+def quantize(rgba, w, h, palette):
+    """Vindt voor elke pixel de dichtstbijzijnde paletkleur (euclidean)."""
+    pal = list(palette)
+    out = bytearray(rgba)
+    cache = {}
+    for i in range(w * h):
+        a = out[i * 4 + 3]
+        if a < 16:
+            continue
+        rgb = (out[i * 4], out[i * 4 + 1], out[i * 4 + 2])
+        if rgb in cache:
+            n = cache[rgb]
+        else:
+            best, bd = 0, 1 << 30
+            for j, p in enumerate(pal):
+                d = (rgb[0] - p[0]) ** 2 + (rgb[1] - p[1]) ** 2 + (rgb[2] - p[2]) ** 2
+                if d < bd:
+                    best, bd = j, d
+            n = best
+            cache[rgb] = n
+        p = pal[n]
+        out[i * 4] = p[0]; out[i * 4 + 1] = p[1]; out[i * 4 + 2] = p[2]
+    return bytes(out)
+
+
+def snap_to_tile(rgba, w, h):
+    """Plaatst de sprite op (0,0) in een tile-aligned canvas (dims naar boven)."""
+    minx, miny, maxx, maxy = w, h, -1, -1
+    for y in range(h):
+        for x in range(w):
+            if rgba[(y * w + x) * 4 + 3] > 16:
+                minx = min(minx, x); maxx = max(maxx, x)
+                miny = min(miny, y); maxy = max(maxy, y)
+    if maxx < 0:
+        return None
+    bw, bh = maxx - minx + 1, maxy - miny + 1
+    # tile-aligned dims (naar boven), sprite op (0,0)
+    cw = ((bw + TILE - 1) // TILE) * TILE
+    ch = ((bh + TILE - 1) // TILE) * TILE
+    out = bytearray(cw * ch * 4)
+    for y in range(bh):
+        for x in range(bw):
+            si = ((miny + y) * w + (minx + x)) * 4
+            di = (y * cw + x) * 4
+            out[di:di + 4] = rgba[si:si + 4]
+    return cw, ch, bytes(out)
+
+
+def convert(src, dst, team="kat", height=48):
+    """Volledige pipeline: AI-sprite -> game-ready PNG."""
+    w, h, rgba = read_png(src)
+    rgba = bg_remove(rgba, w, h)
+    cropped = crop_bbox(rgba, w, h)
+    if cropped is None:
+        print(f"  FOUT: {src} leeg na bg-remove")
+        return False
+    cw, ch, rgba = cropped
+    tw, th, rgba = scale_tile(rgba, cw, ch, height)
+    pal = KAT_PAL if team == "kat" else SHADOW_PAL
+    rgba = quantize(rgba, tw, th, pal)
+    snapped = snap_to_tile(rgba, tw, th)
+    if snapped is None:
+        print(f"  FOUT: {src} leeg na quantize")
+        return False
+    sw, sh, rgba = snapped
+    write_png(dst, sw, sh, rgba)
+    m = measure(dst)
+    print(f"  {os.path.basename(dst)}: {m['size']} | bbox {m['bbox']} | "
+          f"{m['colors']} | tile-fit {m['tile_fit']}")
+    return True
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return
+    if sys.argv[1] == "one":
+        if len(sys.argv) < 4:
+            print("Gebruik: one <in.png> <out.png> [--team kat|schaduw] [--height N]")
+            return
+        team, height = "kat", 48
+        args = sys.argv[4:]
+        for i, a in enumerate(args):
+            if a == "--team" and i + 1 < len(args):
+                team = args[i + 1]
+            if a == "--height" and i + 1 < len(args):
+                height = int(args[i + 1])
+        convert(sys.argv[2], sys.argv[3], team, height)
+    elif sys.argv[1] == "batch":
+        team = sys.argv[2] if len(sys.argv) > 2 else "kat"
+        height = 48
+        if "--height" in sys.argv:
+            height = int(sys.argv[sys.argv.index("--height") + 1])
+        prefix = "cat_" if team == "kat" else "shadow_"
+        outdir = os.path.join(ROOT, "extracted/assets/battle/hk_ready")
+        os.makedirs(outdir, exist_ok=True)
+        n = 0
+        for f in sorted(os.listdir(GEN)):
+            if f.startswith(prefix) and f.endswith(".png"):
+                if convert(os.path.join(GEN, f),
+                           os.path.join(outdir, f.replace(".png", "_ready.png")),
+                           team, height):
+                    n += 1
+        print(f"\n{n} sprites geconverteerd -> {outdir}")
+    else:
+        print(f"Onbekend: {sys.argv[1]}\n{__doc__}")
+
+
+if __name__ == "__main__":
+    main()

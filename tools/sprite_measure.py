@@ -179,7 +179,9 @@ def measure(path):
     ty0 = min(t[1] for t in tiles); ty1 = max(t[1] for t in tiles)
     grid_w, grid_h = tx1 - tx0 + 1, ty1 - ty0 + 1
 
-    # raster-fit: valt de bbox op tile-grenzen?
+    # raster-fit: canvas tile-aligned? (telt voor game-integratie)
+    fit_canvas = (w % TILE == 0) and (h % TILE == 0)
+    # content-fit: bbox op tile-grenzen? (strenger)
     fit_x = (minx % TILE == 0) and ((maxx + 1) % TILE == 0)
     fit_y = (miny % TILE == 0) and ((maxy + 1) % TILE == 0)
 
@@ -199,7 +201,8 @@ def measure(path):
         "size": f"{w}x{h}",
         "bbox": f"{bw}x{bh} @ ({minx},{miny})",
         "tiles": f"{len(tiles)} bezet ({grid_w}x{grid_h} grid)",
-        "tile_fit": "ja" if (fit_x and fit_y) else "NEE — bijsnijden op tile-grenzen",
+        "tile_fit": ("ja (canvas)" if fit_canvas else "NEE — canvas niet tile-aligned")
+                    + ("" if (fit_x and fit_y) else " | content-bbox niet op grenzen"),
         "colors": f"{n_colors} uniek | snes-4bit: {'ja' if snes_ok else 'NEE'}",
         "transparant": f"{100 - alpha_ratio * 100:.0f}% leeg",
         "top_colors": colors.most_common(6),
