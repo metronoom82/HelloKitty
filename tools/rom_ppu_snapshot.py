@@ -214,17 +214,24 @@ def bewijs(rows):
 
 
 if __name__ == "__main__":
-    dump = load_dump(DUMP)
+    # argumenten: --rom <bestand...> en --dump <framedump>; zonder args de bekende patches
+    A = sys.argv[1:]
+    dump_dir = Path(A[A.index("--dump") + 1]) if "--dump" in A else DUMP
+    if not dump_dir.is_absolute():
+        dump_dir = ROOT / "extracted" / "assets" / "battle" / dump_dir
+    frame = dump_dir.name
+    doelen = A[A.index("--rom") + 1:] if "--rom" in A else [
+        str(ROM.parent / (ROM.stem + "-stream.sfc")), str(ROM.parent / (ROM.stem + "-reskin.sfc"))]
+    dump = load_dump(dump_dir)
     basis = ROM.read_bytes()
-    doelen = sys.argv[1:] or [str(ROM.parent / (ROM.stem + "-stream.sfc")),
-                              str(ROM.parent / (ROM.stem + "-reskin.sfc"))]
+    print("frame: %s" % frame)
     rows = []
     for d in doelen:
-        p = Path(d)
-        if not p.exists():
-            print("overgeslagen (bestaat niet):", p)
+        q = Path(d)
+        if not q.exists():
+            print("overgeslagen (bestaat niet):", q)
             continue
-        rows.append(vergelijk(p.stem, p.read_bytes(), dump, basis))
+        rows.append(vergelijk("%s@%s" % (q.stem, frame), q.read_bytes(), dump, basis))
     (ROOT / "inventory" / "rom_ppu_snapshot.json").write_text(json.dumps(rows, indent=1))
     print("\n-> inventory/rom_ppu_snapshot.json")
     bewijs(rows)

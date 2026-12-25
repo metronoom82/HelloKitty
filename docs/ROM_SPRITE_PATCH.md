@@ -169,6 +169,24 @@ OBJ-composiet, met dezelfde decoders die in de extractie gebruikt worden):
 
 Beeld: `extracted/assets/battle/rom_ppu_bewijs.png` (bron vs patched, bbox geel).
 
+Kruisframe — `python3 tools/rom_ppu_snapshot.py --dump dump3` (ook `dump4`), gemeten:
+
+| frame | ROM | tegels | OBJ-pixels | bbox | buiten de bbox |
+|---|---|---|---|---|---|
+| dump1 | `-stream` | 8 | 986 | `[36,169,99,185]` | **0** |
+| dump3 | `-stream` | 9 | 733 | `[0,150,46,166]` | **0** |
+| dump4 | `-stream` | 9 | 781 | `[0,80,128,166]` | **0** |
+| dump3 / dump4 | `-reskin` | 0 | 0 | — | **0** |
+
+Twee dingen vallen hieruit te lezen. Eerst: `buiten_de_bbox_ongewijzigd` is in élk frame
+**0**, dus de patch laat geen losse pixels buiten de aangepaste tegels achter. Tweede, en
+belangrijker: in dump3/dump4 ligt de verandering aan de linkerrand (`x=0..46`), niet op de
+linkervechter. Een deel van de 12 tegels hoort dus bij een **andere** OBJ in die frames —
+nog steeds sprite-data (blob 8/15/37 uploaden naar het OBJ-gebied), maar niet per se het
+karakter dat we wilden reskinen. Voor een patch die gegarandeerd alleen de linkervechter
+raakt: beperk tot de 8 dump1-tegels uit blob 8 (zonder `--elke-offset`, zonder extra
+`--dump`), want die zijn in het eigen frame als palette-4-vechter gemeten.
+
 Belangrijke nuance die het-meet ook laat zien: de acht stream-tegels van `-stream`
 (`0x0180`-`0x0183`, `0x0190`-`0x0193`) worden in dit frame door **24** OBJ-slots
 gedeeld — de laagste rij tegels van de linkervechter (palette 4, `y=169/170`) en

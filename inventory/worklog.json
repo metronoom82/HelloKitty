@@ -167,7 +167,7 @@
    "id": "emulator-snapshot-headless",
    "title": "Headless emulator-snapshot van de patched ROM (de run zelf)",
    "state": "todo",
-   "evidence": "NIET gedraaid: geen SNES-core in de sandbox (geen snes9x/bsnes/mame binary, geen pysnes op pypi, npm emulators 8.5.3 heeft alleen DOSBox en haalt cores uit een geblokkeerd CDN). Wel klaar gezet: tools/rom_controlelijst.py (manifest) en tools/emulator_verifieer.py (afnametest, zelf-getest). Voorspelling voor de run: -stream 8 tegels / 986 OBJ-pixels in bbox [36,169,99,185], -reskin 4 tegels / 204 pixels in [122,102,153,109]; buiten die bbox mag géén pixel veranderen."
+   "evidence": "NIET gedraaid: geen SNES-core in de sandbox (geen snes9x/bsnes/mame binary, geen pysnes op pypi, npm emulators 8.5.3 heeft alleen DOSBox en haalt cores uit een geblokkeerd CDN). Wel klaar gezet: tools/rom_controlelijst.py (manifest) en tools/emulator_verifieer.py (afnametest, zelf-getest). Voorspelling voor de run: -stream 8 tegels / 986 OBJ-pixels in bbox [36,169,99,185], -reskin 4 tegels / 204 pixels in [122,102,153,109]; buiten die bbox mag géén pixel veranderen. Kruisframe-voorspellingen (gemeten): dump1 8 tegels/986 px in [36,169,99,185]; dump3 9/733 in [0,150,46,166]; dump4 9/781 in [0,80,128,166]; overal buiten_de_bbox_ongewijzigd 0. Let op: in dump3/dump4 ligt de verandering aan de linkerrand, dus niet alle 12 tegels zijn de linkervechter."
   }
  ],
  "log": [
@@ -318,6 +318,10 @@
   {
    "ts": "2026-12-26",
    "msg": "Stream-patch verbreed naar 12 tegels over 3 blobs (--dump, --blob, --elke-offset, budget-bewaker). Daarbij ontdekt en hersteld: used_tiles telde het OBJ-rooster niet mee, waardoor alle eerdere aantallen (28/22/2) te laag waren; correcties 184/157/8 voor dump1. emulator_verifieer.py toegevoegd en zelf-getest."
+  },
+  {
+   "ts": "2026-12-26",
+   "msg": "Kruisframe-snapshot (dump3/dump4) toegevoegd: 0 pixels buiten de bbox in elk frame, maar de bbox verschuift naar de linkerrand -> een deel van de 12 stream-tegels hoort bij een andere OBJ. In docs als open punt benoemd met een aanbevolen beperking tot de 8 bewezen vechtertegels."
   }
  ]
 }

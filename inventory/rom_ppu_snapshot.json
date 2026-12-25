@@ -1,6 +1,6 @@
 [
  {
-  "rom": "mmpr-fighting-edition-usa-stream",
+  "rom": "mmpr-fighting-edition-usa-stream@dump",
   "vechter_tiles_in_use": 184,
   "via_tegelbank": 157,
   "via_$03_stream": 8,
@@ -187,7 +187,7 @@
   ]
  },
  {
-  "rom": "mmpr-fighting-edition-usa-reskin",
+  "rom": "mmpr-fighting-edition-usa-reskin@dump",
   "vechter_tiles_in_use": 184,
   "via_tegelbank": 157,
   "via_$03_stream": 8,
