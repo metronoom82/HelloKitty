@@ -13722,6 +13722,34 @@
    "notes": "Swap-PoC tint: plane3 van tile196..211 ge-XOR'd. Match 76.9%->62.6%, kleuren zichtbaar veranderd, vorm identiek.",
    "w": 256,
    "h": 224
+  },
+  {
+   "id": "BG-RESKIN-SHEET",
+   "file": "../extracted/assets/battle/reskin/contact_sheet.png",
+   "notes": "Pixel-perfect reskin overzicht: elk game-frame orig (links) naast reskinned (rechts). Zelfde raster/animatie, herkleeurd per pixel naar kat-/schaduw-palet.",
+   "w": 256,
+   "h": 224
+  },
+  {
+   "id": "BG-RESKIN-STAND",
+   "file": "../extracted/assets/battle/reskin/f00_reskin.png",
+   "notes": "Reskin staande pose (f00): kat-links (wit/rood/geel) vs schaduw-rechts (paars/wit), pixel-perfect op het echte game-frame.",
+   "w": 256,
+   "h": 224
+  },
+  {
+   "id": "BG-RESKIN-ATTACK",
+   "file": "../extracted/assets/battle/reskin/f01_reskin.png",
+   "notes": "Reskin aanval-pose (f01): zelfde mapping, bewegende frames identiek aan game.",
+   "w": 256,
+   "h": 224
+  },
+  {
+   "id": "BG-RESKIN-PALETTE",
+   "file": "../extracted/assets/battle/reskin/paletkaart.png",
+   "notes": "Reskin paletkaart: bovenrij = kat-palet (zwart/wit/rood/geel), onderrij = schaduw-palet (zwart/paars/wit).16 kleuren per vechter.",
+   "w": 256,
+   "h": 224
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T00:33:30Z",
+ "generated": "2026-12-25T00:44:32Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -101,7 +101,7 @@
    "id": "replace",
    "title": "Sprites vervangen (einddoel)",
    "state": "active",
-   "evidence": "extracted/assets/gen/contact_sheet.png"
+   "evidence": "extracted/assets/battle/reskin/contact_sheet.png"
   },
   {
    "id": "title4",
@@ -2390,10 +2390,6 @@
  },
  "log": [
   {
-   "ts": "2026-12-21",
-   "msg": "Galerij v1 live op poort 8000"
-  },
-  {
    "ts": "2026-12-23",
    "msg": "Titel v1 geleverd (t28); battle-kandidaten allemaal torn"
   },
@@ -2508,6 +2504,10 @@
   {
    "ts": "2026-12-25",
    "msg": "Fase B ronde2: ontbrekende poses (KO + verdediging) voor beide characters. Set compleet:14 sprites (kat7 + schaduw7), alle gebruiker-gekozen."
+  },
+  {
+   "ts": "2026-12-25",
+   "msg": "Pixel-perkleur-mapping reskin klaar:11 game-frames herkleeurd per pixel (kat-palet links, schaduw-palet rechts), vorm/animatie identiek. In gallery: BG-RESKIN-SHEET/STAND/ATTACK/PALETTE."
   }
  ],
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen."
