@@ -65,29 +65,73 @@ def write_png(path, w, h, rgba):
 
 
 def bg_remove(rgba, w, h, bg=(255, 255, 255), tol=24):
-    """Witte achtergrond -> transparant (alleen randen flood-fill, niet wit in sprite)."""
+    """Achtergrond -> transparant via flood-fill vanaf randen.
+
+    Pass 1: uniform wit + licht grijs-wit patroon.
+    Pass 2: rand-dominante kleuren (bv. rood-zwart checkerboard) herkennen.
+    Stopt bij donkere outline van het karakter.
+    """
     out = bytearray(rgba)
-    # flood-fill vanaf randen op bijna-wit
-    seen = [False] * (w * h)
-    stack = []
-    for x in range(w):
-        stack.append((x, 0)); stack.append((x, h - 1))
-    for y in range(h):
-        stack.append((0, y)); stack.append((w - 1, y))
-    while stack:
-        x, y = stack.pop()
-        if not (0 <= x < w and 0 <= y < h):
-            continue
-        i = y * w + x
-        if seen[i]:
-            continue
-        seen[i] = True
-        r, g, b, a = out[i * 4], out[i * 4 + 1], out[i * 4 + 2], out[i * 4 + 3]
-        if a < 16:
-            continue
+
+    def flood(match):
+        seen = [False] * (w * h)
+        stack = []
+        # seeds: randen + alle al-transparante pixels (diepere bg bereiken)
+        for x in range(w):
+            stack.append((x, 0)); stack.append((x, h - 1))
+        for y in range(h):
+            stack.append((0, y)); stack.append((w - 1, y))
+        for i in range(w * h):
+            if out[i * 4 + 3] < 16:
+                stack.append((i % w, i // w))
+        while stack:
+            x, y = stack.pop()
+            if not (0 <= x < w and 0 <= y < h):
+                continue
+            i = y * w + x
+            if seen[i]:
+                continue
+            seen[i] = True
+            r, g, b, a = out[i * 4], out[i * 4 + 1], out[i * 4 + 2], out[i * 4 + 3]
+            if a < 16:
+                continue
+            if match(r, g, b):
+                out[i * 4 + 3] = 0
+                stack.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+
+    # pass 1: wit + licht
+    def m1(r, g, b):
         if abs(r - bg[0]) <= tol and abs(g - bg[1]) <= tol and abs(b - bg[2]) <= tol:
-            out[i * 4 + 3] = 0
-            stack.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+            return True
+        return r > 185 and g > 185 and b > 185
+    flood(m1)
+
+    # pass 2: rand-dominante kleuren (top-2, >8% van rand-pixels, niet-heel-donker)
+    from collections import Counter
+    edge = Counter()
+    for x in range(w):
+        for y in (0, h - 1):
+            i = (y * w + x) * 4
+            if out[i + 3] > 16:
+                edge[(out[i] // 16 * 16, out[i + 1] // 16 * 16, out[i + 2] // 16 * 16)] += 1
+    for y in range(h):
+        for x in (0, w - 1):
+            i = (y * w + x) * 4
+            if out[i + 3] > 16:
+                edge[(out[i] // 16 * 16, out[i + 1] // 16 * 16, out[i + 2] // 16 * 16)] += 1
+    total = sum(edge.values()) or 1
+    # pak dominante kleuren die >8% van de randen zijn en niet bijna-zwart
+    targets = [c for c, n in edge.most_common(4)
+               if n / total > 0.08 and not (c[0] < 48 and c[1] < 48 and c[2] < 48)]
+    if targets:
+        def m2(r, g, b):
+            q = (r // 16 * 16, g // 16 * 16, b // 16 * 16)
+            for t in targets:
+                if (abs(q[0] - t[0]) <= 16 and abs(q[1] - t[1]) <= 16
+                        and abs(q[2] - t[2]) <= 16):
+                    return True
+            return False
+        flood(m2)
     return bytes(out)
 
 

@@ -112,15 +112,22 @@ def load(path):
     return w, h, bytearray(rgba)
 
 
-CAT_POSES = ["STAND", "WALK", "ATTACK", "BLOCK", "HIT", "KO", "SPECIAL"]
+CAT_POSES = ["STAND", "WALK", "ATTACK", "BLOCK", "HIT", "KO", "SPECIAL",
+             "ATTACK2", "EFFECT", "ATTACKLOOP", "MOVERIGHT", "NEUTRAL", "SPECIAL2"]
 CAT_FILES = ["cat_stand_1_ready.png", "cat_walk_3_ready.png",
              "cat_attack_1_ready.png", "cat_block_1_ready.png",
              "cat_hit_1_ready.png", "cat_ko_1_ready.png",
-             "cat_special_1_ready.png"]
+             "cat_special_1_ready.png",
+             "cat_attack2_1_ready.png", "cat_effect_1_ready.png",
+             "cat_attackloop_1_ready.png", "cat_moveright_1_ready.png",
+             "cat_neutral_1_ready.png", "cat_special2_1_ready.png"]
 SHADOW_FILES = ["shadow_stand_1_ready.png", "shadow_walk_1_ready.png",
                 "shadow_attack_3_ready.png", "shadow_block_1_ready.png",
                 "shadow_hit_1_ready.png", "shadow_ko_1_ready.png",
-                "shadow_special_1_ready.png"]
+                "shadow_special_1_ready.png",
+                "shadow_attack2_1_ready.png", "shadow_effect_1_ready.png",
+                "shadow_attackloop_1_ready.png", "shadow_moveright_1_ready.png",
+                "shadow_neutral_1_ready.png", "shadow_special2_1_ready.png"]
 
 
 def build_ready():

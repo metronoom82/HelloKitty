@@ -14093,6 +14093,106 @@
    "role": "sheet",
    "team": "beide",
    "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-ATTACK2",
+   "file": "../extracted/assets/battle/hk_ready/cat_attack2_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Tweede aanval-variant",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-EFFECT",
+   "file": "../extracted/assets/battle/hk_ready/cat_effect_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Effect: hartjes + sparkles",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-ATTACKLOOP",
+   "file": "../extracted/assets/battle/hk_ready/cat_attackloop_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Lopende aanval",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-MOVERIGHT",
+   "file": "../extracted/assets/battle/hk_ready/cat_moveright_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Bewegen rechts",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-NEUTRAL",
+   "file": "../extracted/assets/battle/hk_ready/cat_neutral_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Neutrale pose",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-SPECIAL2",
+   "file": "../extracted/assets/battle/hk_ready/cat_special2_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Special-vervolg: hartjes-burst",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-ATTACK2",
+   "file": "../extracted/assets/battle/hk_ready/shadow_attack2_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Tweede aanval-variant",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-EFFECT",
+   "file": "../extracted/assets/battle/hk_ready/shadow_effect_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Effect: donkere sparkles",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-ATTACKLOOP",
+   "file": "../extracted/assets/battle/hk_ready/shadow_attackloop_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Lopende aanval",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-MOVERIGHT",
+   "file": "../extracted/assets/battle/hk_ready/shadow_moveright_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Bewegen rechts",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
   }
  ]
 }
