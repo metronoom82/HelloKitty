@@ -21,6 +21,65 @@ from sprite_convert import (  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _lum(r, g, b):
+    return (r * 30 + g * 59 + b * 11) // 100
+
+
+def peel_frame(rgba, w, h, dark=90, max_frac=0.45):
+    """Schuif de randen naar binnen zolang ze (vrijwel) volledig donker zijn.
+
+    AI-sheets tekenen elke cel op een zwarte mat; die mat moet weg vóórdat
+    de witte cel-achtergrond wordt weggekeyd, anders blijft er een ondoor-
+    zichtig zwart vierkant over.
+    """
+    x0, y0, x1, y1 = 0, 0, w - 1, h - 1
+
+    def row_dark(y):
+        n = d = 0
+        for x in range(x0, x1 + 1):
+            i = (y * w + x) * 4
+            if rgba[i + 3] < 16:
+                continue
+            n += 1
+            if _lum(rgba[i], rgba[i + 1], rgba[i + 2]) < dark:
+                d += 1
+        return n and d / n > 0.92
+
+    def col_dark(x):
+        n = d = 0
+        for y in range(y0, y1 + 1):
+            i = (y * w + x) * 4
+            if rgba[i + 3] < 16:
+                continue
+            n += 1
+            if _lum(rgba[i], rgba[i + 1], rgba[i + 2]) < dark:
+                d += 1
+        return n and d / n > 0.92
+
+    lim = int(min(w, h) * max_frac / 2)
+    step = 0
+    while step < lim:
+        if row_dark(y0):
+            y0 += 1
+        elif row_dark(y1):
+            y1 -= 1
+        elif col_dark(x0):
+            x0 += 1
+        elif col_dark(x1):
+            x1 -= 1
+        else:
+            break
+        step += 1
+    if x1 - x0 < 8 or y1 - y0 < 8:
+        return rgba, w, h, 0
+    nw, nh = x1 - x0 + 1, y1 - y0 + 1
+    out = bytearray(nw * nh * 4)
+    for y in range(nh):
+        s0 = ((y0 + y) * w + x0) * 4
+        out[y * nw * 4:(y + 1) * nw * 4] = rgba[s0:s0 + nw * 4]
+    return bytes(out), nw, nh, (x0 + y0)
+
+
 def slice_sheet(path, cols, rows, out_dir, team="kat", height=48, prefix="cell"):
     w, h, rgba = read_png(path)
     cw, ch = w // cols, h // rows
@@ -46,11 +105,23 @@ def slice_sheet(path, cols, rows, out_dir, team="kat", height=48, prefix="cell")
                 results.append((n, "leeg", 0, 0))
                 continue
 
-            # conversie-pipeline
-            cel2 = bg_remove(bytes(cel), cw, ch)
-            cropped = crop_bbox(cel2, cw, ch)
+            # conversie-pipeline: kleine inset (rasterlijnen), dan keyen
+            inset = max(4, int(min(cw, ch) * 0.02))
+            iw, ih = cw - inset * 2, ch - inset * 2
+            win = bytearray(iw * ih * 4)
+            for yy in range(ih):
+                s0 = ((y0 + inset + yy) * w + x0 + inset) * 4
+                win[yy * iw * 4:(yy + 1) * iw * 4] = rgba[s0:s0 + iw * 4]
+            cel2 = bg_remove(bytes(win), iw, ih)
+            pw, ph = iw, ih
+            cropped = crop_bbox(cel2, pw, ph)
             if cropped is None:
                 results.append((n, "leeg na bg", 0, 0))
+                continue
+            # kwaliteit: als de art >88% van de cel vult is er rest-achtergrond over
+            tr = sum(1 for i in range(pw * ph) if cel2[i * 4 + 3] < 16)
+            if tr / (pw * ph) < 0.08:
+                results.append((n, "te vol (rest-bg) %.0f%% tr" % (tr / (pw * ph) * 100), 0, 0))
                 continue
             bw, bh, cel3 = cropped
             tw, th, cel4 = scale_tile(cel3, bw, bh, height)

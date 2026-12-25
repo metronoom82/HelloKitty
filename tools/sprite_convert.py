@@ -64,14 +64,79 @@ def write_png(path, w, h, rgba):
     open(path, "wb").write(png)
 
 
-def bg_remove(rgba, w, h, bg=(255, 255, 255), tol=24):
+def _rgb_lum(r, g, b):
+    return (r * 30 + g * 59 + b * 11) // 100
+
+
+def _luma(rgb):
+    return _rgb_lum(rgb[0], rgb[1], rgb[2])
+
+
+def border_dark(rgba, w, h):
+    """Fractie van de rand-pixels die neutraal-donker is (sheet-achtergrond)."""
+    n = dk = 0
+    for x in range(w):
+        for y in (0, 1, h - 2, h - 1):
+            i = (y * w + x) * 4
+            if rgba[i + 3] > 16:
+                n += 1
+                mx, mn = max(rgba[i], rgba[i+1], rgba[i+2]), min(rgba[i], rgba[i+1], rgba[i+2])
+                sat = (mx - mn) / mx if mx else 0.0
+                if _rgb_lum(rgba[i], rgba[i+1], rgba[i+2]) < 100 and sat < 0.35:
+                    dk += 1
+    for y in range(h):
+        for x in (0, 1, w - 2, w - 1):
+            i = (y * w + x) * 4
+            if rgba[i + 3] > 16:
+                n += 1
+                mx, mn = max(rgba[i], rgba[i+1], rgba[i+2]), min(rgba[i], rgba[i+1], rgba[i+2])
+                sat = (mx - mn) / mx if mx else 0.0
+                if _rgb_lum(rgba[i], rgba[i+1], rgba[i+2]) < 100 and sat < 0.35:
+                    dk += 1
+    return dk / n if n else 0.0
+
+
+def detect_bg(rgba, w, h, samples=2):
+    """Dominante kleur van de cel-randen (dat is de sheet-achtergrond).
+
+    Geeft (rgb, fractie) terug; fractie = deel van de rand-pixels.
+    """
+    from collections import Counter
+    cnt = Counter()
+    tot = 0
+    for x in range(w):
+        for y in range(min(samples, h)):
+            for yy in (y, h - 1 - y):
+                i = (yy * w + x) * 4
+                if rgba[i + 3] > 16:
+                    cnt[rgba[i:i + 3]] += 1
+                    tot += 1
+    for y in range(h):
+        for x in range(samples):
+            for xx in (x, w - 1 - x):
+                i = (y * w + xx) * 4
+                if rgba[i + 3] > 16:
+                    cnt[rgba[i:i + 3]] += 1
+                    tot += 1
+    if not cnt or not tot:
+        return None, 0.0
+    (col, n) = cnt.most_common(1)[0]
+    return bytes(col), n / tot
+
+
+def bg_remove(rgba, w, h, bg=None, tol=24):
     """Achtergrond -> transparant via flood-fill vanaf randen.
 
-    Pass 1: uniform wit + licht grijs-wit patroon.
-    Pass 2: rand-dominante kleuren (bv. rood-zwart checkerboard) herkennen.
-    Stopt bij donkere outline van het karakter.
+    bg=None: detecteer de rand-kleur automatisch (AI-sheets hebben een
+    donkere achtergrond #101010, niet puur wit). Vervolgens:
+      pass 0: rand-dominante kleur (auto of meegegeven) wegkeyen
+      pass 1: uniform wit + licht grijs-wit patroon
+      pass 2: overige rand-dominante kleuren (checkerboard-randen)
+    Donkere rand-kleur mag hier WEL weggekeyed worden (dat is de fix),
+    maar alleen wanneer die kleurstreng (<48) duidelijk rand-dominant is.
     """
     out = bytearray(rgba)
+    did_dark = False
 
     def flood(match):
         seen = [False] * (w * h)
@@ -98,6 +163,112 @@ def bg_remove(rgba, w, h, bg=(255, 255, 255), tol=24):
             if match(r, g, b):
                 out[i * 4 + 3] = 0
                 stack.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+
+    # pass 0: automatische donkere-sheetachtergrond (AI-gradiënt, niet vlak zwart)
+    if bg is None:
+        darkbg = border_dark(rgba, w, h) >= 0.5
+        if darkbg:
+            # strapsgewijs: neutral-dark (achtergrond) vs chromatic (karakter)
+            def keyable(r, g, b, strict=True):
+                mx, mn = max(r, g, b), min(r, g, b)
+                sat = (mx - mn) / mx if mx else 0.0
+                if strict:
+                    return _rgb_lum(r, g, b) < 95 and sat < 0.30
+                return _rgb_lum(r, g, b) < 140 and sat < 0.18
+
+            def flood_dark(strict):
+                seen = [False] * (w * h)
+                stack = []
+                for x in range(w):
+                    stack.append((x, 0)); stack.append((x, h - 1))
+                for y in range(h):
+                    stack.append((0, y)); stack.append((w - 1, y))
+                for i in range(w * h):
+                    if out[i * 4 + 3] < 16:
+                        stack.append((i % w, i // w))
+                while stack:
+                    x, y = stack.pop()
+                    if not (0 <= x < w and 0 <= y < h):
+                        continue
+                    i = y * w + x
+                    if seen[i]:
+                        continue
+                    seen[i] = True
+                    if out[i * 4 + 3] < 16:
+                        continue
+                    r, g, b = out[i * 4], out[i * 4 + 1], out[i * 4 + 2]
+                    if keyable(r, g, b, strict):
+                        out[i * 4 + 3] = 0
+                        stack.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+
+            flood_dark(True)
+            flood_dark(False)
+            # ingesloten achtergrondzakken (tussen benen/armen) mee:keyen
+            def flood_holes():
+                seen = [False] * (w * h)
+                for y in range(h):
+                    for x in range(w):
+                        i = y * w + x
+                        if out[i * 4 + 3] < 16 or seen[i]:
+                            continue
+                        # verzamel component (4-connected, dekkend)
+                        comp = []
+                        stack = [(x, y)]
+                        boxed = False
+                        while stack:
+                            cx, cy = stack.pop()
+                            if not (0 <= cx < w and 0 <= cy < h):
+                                boxed = True
+                                continue
+                            ci = cy * w + cx
+                            if seen[ci] or out[ci * 4 + 3] < 16:
+                                continue
+                            seen[ci] = True
+                            comp.append(ci)
+                            if len(comp) > 4000:
+                                break
+                            stack.extend([(cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)])
+                        if boxed or len(comp) > 4000 or not comp:
+                            continue
+                        # component is een gat: als het overwegend neutraal-donker is -> weg
+                        dk = 0
+                        for ci in comp:
+                            r, g, b = out[ci * 4], out[ci * 4 + 1], out[ci * 4 + 2]
+                            mx, mn = max(r, g, b), min(r, g, b)
+                            sat = (mx - mn) / mx if mx else 0.0
+                            if _rgb_lum(r, g, b) < 120 and sat < 0.35:
+                                dk += 1
+                        if dk / len(comp) > 0.85:
+                            for ci in comp:
+                                out[ci * 4 + 3] = 0
+            flood_holes()
+            # outline-behoud: donkere transparante pixels direct naast de art terugzetten
+            keep = bytearray(out)
+            for y in range(h):
+                for x in range(w):
+                    i = y * w + x
+                    if out[i * 4 + 3] > 16:
+                        continue
+                    r, g, b = out[i * 4], out[i * 4 + 1], out[i * 4 + 2]
+                    if _rgb_lum(r, g, b) >= 95:
+                        continue
+                    nb = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+                    if any(0 <= nx < w and 0 <= ny < h and keep[(ny * w + nx) * 4 + 3] > 16
+                           for nx, ny in nb):
+                        out[i * 4 + 3] = 255
+            left = sum(1 for i in range(w * h) if out[i * 4 + 3] > 16)
+            if w * h * 0.03 <= left <= w * h * 0.92:
+                did_dark = True
+            else:
+                out = bytearray(rgba)   # fallback: laat oude passes het doen
+
+    if bg is None:
+        bg = (255, 255, 255)
+    if did_dark:
+        # donkere-sheetachtergrond is al weg; wit- en rand-passes overslaan
+        # (die zaaien vanuit transparante pixels en zouden witte delen van
+        #  het karakter zelf wegkeyen)
+        return bytes(out)
 
     # pass 1: wit + licht
     def m1(r, g, b):
