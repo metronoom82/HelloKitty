@@ -14063,6 +14063,36 @@
    "team": "schaduw",
    "role": "ready",
    "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SHEET-READY",
+   "file": "../extracted/assets/battle/hk_sheets/hk_ready_sheet.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Alle14 game-ready poses (kat + schaduw)",
+   "role": "sheet",
+   "team": "beide",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SHEET-CAT",
+   "file": "../extracted/assets/battle/hk_sheets/cat_sheet.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Alle7 kat-poses game-ready",
+   "role": "sheet",
+   "team": "beide",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SHEET-SHADOW",
+   "file": "../extracted/assets/battle/hk_sheets/shadow_sheet.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Alle7 schaduw-poses game-ready",
+   "role": "sheet",
+   "team": "beide",
+   "added_at": "2026-12-25"
   }
  ]
 }

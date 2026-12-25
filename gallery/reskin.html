@@ -40,6 +40,7 @@
 
   <div class="section" id="sec-ready">
     <h2>✅ Game-ready <span class="badge">tile-aligned · palet</span></h2>
+    <div class="sheet-wrap" id="readySheet"></div>
     <div class="team-label">🐱 Wit katje</div>
     <div class="grid" id="gridReadyCat"></div>
     <div class="team-label">🖤 Zwart-paars figuur</div>
@@ -102,6 +103,12 @@ function render() {
   if (sheet) {
     document.getElementById("sheetWrap").innerHTML =
       '<img src="' + sheet.file + '?v=1" title="' + sheet.notes + '" ' +
+      'onclick="window.open(this.src)">';
+  }
+  const readySheet = items.find(it => it.id === "BG-SHEET-READY");
+  if (readySheet) {
+    document.getElementById("readySheet").innerHTML =
+      '<img src="' + readySheet.file + '?v=1" title="' + readySheet.notes + '" ' +
       'onclick="window.open(this.src)">';
   }
   fill("gridReadyCat", ready.filter(it => it.team === "kat"));
