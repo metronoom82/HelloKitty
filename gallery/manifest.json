@@ -14193,6 +14193,166 @@
    "team": "schaduw",
    "role": "ready",
    "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-CAT-APPLETART",
+   "file": "../extracted/assets/battle/hk_ready/ksp_00_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Appeltaart-worp",
+   "team": "kat",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-CAT-PIANO",
+   "file": "../extracted/assets/battle/hk_ready/ksp_01_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Piano-toon projectiel",
+   "team": "kat",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-CAT-RIBBON",
+   "file": "../extracted/assets/battle/hk_ready/ksp_02_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Strik-draai aanval",
+   "team": "kat",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-CAT-HEARTS",
+   "file": "../extracted/assets/battle/hk_ready/ksp_03_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Hartjes-regen (super)",
+   "team": "kat",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-CAT-FLOWER",
+   "file": "../extracted/assets/battle/hk_ready/ksp_04_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Bloemen-bomb",
+   "team": "kat",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-CAT-STAR",
+   "file": "../extracted/assets/battle/hk_ready/ksp_05_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Sterren-dans",
+   "team": "kat",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-CAT-HUG",
+   "file": "../extracted/assets/battle/hk_ready/ksp_06_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Knuffel-aanval",
+   "team": "kat",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-CAT-SHIELD",
+   "file": "../extracted/assets/battle/hk_ready/ksp_07_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Vriendschap-schild",
+   "team": "kat",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-SHADOW-SKULL",
+   "file": "../extracted/assets/battle/hk_ready/ssp_00_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Schedel-bash",
+   "team": "schaduw",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-SHADOW-BIKER",
+   "file": "../extracted/assets/battle/hk_ready/ssp_01_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Biker-dash",
+   "team": "schaduw",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-SHADOW-DIARY",
+   "file": "../extracted/assets/battle/hk_ready/ssp_02_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Dagboek-scherf",
+   "team": "schaduw",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-SHADOW-COMBO",
+   "file": "../extracted/assets/battle/hk_ready/ssp_03_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Schaduw-combo (super)",
+   "team": "schaduw",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-SHADOW-SMOKE",
+   "file": "../extracted/assets/battle/hk_ready/ssp_04_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Rook-bom",
+   "team": "schaduw",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-SHADOW-DARK",
+   "file": "../extracted/assets/battle/hk_ready/ssp_05_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Donkere energie-bal",
+   "team": "schaduw",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-SHADOW-CLAW",
+   "file": "../extracted/assets/battle/hk_ready/ssp_06_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Snelle claw-rush",
+   "team": "schaduw",
+   "role": "special",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPECIAL-SHADOW-SHOCK",
+   "file": "../extracted/assets/battle/hk_ready/ssp_07_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Schaduw-schok",
+   "team": "schaduw",
+   "role": "special",
+   "added_at": "2026-12-25"
   }
  ]
 }
