@@ -1,8 +1,8 @@
 {
- "version": 3,
+ "version": 4,
  "sprite_height": 48,
  "tile": 8,
- "source": "AI-raster-sheets v2",
+ "source": "AI-raster-sheets v2 (raster + slice)",
  "teams": {
   "kat": {
    "idle": "extracted/assets/battle/hk_ready/k2cr_00_ready.png",
@@ -52,7 +52,31 @@
    "intro_bow": "extracted/assets/battle/hk_ready/k2vc_04_ready.png",
    "intro_point": "extracted/assets/battle/hk_ready/k2vc_05_ready.png",
    "happy_hop": "extracted/assets/battle/hk_ready/k2vc_06_ready.png",
-   "sleep": "extracted/assets/battle/hk_ready/k2vc_07_ready.png"
+   "sleep": "extracted/assets/battle/hk_ready/k2vc_07_ready.png",
+   "ko_back": "extracted/assets/battle/hk_ready/k2gr_00_ready.png",
+   "ko_face": "extracted/assets/battle/hk_ready/k2gr_01_ready.png",
+   "roll": "extracted/assets/battle/hk_ready/k2gr_02_ready.png",
+   "sit": "extracted/assets/battle/hk_ready/k2gr_03_ready.png",
+   "getup_knee": "extracted/assets/battle/hk_ready/k2gr_04_ready.png",
+   "knee_slide": "extracted/assets/battle/hk_ready/k2gr_05_ready.png",
+   "fall_back": "extracted/assets/battle/hk_ready/k2gr_06_ready.png",
+   "legs_up": "extracted/assets/battle/hk_ready/k2gr_07_ready.png",
+   "lunge": "extracted/assets/battle/hk_ready/k2wd_00_ready.png",
+   "overhead": "extracted/assets/battle/hk_ready/k2wd_01_ready.png",
+   "fly_kick": "extracted/assets/battle/hk_ready/k2wd_02_ready.png",
+   "dive_bomb": "extracted/assets/battle/hk_ready/k2wd_03_ready.png",
+   "cartwheel": "extracted/assets/battle/hk_ready/k2wd_04_ready.png",
+   "body_slide": "extracted/assets/battle/hk_ready/k2wd_05_ready.png",
+   "leap_wide": "extracted/assets/battle/hk_ready/k2wd_06_ready.png",
+   "air_spin": "extracted/assets/battle/hk_ready/k2wd_07_ready.png",
+   "fx_pie": "extracted/assets/battle/hk_ready/k2fx_00_ready.png",
+   "fx_note": "extracted/assets/battle/hk_ready/k2fx_01_ready.png",
+   "fx_ribbon": "extracted/assets/battle/hk_ready/k2fx_02_ready.png",
+   "fx_heart": "extracted/assets/battle/hk_ready/k2fx_03_ready.png",
+   "fx_star": "extracted/assets/battle/hk_ready/k2fx_04_ready.png",
+   "fx_flower": "extracted/assets/battle/hk_ready/k2fx_05_ready.png",
+   "fx_shield": "extracted/assets/battle/hk_ready/k2fx_06_ready.png",
+   "fx_ring": "extracted/assets/battle/hk_ready/k2fx_07_ready.png"
   },
   "schaduw": {
    "idle": "extracted/assets/battle/hk_ready/s2cr_00_ready.png",
@@ -86,20 +110,61 @@
    "stagger": "extracted/assets/battle/hk_ready/s2ht_04_ready.png",
    "guard_slide": "extracted/assets/battle/hk_ready/s2ht_05_ready.png",
    "dizzy": "extracted/assets/battle/hk_ready/s2ht_06_ready.png",
-   "ko": "extracted/assets/battle/hk_ready/s2ht_07_ready.png"
+   "ko": "extracted/assets/battle/hk_ready/s2ht_07_ready.png",
+   "ko_back": "extracted/assets/battle/hk_ready/s2gr_00_ready.png",
+   "ko_face": "extracted/assets/battle/hk_ready/s2gr_01_ready.png",
+   "roll": "extracted/assets/battle/hk_ready/s2gr_02_ready.png",
+   "sit": "extracted/assets/battle/hk_ready/s2gr_03_ready.png",
+   "getup_knee": "extracted/assets/battle/hk_ready/s2gr_04_ready.png",
+   "knee_slide": "extracted/assets/battle/hk_ready/s2gr_05_ready.png",
+   "fall_back": "extracted/assets/battle/hk_ready/s2gr_06_ready.png",
+   "legs_up": "extracted/assets/battle/hk_ready/s2gr_07_ready.png",
+   "win_cheer": "extracted/assets/battle/hk_ready/s2vc_00_ready.png",
+   "win_hips": "extracted/assets/battle/hk_ready/s2vc_01_ready.png",
+   "lose_sit": "extracted/assets/battle/hk_ready/s2vc_02_ready.png",
+   "lose_cry": "extracted/assets/battle/hk_ready/s2vc_03_ready.png",
+   "intro_bow": "extracted/assets/battle/hk_ready/s2vc_04_ready.png",
+   "intro_point": "extracted/assets/battle/hk_ready/s2vc_05_ready.png",
+   "happy_hop": "extracted/assets/battle/hk_ready/s2vc_06_ready.png",
+   "sleep": "extracted/assets/battle/hk_ready/s2vc_07_ready.png",
+   "fx_ball": "extracted/assets/battle/hk_ready/s2fx_00_ready.png",
+   "fx_page": "extracted/assets/battle/hk_ready/s2fx_01_ready.png",
+   "fx_bomb": "extracted/assets/battle/hk_ready/s2fx_02_ready.png",
+   "fx_skull": "extracted/assets/battle/hk_ready/s2fx_03_ready.png",
+   "fx_arcs": "extracted/assets/battle/hk_ready/s2fx_04_ready.png",
+   "fx_ring": "extracted/assets/battle/hk_ready/s2fx_05_ready.png",
+   "fx_clone": "extracted/assets/battle/hk_ready/s2fx_06_ready.png",
+   "fx_streak": "extracted/assets/battle/hk_ready/s2fx_07_ready.png"
   }
  },
  "pending": {
-  "schaduw": [
-   "story",
-   "effects"
-  ],
   "kat": [
-   "effects"
+   "meer idle/attack-varianten tot 154"
+  ],
+  "schaduw": [
+   "meer varianten tot 154"
   ]
  },
  "counts": {
-  "kat": 48,
-  "schaduw": 32
+  "kat": {
+   "poses": 64,
+   "effects": 8
+  },
+  "schaduw": {
+   "poses": 48,
+   "effects": 8
+  }
+ },
+ "family_coverage": {
+  "families16": "28/34 (82%)",
+  "families14": "34/48 (71%)",
+  "open_refs": [
+   "MOD-88-2CC",
+   "MOD-88-244",
+   "MOD-88-404",
+   "MOD-88-064",
+   "MOD-88-0D4",
+   "MOD-88-128"
+  ]
  }
 }
