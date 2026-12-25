@@ -14927,6 +14927,182 @@
    "role": "hurt",
    "slot": 7,
    "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-ATTACK-JAB",
+   "file": "../extracted/assets/battle/hk_ready/k2at_00_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "JAB",
+   "team": "kat",
+   "role": "attack",
+   "slot": 0,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-ATTACK-CROSS",
+   "file": "../extracted/assets/battle/hk_ready/k2at_01_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "CROSS",
+   "team": "kat",
+   "role": "attack",
+   "slot": 1,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-ATTACK-HOOK",
+   "file": "../extracted/assets/battle/hk_ready/k2at_02_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "HOOK",
+   "team": "kat",
+   "role": "attack",
+   "slot": 2,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-ATTACK-SWEEP",
+   "file": "../extracted/assets/battle/hk_ready/k2at_03_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SWEEP",
+   "team": "kat",
+   "role": "attack",
+   "slot": 3,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-ATTACK-SIDE-KICK",
+   "file": "../extracted/assets/battle/hk_ready/k2at_04_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SIDE-KICK",
+   "team": "kat",
+   "role": "attack",
+   "slot": 4,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-ATTACK-HIGH-KICK",
+   "file": "../extracted/assets/battle/hk_ready/k2at_05_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "HIGH-KICK",
+   "team": "kat",
+   "role": "attack",
+   "slot": 5,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-ATTACK-SPIN-KICK",
+   "file": "../extracted/assets/battle/hk_ready/k2at_06_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SPIN-KICK",
+   "team": "kat",
+   "role": "attack",
+   "slot": 6,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-ATTACK-PAW-SLAP",
+   "file": "../extracted/assets/battle/hk_ready/k2at_07_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "PAW-SLAP",
+   "team": "kat",
+   "role": "attack",
+   "slot": 7,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-STORY-WIN-CHEER",
+   "file": "../extracted/assets/battle/hk_ready/k2vc_00_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "WIN-CHEER",
+   "team": "kat",
+   "role": "story",
+   "slot": 0,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-STORY-WIN-HIPS",
+   "file": "../extracted/assets/battle/hk_ready/k2vc_01_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "WIN-HIPS",
+   "team": "kat",
+   "role": "story",
+   "slot": 1,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-STORY-LOSE-SIT",
+   "file": "../extracted/assets/battle/hk_ready/k2vc_02_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "LOSE-SIT",
+   "team": "kat",
+   "role": "story",
+   "slot": 2,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-STORY-LOSE-CRY",
+   "file": "../extracted/assets/battle/hk_ready/k2vc_03_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "LOSE-CRY",
+   "team": "kat",
+   "role": "story",
+   "slot": 3,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-STORY-INTRO-BOW",
+   "file": "../extracted/assets/battle/hk_ready/k2vc_04_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "INTRO-BOW",
+   "team": "kat",
+   "role": "story",
+   "slot": 4,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-STORY-INTRO-POINT",
+   "file": "../extracted/assets/battle/hk_ready/k2vc_05_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "INTRO-POINT",
+   "team": "kat",
+   "role": "story",
+   "slot": 5,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-STORY-HAPPY-HOP",
+   "file": "../extracted/assets/battle/hk_ready/k2vc_06_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "HAPPY-HOP",
+   "team": "kat",
+   "role": "story",
+   "slot": 6,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-CAT-STORY-SLEEP",
+   "file": "../extracted/assets/battle/hk_ready/k2vc_07_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SLEEP",
+   "team": "kat",
+   "role": "story",
+   "slot": 7,
+   "added_at": "2026-12-26"
   }
  ]
 }

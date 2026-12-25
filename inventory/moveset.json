@@ -1,7 +1,8 @@
 {
- "version": 2,
+ "version": 3,
  "sprite_height": 48,
  "tile": 8,
+ "source": "AI-raster-sheets v2",
  "teams": {
   "kat": {
    "idle": "extracted/assets/battle/hk_ready/k2cr_00_ready.png",
@@ -12,6 +13,14 @@
    "dash": "extracted/assets/battle/hk_ready/k2cr_05_ready.png",
    "backstep": "extracted/assets/battle/hk_ready/k2cr_06_ready.png",
    "crouch": "extracted/assets/battle/hk_ready/k2cr_07_ready.png",
+   "jab": "extracted/assets/battle/hk_ready/k2at_00_ready.png",
+   "cross": "extracted/assets/battle/hk_ready/k2at_01_ready.png",
+   "hook": "extracted/assets/battle/hk_ready/k2at_02_ready.png",
+   "sweep": "extracted/assets/battle/hk_ready/k2at_03_ready.png",
+   "side_kick": "extracted/assets/battle/hk_ready/k2at_04_ready.png",
+   "high_kick": "extracted/assets/battle/hk_ready/k2at_05_ready.png",
+   "spin_kick": "extracted/assets/battle/hk_ready/k2at_06_ready.png",
+   "paw_slap": "extracted/assets/battle/hk_ready/k2at_07_ready.png",
    "pie_charge": "extracted/assets/battle/hk_ready/k2sp_00_ready.png",
    "pie_throw": "extracted/assets/battle/hk_ready/k2sp_01_ready.png",
    "piano_note": "extracted/assets/battle/hk_ready/k2sp_02_ready.png",
@@ -35,7 +44,15 @@
    "stagger": "extracted/assets/battle/hk_ready/k2ht_04_ready.png",
    "guard_slide": "extracted/assets/battle/hk_ready/k2ht_05_ready.png",
    "dizzy": "extracted/assets/battle/hk_ready/k2ht_06_ready.png",
-   "getup": "extracted/assets/battle/hk_ready/k2ht_07_ready.png"
+   "getup": "extracted/assets/battle/hk_ready/k2ht_07_ready.png",
+   "win_cheer": "extracted/assets/battle/hk_ready/k2vc_00_ready.png",
+   "win_hips": "extracted/assets/battle/hk_ready/k2vc_01_ready.png",
+   "lose_sit": "extracted/assets/battle/hk_ready/k2vc_02_ready.png",
+   "lose_cry": "extracted/assets/battle/hk_ready/k2vc_03_ready.png",
+   "intro_bow": "extracted/assets/battle/hk_ready/k2vc_04_ready.png",
+   "intro_point": "extracted/assets/battle/hk_ready/k2vc_05_ready.png",
+   "happy_hop": "extracted/assets/battle/hk_ready/k2vc_06_ready.png",
+   "sleep": "extracted/assets/battle/hk_ready/k2vc_07_ready.png"
   },
   "schaduw": {
    "idle": "extracted/assets/battle/hk_ready/s2cr_00_ready.png",
@@ -73,18 +90,16 @@
   }
  },
  "pending": {
-  "kat": [
-   "attack",
-   "victory",
+  "schaduw": [
+   "story",
    "effects"
   ],
-  "schaduw": [
-   "victory",
+  "kat": [
    "effects"
   ]
  },
  "counts": {
-  "kat": 32,
+  "kat": 48,
   "schaduw": 32
  }
 }
