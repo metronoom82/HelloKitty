@@ -38,8 +38,16 @@
   <h1><span class="paw">🐱</span> Hello Kitty reskin</h1>
   <div class="sub">Fase B: AI-gegenereerde pose-sprites (roster: wit katje met rode strik vs zwart-paars capuchon-figuur) · <a class="back" href="index.html?v=reskin-3">← hoofdgalerij</a></div>
 
+  <div class="section" id="sec-ready">
+    <h2>✅ Game-ready <span class="badge">tile-aligned · palet</span></h2>
+    <div class="team-label">🐱 Wit katje</div>
+    <div class="grid" id="gridReadyCat"></div>
+    <div class="team-label">🖤 Zwart-paars figuur</div>
+    <div class="grid" id="gridReadyShadow"></div>
+  </div>
+
   <div class="section" id="sec-sprites">
-    <h2>Sprite-set <span class="badge">14 poses</span></h2>
+    <h2>Sprite-set (bron-AI) <span class="badge alt">14 poses</span></h2>
     <div class="sheet-wrap" id="sheetWrap"></div>
     <div class="team-label">🐱 Wit katje met rode strik</div>
     <div class="grid" id="gridCat"></div>
@@ -48,7 +56,7 @@
   </div>
 
   <div class="section">
-    <h2>Game-integratie <span class="badge alt">pixel-perfect</span></h2>
+    <h2>Game-integratie <span class="badge alt">pixel-perfect reskin</span></h2>
     <div class="grid" id="gridGame"></div>
   </div>
 
@@ -60,7 +68,8 @@ const lbImg = document.getElementById("lbImg");
 const lbCap = document.getElementById("lbCap");
 
 function badge(it) {
-  if (it.type === "SPRITE") return '<span class="badge">SPRITE</span>';
+  if (it.type === "READY") return '<span class="badge">READY</span>';
+  if (it.type === "SPRITE") return '<span class="badge alt">BRON</span>';
   if (it.id.includes("OBJ")) return '<span class="badge alt">OBJ</span>';
   if (it.id.includes("SWAP")) return '<span class="badge alt">SWAP</span>';
   return '<span class="badge">RESKIN</span>';
@@ -85,15 +94,18 @@ function fill(id, list) {
 }
 
 function render() {
+  const ready = items.filter(it => it.type === "READY");
   const sprites = items.filter(it => it.type === "SPRITE" && !it.id.endsWith("SHEET"));
   const sheet = items.find(it => it.id === "BG-SPRITE-SHEET");
-  const game = items.filter(it => it.type !== "SPRITE");
+  const game = items.filter(it => it.type !== "SPRITE" && it.type !== "READY");
 
   if (sheet) {
     document.getElementById("sheetWrap").innerHTML =
       '<img src="' + sheet.file + '?v=1" title="' + sheet.notes + '" ' +
       'onclick="window.open(this.src)">';
   }
+  fill("gridReadyCat", ready.filter(it => it.team === "kat"));
+  fill("gridReadyShadow", ready.filter(it => it.team === "schaduw"));
   fill("gridCat", sprites.filter(it => it.team === "kat"));
   fill("gridShadow", sprites.filter(it => it.team === "schaduw"));
   fill("gridGame", game);
@@ -117,7 +129,7 @@ fetch("manifest.json?t=" + Date.now())
   .then(r => r.json())
   .then(m => {
     items = (m.items || []).filter(it =>
-      it.type === "SPRITE" || it.type === "RESKIN" ||
+      it.type === "READY" || it.type === "SPRITE" || it.type === "RESKIN" ||
       (it.id || "").includes("OBJ") || (it.id || "").includes("SWAP"));
     render();
   })

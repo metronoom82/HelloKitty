@@ -13923,6 +13923,146 @@
    "team": "beide",
    "prompt": "contact sheet van14 poses",
    "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-STAND",
+   "file": "../extracted/assets/battle/hk_ready/cat_stand_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, kat-palet, bg weg",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-WALK",
+   "file": "../extracted/assets/battle/hk_ready/cat_walk_3_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, kat-palet, bg weg",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-ATTACK",
+   "file": "../extracted/assets/battle/hk_ready/cat_attack_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, kat-palet, bg weg",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-BLOCK",
+   "file": "../extracted/assets/battle/hk_ready/cat_block_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, kat-palet, bg weg",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-HIT",
+   "file": "../extracted/assets/battle/hk_ready/cat_hit_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, kat-palet, bg weg",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-KO",
+   "file": "../extracted/assets/battle/hk_ready/cat_ko_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, kat-palet, bg weg",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-CAT-SPECIAL",
+   "file": "../extracted/assets/battle/hk_ready/cat_special_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, kat-palet, bg weg",
+   "team": "kat",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-STAND",
+   "file": "../extracted/assets/battle/hk_ready/shadow_stand_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, schaduw-palet, bg weg",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-WALK",
+   "file": "../extracted/assets/battle/hk_ready/shadow_walk_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, schaduw-palet, bg weg",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-ATTACK",
+   "file": "../extracted/assets/battle/hk_ready/shadow_attack_3_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, schaduw-palet, bg weg",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-BLOCK",
+   "file": "../extracted/assets/battle/hk_ready/shadow_block_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, schaduw-palet, bg weg",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-HIT",
+   "file": "../extracted/assets/battle/hk_ready/shadow_hit_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, schaduw-palet, bg weg",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-KO",
+   "file": "../extracted/assets/battle/hk_ready/shadow_ko_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, schaduw-palet, bg weg",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-READY-SHADOW-SPECIAL",
+   "file": "../extracted/assets/battle/hk_ready/shadow_special_1_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "Game-ready: tile-aligned, schaduw-palet, bg weg",
+   "team": "schaduw",
+   "role": "ready",
+   "added_at": "2026-12-25"
   }
  ]
 }
