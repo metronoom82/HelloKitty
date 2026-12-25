@@ -1,0 +1,352 @@
+[
+ {
+  "sheet": "v2_kat_core.png",
+  "prefix": "k2cr",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_hurt.png",
+  "prefix": "k2ht",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_special.png",
+  "prefix": "k2sp",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_air.png",
+  "prefix": "k2ar",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_attack.png",
+  "prefix": "k2at",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_ground.png",
+  "prefix": "k2gr",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_wide.png",
+  "prefix": "k2wd",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_effects.png",
+  "prefix": "k2fx",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_idle2.png",
+  "prefix": "k2i2",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_attack2.png",
+  "prefix": "k2at2",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_special2.png",
+  "prefix": "k2sp2",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_hurt2.png",
+  "prefix": "k2ht2",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_air2.png",
+  "prefix": "k2ar2",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_guard.png",
+  "prefix": "k2gd",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_move2.png",
+  "prefix": "k2mv2",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_special3.png",
+  "prefix": "k2sp3",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_grapple.png",
+  "prefix": "k2gp",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_taunt.png",
+  "prefix": "k2tn",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_combo2.png",
+  "prefix": "k2cb2",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_kat_intro.png",
+  "prefix": "k2in",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_core.png",
+  "prefix": "s2cr",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_attack.png",
+  "prefix": "s2at",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_special.png",
+  "prefix": "s2sp",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_hurt.png",
+  "prefix": "s2ht",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_ground.png",
+  "prefix": "s2gr",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_story.png",
+  "prefix": "s2vc",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_effects.png",
+  "prefix": "s2fx",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_idle2.png",
+  "prefix": "s2i2",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_attack2.png",
+  "prefix": "s2at2",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_special2.png",
+  "prefix": "s2sp2",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_hurt2.png",
+  "prefix": "s2ht2",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_air2.png",
+  "prefix": "s2ar2",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_guard.png",
+  "prefix": "s2gd",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_move2.png",
+  "prefix": "s2mv2",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_special3.png",
+  "prefix": "s2sp3",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_grapple.png",
+  "prefix": "s2gp",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_taunt.png",
+  "prefix": "s2tn",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_combo2.png",
+  "prefix": "s2cb2",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_intro.png",
+  "prefix": "s2in",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_super.png",
+  "prefix": "s2spr",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v2_shadow_move3.png",
+  "prefix": "s2mv3",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v3_kat_story_big.png",
+  "prefix": "k3vc",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v3_kat_jab.png",
+  "prefix": "k3jb",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v3_kat_kick.png",
+  "prefix": "k3kk",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v3_shadow_jab.png",
+  "prefix": "s3jb",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v3_shadow_kick.png",
+  "prefix": "s3kk",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v3_kat_walk.png",
+  "prefix": "k3wk",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v3_shadow_walk.png",
+  "prefix": "s3wk",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v3_kat_special.png",
+  "prefix": "k3sn",
+  "team": "kat",
+  "cols": 4,
+  "rows": 2
+ },
+ {
+  "sheet": "v3_shadow_special.png",
+  "prefix": "s3sn",
+  "team": "schaduw",
+  "cols": 4,
+  "rows": 2
+ }
+]

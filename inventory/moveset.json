@@ -354,8 +354,8 @@
   ]
  },
  "counts": {
-  "kat": 160,
-  "schaduw": 160
+  "kat": 192,
+  "schaduw": 203
  },
  "family_coverage": {
   "families_12": "40/64 (62%)",
@@ -387,5 +387,112 @@
   "projectile": 1.5,
   "spark": 1.4,
   "spark_super": 2.4
+ },
+ "chains": {
+  "kat": {
+   "jab": [
+    "BG-CAT-CHAIN-JAB-1",
+    "BG-CAT-CHAIN-JAB-2",
+    "BG-CAT-CHAIN-JAB-3",
+    "BG-CAT-CHAIN-JAB-4"
+   ],
+   "cross": [
+    "BG-CAT-CHAIN-CROSS-1",
+    "BG-CAT-CHAIN-CROSS-2",
+    "BG-CAT-CHAIN-CROSS-3",
+    "BG-CAT-CHAIN-CROSS-4"
+   ],
+   "high-kick": [
+    "BG-CAT-CHAIN-HIGH-KICK-1",
+    "BG-CAT-CHAIN-HIGH-KICK-2",
+    "BG-CAT-CHAIN-HIGH-KICK-3",
+    "BG-CAT-CHAIN-HIGH-KICK-4"
+   ],
+   "sweep": [
+    "BG-CAT-CHAIN-SWEEP-1",
+    "BG-CAT-CHAIN-SWEEP-2",
+    "BG-CAT-CHAIN-SWEEP-3",
+    "BG-CAT-CHAIN-SWEEP-4"
+   ],
+   "walk": [
+    "BG-CAT-CHAIN-WALK-1",
+    "BG-CAT-CHAIN-WALK-2",
+    "BG-CAT-CHAIN-WALK-3",
+    "BG-CAT-CHAIN-WALK-4"
+   ],
+   "backwalk": [
+    "BG-CAT-CHAIN-BACKWALK-1",
+    "BG-CAT-CHAIN-BACKWALK-2",
+    "BG-CAT-CHAIN-BACKWALK-3",
+    "BG-CAT-CHAIN-BACKWALK-4"
+   ],
+   "pie-throw": [
+    "BG-CAT-CHAIN-PIE-THROW-1",
+    "BG-CAT-CHAIN-PIE-THROW-2",
+    "BG-CAT-CHAIN-PIE-THROW-3",
+    "BG-CAT-CHAIN-PIE-THROW-4"
+   ],
+   "lariat": [
+    "BG-CAT-CHAIN-LARIAT-1",
+    "BG-CAT-CHAIN-LARIAT-2",
+    "BG-CAT-CHAIN-LARIAT-3",
+    "BG-CAT-CHAIN-LARIAT-4"
+   ]
+  },
+  "schaduw": {
+   "claw-jab": [
+    "BG-SHADOW-CHAIN-CLAW-JAB-1",
+    "BG-SHADOW-CHAIN-CLAW-JAB-2",
+    "BG-SHADOW-CHAIN-CLAW-JAB-3",
+    "BG-SHADOW-CHAIN-CLAW-JAB-4"
+   ],
+   "claw-rush": [
+    "BG-SHADOW-CHAIN-CLAW-RUSH-1",
+    "BG-SHADOW-CHAIN-CLAW-RUSH-2",
+    "BG-SHADOW-CHAIN-CLAW-RUSH-3",
+    "BG-SHADOW-CHAIN-CLAW-RUSH-4"
+   ],
+   "side-kick": [
+    "BG-SHADOW-CHAIN-SIDE-KICK-1",
+    "BG-SHADOW-CHAIN-SIDE-KICK-2",
+    "BG-SHADOW-CHAIN-SIDE-KICK-3",
+    "BG-SHADOW-CHAIN-SIDE-KICK-4"
+   ],
+   "spin-kick": [
+    "BG-SHADOW-CHAIN-SPIN-KICK-1",
+    "BG-SHADOW-CHAIN-SPIN-KICK-2",
+    "BG-SHADOW-CHAIN-SPIN-KICK-3",
+    "BG-SHADOW-CHAIN-SPIN-KICK-4"
+   ],
+   "walk": [
+    "BG-SHADOW-CHAIN-WALK-1",
+    "BG-SHADOW-CHAIN-WALK-2",
+    "BG-SHADOW-CHAIN-WALK-3",
+    "BG-SHADOW-CHAIN-WALK-4"
+   ],
+   "backwalk": [
+    "BG-SHADOW-CHAIN-BACKWALK-1",
+    "BG-SHADOW-CHAIN-BACKWALK-2",
+    "BG-SHADOW-CHAIN-BACKWALK-3",
+    "BG-SHADOW-CHAIN-BACKWALK-4"
+   ],
+   "orb-cast": [
+    "BG-SHADOW-CHAIN-ORB-CAST-1",
+    "BG-SHADOW-CHAIN-ORB-CAST-2",
+    "BG-SHADOW-CHAIN-ORB-CAST-3",
+    "BG-SHADOW-CHAIN-ORB-CAST-4"
+   ],
+   "page-throw": [
+    "BG-SHADOW-CHAIN-PAGE-THROW-1",
+    "BG-SHADOW-CHAIN-PAGE-THROW-2",
+    "BG-SHADOW-CHAIN-PAGE-THROW-3",
+    "BG-SHADOW-CHAIN-PAGE-THROW-4"
+   ]
+  }
+ },
+ "pipeline": {
+  "despeckle": "despeckle() + defleck() + prune_components() — geisoleerde ruis 2978 -> 95 px, puur wit nu 1.4%, witte laarzen-zolen weg",
+  "reslice": "tools/reslice_all.py + inventory/sheet_manifest.json — 50 sheets, 400 cellen, 0 verworpen",
+  "embed": "tools/embed_sync.py — sprite-index in battle.html synchroniseren (427 id's, 0 onopgelost)"
  }
 }

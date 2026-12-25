@@ -87,8 +87,8 @@ darken_band(0, 92, 0.60, 0.0)             # HUD-balk boven
 
 
 # ---------- vechters + projectiel (zelfde posities als de demo) ----------
-wA, hA = place(dst, dw, dh, "BG-CAT-ATTACK-JAB", 398, FLOOR, face=1)
-wB, hB = place(dst, dw, dh, "BG-SHADOW-HURT-HIT-MID", 774, FLOOR, face=-1)
+wA, hA = place(dst, dw, dh, "BG-CAT-CHAIN-JAB-3", 398, FLOOR, face=1)
+wB, hB = place(dst, dw, dh, "BG-SHADOW-CHAIN-CLAW-JAB-3", 774, FLOOR, face=-1)
 place(dst, dw, dh, "BG-CAT-EFFECT-FX-PIE", 585, FLOOR - 74, face=1, k=PRJ)
 print("getekend: kat %dx%d op x=398, schaduw %dx%d op x=774, taart op %.1fx" % (wA, hA, wB, hB, PRJ))
 

@@ -395,6 +395,144 @@ def snap_to_tile(rgba, w, h):
     return cw, ch, bytes(out)
 
 
+def despeckle(rgba, w, h, bright=200, max_white_n=1, max_any_n=0):
+    """Haalt losse ruis-pixels weg (1 wit dotje op het zwart = zichtbaar in game).
+
+    Een dekkende pixel wordt transparant als:
+      * hij geen enkele dekkende 4-buurder heeft, of
+      * hij helder-wit is én <2 andere heldere buren heeft in 8-buur (los vlekje)
+    Dunne features (snorhaar, oogcontour) hebben dekkende buren en blijven staan.
+    """
+    out = bytearray(rgba)
+
+    def isw(i):
+        return out[i * 4] >= bright and out[i * 4 + 1] >= bright and out[i * 4 + 2] >= bright
+
+    def opq(i):
+        return out[i * 4 + 3] > 16
+
+    dropped = 0
+    for i in range(w * h):
+        if not opq(i):
+            continue
+        x, y = i % w, i // w
+        n4 = 0
+        for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if 0 <= nx < w and 0 <= ny < h and opq(ny * w + nx):
+                n4 += 1
+        if n4 <= max_any_n:
+            out[i * 4 + 3] = 0
+            dropped += 1
+            continue
+        if isw(i):
+            wn = 0
+            for ny in range(max(0, y - 1), min(h, y + 2)):
+                for nx in range(max(0, x - 1), min(w, x + 2)):
+                    j = ny * w + nx
+                    if j != i and opq(j) and isw(j):
+                        wn += 1
+            if wn <= max_white_n:
+                out[i * 4 + 3] = 0
+                dropped += 1
+    return bytes(out), dropped
+
+
+def defleck(rgba, w, h, bright=195, dark=110, dark_share=0.60):
+    """Maalt helder-witte ruis die door donker is omringd bij.
+
+    Witte dots op een donkere mantel en witte voet-blokken zijn in de bron-afbeelding
+    kwantisatie-uitschieters: 70-100% van de buren is donker. Echte lichte delen
+    (gezicht, afwerking) liggen tussen lichte buren en blijven dus ongemoeid.
+    De pixel krijgt de kleur van zijn donkere buren, zo blijft het silhouet heel.
+    """
+    out = bytearray(rgba)
+
+    def opq(i):
+        return out[i * 4 + 3] > 16
+
+    def isw(i):
+        return out[i * 4] >= bright and out[i * 4 + 1] >= bright and out[i * 4 + 2] >= bright
+
+    def luma(i):
+        return (out[i * 4] * 30 + out[i * 4 + 1] * 59 + out[i * 4 + 2] * 11) // 100
+
+    raak = 0
+    for i in range(w * h):
+        if not opq(i) or not isw(i):
+            continue
+        x, y = i % w, i // w
+        darknb = []
+        nb = 0
+        for ny in range(max(0, y - 1), min(h, y + 2)):
+            for nx in range(max(0, x - 1), min(w, x + 2)):
+                j = ny * w + nx
+                if j == i or not opq(j):
+                    continue
+                nb += 1
+                if luma(j) < dark:
+                    darknb.append(j)
+        if nb < 2 or len(darknb) / nb < dark_share:
+            continue
+        # donkerste buur als doelkleur (mantel/lichaam), niet het gemiddelde
+        tgt = min(darknb, key=luma)
+        out[i * 4] = out[tgt * 4]
+        out[i * 4 + 1] = out[tgt * 4 + 1]
+        out[i * 4 + 2] = out[tgt * 4 + 2]
+        raak += 1
+    return bytes(out), raak
+
+
+def prune_components(rgba, w, h, min_size=4):
+    """Haalt losdeeltjes weg: alles wat niet aan het lichaam vast en kleiner dan
+    min_size pixels is (zweemde inkt- of gloed-dotjes)."""
+    out = bytearray(rgba)
+    seen = [False] * (w * h)
+    comps = []
+    for start in range(w * h):
+        if seen[start] or out[start * 4 + 3] < 16:
+            continue
+        stack = [start]
+        comp = []
+        seen[start] = True
+        while stack:
+            i = stack.pop()
+            comp.append(i)
+            x, y = i % w, i // w
+            for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if 0 <= nx < w and 0 <= ny < h:
+                    j = ny * w + nx
+                    if not seen[j] and out[j * 4 + 3] > 16:
+                        seen[j] = True
+                        stack.append(j)
+        comps.append(comp)
+    if len(comps) < 2:
+        return bytes(out), 0
+    comps.sort(key=len, reverse=True)
+    main = set(comps[0])
+    # klein los fragment = ruis, tenzij het tegen het lichaam aanligt
+    removed = 0
+    for comp in comps[1:]:
+        if len(comp) >= min_size:
+            continue
+        x0 = min(i % w for i in comp); x1 = max(i % w for i in comp)
+        y0 = min(i // w for i in comp); y1 = max(i // w for i in comp)
+        raakt = False
+        for i in comp:
+            x, y = i % w, i // w
+            for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if 0 <= nx < w and 0 <= ny < h and (ny * w + nx) in main:
+                    raakt = True
+                    break
+            if raakt:
+                break
+        if raakt:
+            continue
+        for i in comp:
+            out[i * 4 + 3] = 0
+        removed += len(comp)
+    return bytes(out), removed
+
+
 def convert(src, dst, team="kat", height=48):
     """Volledige pipeline: AI-sprite -> game-ready PNG."""
     w, h, rgba = read_png(src)

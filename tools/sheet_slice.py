@@ -14,7 +14,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sprite_measure import read_png, measure  # noqa: E402
 from sprite_convert import (  # noqa: E402
-    bg_remove, crop_bbox, scale_tile, quantize, snap_to_tile,
+    bg_remove, crop_bbox, scale_tile, quantize, snap_to_tile, despeckle, defleck,
+    prune_components,
     write_png, KAT_PAL, SHADOW_PAL,
 )
 
@@ -87,6 +88,7 @@ def slice_sheet(path, cols, rows, out_dir, team="kat", height=48, prefix="cell")
     pal = KAT_PAL if team == "kat" else SHADOW_PAL
 
     results = []
+    ruis = {}
     for ry in range(rows):
         for rx in range(cols):
             n = ry * cols + rx
@@ -126,7 +128,12 @@ def slice_sheet(path, cols, rows, out_dir, team="kat", height=48, prefix="cell")
             bw, bh, cel3 = cropped
             tw, th, cel4 = scale_tile(cel3, bw, bh, height)
             cel5 = quantize(cel4, tw, th, pal)
+            cel5, vlek = despeckle(cel5, tw, th)
+            cel5, maal = defleck(cel5, tw, th)
+            cel5, los = prune_components(cel5, tw, th)
+            ruis[n] = vlek + maal + los
             snapped = snap_to_tile(cel5, tw, th)
+            ruis[n] = vlek
             if snapped is None:
                 results.append((n, "leeg na snap", 0, 0))
                 continue
@@ -137,8 +144,9 @@ def slice_sheet(path, cols, rows, out_dir, team="kat", height=48, prefix="cell")
 
     # samenvatting
     ok = sum(1 for _, s, _, _ in results if s == "ok")
-    print("sheet %s: %dx%d grid, %d/%d cellen bruikbaar" % (
-        os.path.basename(path), cols, rows, ok, len(results)))
+    vlekken = sum(ruis.values())
+    print("sheet %s: %dx%d grid, %d/%d cellen bruikbaar | ruis-pixels verwijderd: %d" % (
+        os.path.basename(path), cols, rows, ok, len(results), vlekken))
     for n, s, ww, hh in results:
         if s != "ok":
             print("  cel %02d: %s" % (n, s))
