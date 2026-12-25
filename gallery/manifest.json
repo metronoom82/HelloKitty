@@ -13700,56 +13700,64 @@
    "file": "../extracted/assets/battle/battle_obj_v3.png",
    "notes": "OBJ-only vechters-render (dump5 d6c27cb3): flip=index+pixel, 32x32=4x4. 76.9% match, rechts-groep 100%. Beide vechters herkenbaar.",
    "w": 256,
-   "h": 224
+   "h": 224,
+   "type": "RESKIN"
   },
   {
    "id": "BG-BATTLE-OBJ-V3-DIFF",
    "file": "../extracted/assets/battle/battle_obj_v3_diff.png",
    "notes": "Diff-map bij battle_obj_v3: groen=match(<=48), rood=mismatch, oranje=alleen-OBJ, blauwig=alleen-ref.",
    "w": 256,
-   "h": 224
+   "h": 224,
+   "type": "RESKIN"
   },
   {
    "id": "BG-BATTLE-SWAP-IDENTITY",
    "file": "../extracted/assets/battle/battle_swap_poc_identity.png",
    "notes": "Swap-PoC identity: rechter-vechter (tile196..213) kreeg de tile-data van de linker-vechter (tile4..19). Bewijst: data-invoed -> render -> nieuwe composite.",
    "w": 256,
-   "h": 224
+   "h": 224,
+   "type": "RESKIN"
   },
   {
    "id": "BG-BATTLE-SWAP-TINT",
    "file": "../extracted/assets/battle/battle_swap_poc_tint.png",
    "notes": "Swap-PoC tint: plane3 van tile196..211 ge-XOR'd. Match 76.9%->62.6%, kleuren zichtbaar veranderd, vorm identiek.",
    "w": 256,
-   "h": 224
+   "h": 224,
+   "type": "RESKIN"
   },
   {
    "id": "BG-RESKIN-SHEET",
    "file": "../extracted/assets/battle/reskin/contact_sheet.png",
    "notes": "Pixel-perfect reskin overzicht: elk game-frame orig (links) naast reskinned (rechts). Zelfde raster/animatie, herkleeurd per pixel naar kat-/schaduw-palet.",
    "w": 256,
-   "h": 224
+   "h": 224,
+   "type": "RESKIN"
   },
   {
    "id": "BG-RESKIN-STAND",
    "file": "../extracted/assets/battle/reskin/f00_reskin.png",
    "notes": "Reskin staande pose (f00): kat-links (wit/rood/geel) vs schaduw-rechts (paars/wit), pixel-perfect op het echte game-frame.",
    "w": 256,
-   "h": 224
+   "h": 224,
+   "type": "RESKIN"
   },
   {
    "id": "BG-RESKIN-ATTACK",
    "file": "../extracted/assets/battle/reskin/f01_reskin.png",
    "notes": "Reskin aanval-pose (f01): zelfde mapping, bewegende frames identiek aan game.",
    "w": 256,
-   "h": 224
+   "h": 224,
+   "type": "RESKIN"
   },
   {
    "id": "BG-RESKIN-PALETTE",
    "file": "../extracted/assets/battle/reskin/paletkaart.png",
    "notes": "Reskin paletkaart: bovenrij = kat-palet (zwart/wit/rood/geel), onderrij = schaduw-palet (zwart/paars/wit).16 kleuren per vechter.",
    "w": 256,
-   "h": 224
+   "h": 224,
+   "type": "RESKIN"
   }
  ]
 }
