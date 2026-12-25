@@ -1,0 +1,13 @@
+{
+ "uit": "mmpr-fighting-edition-usa-reskin.sfc",
+ "source_rom": "mmpr-fighting-edition-usa.sfc",
+ "grootte": 1572864,
+ "grootte_identiek": true,
+ "bytes_veranderd": 192,
+ "tegels_aangeraakt": 6,
+ "alles_uitgelijnd_32": true,
+ "alles_in_tegelbank": true,
+ "code_buiten_tegels_identiek": true,
+ "code_sha256_buiten": "df67b79c08d46010c0a0dfdbcb36c02b080b2c8ce34121f47b1866896b55490e",
+ "n_code_bytes": 1572672
+}

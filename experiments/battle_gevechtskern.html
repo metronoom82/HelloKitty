@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Reskin Battle · zelfspelende demo (standalone)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { --pink:#ff6b9d; --violet:#9a6aff; --bg:#0b0c11; }
+  body { margin:0; background:var(--bg); color:#e8e9ee; font:14px/1.5 system-ui,sans-serif; }
+  header { padding:14px 18px; border-bottom:1px solid #1e2029; display:flex; gap:14px; align-items:baseline; flex-wrap:wrap;}
+  h1 { font-size:16px; margin:0; letter-spacing:.4px; }
+  h1 span { color:var(--pink); }
+  .sub { color:#8b8fa3; font-size:12px; }
+  .wrap { padding:16px 18px 40px; max-width:1100px; margin:0 auto; }
+  canvas { width:100%; image-rendering:pixelated; background:#000; border:1px solid #1e2029; border-radius:8px; display:block; }
+  .bar { display:flex; gap:10px; align-items:center; margin:12px 0; flex-wrap:wrap; }
+  button { background:#161821; color:#e8e9ee; border:1px solid #262a38; border-radius:6px; padding:6px 12px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--pink); color:var(--pink); }
+  button.on { background:var(--pink); color:#12060b; border-color:var(--pink); }
+  #log { font:12px/1.6 ui-monospace,monospace; color:#8b8fa3; background:#0e0f15; border:1px solid #1a1c25;
+         border-radius:6px; padding:10px 12px; height:150px; overflow:hidden; }
+  #log b { color:#e8e9ee; font-weight:600; }
+  .miss { color:#ffb02e; }
+  .ok { color:#63e6a5; }
+  .cb { color:#ffd232; font-weight:700; }
+  a { color:var(--pink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Reskin Battle <span>·</span> zelfspelende demo</h1>
+  <div class="sub">selfstandig bestand · sprite-index ingebed · · <a href="gallery/reskin.html">sprites-galerij</a> · <a href="gallery/index.html">hoofdgalerij</a></div>
+</header>
+<div class="wrap">
+  <canvas id="cv" width="1024" height="420"></canvas>
+  <div class="bar">
+    <button id="pp" class="on">❚❚ pauze</button>
+    <button data-sp="0.5">0.5×</button>
+    <button data-sp="1" class="on">1×</button>
+    <button data-sp="2">2×</button>
+    <button id="next">⏭ volgende uitwisseling</button>
+    <span class="sub" id="stat"></span>
+  </div>
+  <div id="log"></div>
+</div>
+<script>
+/* sprite-index megeleverd: dit bestand is zelfvoorzienend */
+const EMBED = {"BG-READY-CAT-STAND":"extracted/assets/battle/hk_ready/cat_stand_1_ready.png","BG-READY-CAT-WALK":"extracted/assets/battle/hk_ready/cat_walk_3_ready.png","BG-READY-CAT-ATTACK":"extracted/assets/battle/hk_ready/cat_attack_1_ready.png","BG-READY-CAT-BLOCK":"extracted/assets/battle/hk_ready/cat_block_1_ready.png","BG-READY-CAT-HIT":"extracted/assets/battle/hk_ready/cat_hit_1_ready.png","BG-READY-CAT-KO":"extracted/assets/battle/hk_ready/cat_ko_1_ready.png","BG-READY-CAT-SPECIAL":"extracted/assets/battle/hk_ready/cat_special_1_ready.png","BG-READY-SHADOW-STAND":"extracted/assets/battle/hk_ready/shadow_stand_1_ready.png","BG-READY-SHADOW-WALK":"extracted/assets/battle/hk_ready/shadow_walk_1_ready.png","BG-READY-SHADOW-ATTACK":"extracted/assets/battle/hk_ready/shadow_attack_3_ready.png","BG-READY-SHADOW-BLOCK":"extracted/assets/battle/hk_ready/shadow_block_1_ready.png","BG-READY-SHADOW-HIT":"extracted/assets/battle/hk_ready/shadow_hit_1_ready.png","BG-READY-SHADOW-KO":"extracted/assets/battle/hk_ready/shadow_ko_1_ready.png","BG-READY-SHADOW-SPECIAL":"extracted/assets/battle/hk_ready/shadow_special_1_ready.png","BG-SHEET-READY":"extracted/assets/battle/hk_sheets/hk_ready_sheet.png","BG-SHEET-CAT":"extracted/assets/battle/hk_sheets/cat_sheet.png","BG-SHEET-SHADOW":"extracted/assets/battle/hk_sheets/shadow_sheet.png","BG-READY-CAT-ATTACK2":"extracted/assets/battle/hk_ready/cat_attack2_1_ready.png","BG-READY-CAT-EFFECT":"extracted/assets/battle/hk_ready/cat_effect_1_ready.png","BG-READY-CAT-ATTACKLOOP":"extracted/assets/battle/hk_ready/cat_attackloop_1_ready.png","BG-READY-CAT-MOVERIGHT":"extracted/assets/battle/hk_ready/cat_moveright_1_ready.png","BG-READY-CAT-NEUTRAL":"extracted/assets/battle/hk_ready/cat_neutral_1_ready.png","BG-READY-CAT-SPECIAL2":"extracted/assets/battle/hk_ready/cat_special2_1_ready.png","BG-READY-SHADOW-ATTACK2":"extracted/assets/battle/hk_ready/shadow_attack2_1_ready.png","BG-READY-SHADOW-EFFECT":"extracted/assets/battle/hk_ready/shadow_effect_1_ready.png","BG-READY-SHADOW-ATTACKLOOP":"extracted/assets/battle/hk_ready/shadow_attackloop_1_ready.png","BG-READY-SHADOW-MOVERIGHT":"extracted/assets/battle/hk_ready/shadow_moveright_1_ready.png","BG-CAT-CORE-IDLE":"extracted/assets/battle/hk_ready/k2cr_00_ready.png","BG-CAT-CORE-IDLE-2":"extracted/assets/battle/hk_ready/k2cr_01_ready.png","BG-CAT-CORE-WALK-1":"extracted/assets/battle/hk_ready/k2cr_02_ready.png","BG-CAT-CORE-WALK-2":"extracted/assets/battle/hk_ready/k2cr_03_ready.png","BG-CAT-CORE-WALK-BACK":"extracted/assets/battle/hk_ready/k2cr_04_ready.png","BG-CAT-CORE-DASH":"extracted/assets/battle/hk_ready/k2cr_05_ready.png","BG-CAT-CORE-BACKSTEP":"extracted/assets/battle/hk_ready/k2cr_06_ready.png","BG-CAT-CORE-CROUCH":"extracted/assets/battle/hk_ready/k2cr_07_ready.png","BG-CAT-SPECIAL-PIE-CHARGE":"extracted/assets/battle/hk_ready/k2sp_00_ready.png","BG-CAT-SPECIAL-PIE-THROW":"extracted/assets/battle/hk_ready/k2sp_01_ready.png","BG-CAT-SPECIAL-PIANO-NOTE":"extracted/assets/battle/hk_ready/k2sp_02_ready.png","BG-CAT-SPECIAL-RIBBON-WHIP":"extracted/assets/battle/hk_ready/k2sp_03_ready.png","BG-CAT-SPECIAL-HEART-RAIN":"extracted/assets/battle/hk_ready/k2sp_04_ready.png","BG-CAT-SPECIAL-FLOWER-BOMB":"extracted/assets/battle/hk_ready/k2sp_05_ready.png","BG-CAT-SPECIAL-STAR-SPIN":"extracted/assets/battle/hk_ready/k2sp_06_ready.png","BG-CAT-SPECIAL-SHIELD":"extracted/assets/battle/hk_ready/k2sp_07_ready.png","BG-CAT-AIR-JUMP":"extracted/assets/battle/hk_ready/k2ar_00_ready.png","BG-CAT-AIR-JUMP-PEAK":"extracted/assets/battle/hk_ready/k2ar_01_ready.png","BG-CAT-AIR-AIR-PUNCH":"extracted/assets/battle/hk_ready/k2ar_02_ready.png","BG-CAT-AIR-AIR-KICK":"extracted/assets/battle/hk_ready/k2ar_03_ready.png","BG-CAT-AIR-FALL":"extracted/assets/battle/hk_ready/k2ar_04_ready.png","BG-CAT-AIR-DIVE":"extracted/assets/battle/hk_ready/k2ar_05_ready.png","BG-CAT-AIR-GRAB":"extracted/assets/battle/hk_ready/k2ar_06_ready.png","BG-CAT-AIR-LAND":"extracted/assets/battle/hk_ready/k2ar_07_ready.png","BG-CAT-HURT-HIT-HIGH":"extracted/assets/battle/hk_ready/k2ht_00_ready.png","BG-CAT-HURT-HIT-MID":"extracted/assets/battle/hk_ready/k2ht_01_ready.png","BG-CAT-HURT-HIT-LOW":"extracted/assets/battle/hk_ready/k2ht_02_ready.png","BG-CAT-HURT-HIT-AIR":"extracted/assets/battle/hk_ready/k2ht_03_ready.png","BG-CAT-HURT-STAGGER":"extracted/assets/battle/hk_ready/k2ht_04_ready.png","BG-CAT-HURT-GUARD-SLIDE":"extracted/assets/battle/hk_ready/k2ht_05_ready.png","BG-CAT-HURT-DIZZY":"extracted/assets/battle/hk_ready/k2ht_06_ready.png","BG-CAT-HURT-GETUP":"extracted/assets/battle/hk_ready/k2ht_07_ready.png","BG-SHADOW-CORE-IDLE":"extracted/assets/battle/hk_ready/s2cr_00_ready.png","BG-SHADOW-CORE-IDLE-CAPE":"extracted/assets/battle/hk_ready/s2cr_01_ready.png","BG-SHADOW-CORE-WALK-1":"extracted/assets/battle/hk_ready/s2cr_02_ready.png","BG-SHADOW-CORE-WALK-2":"extracted/assets/battle/hk_ready/s2cr_03_ready.png","BG-SHADOW-CORE-WALK-BACK":"extracted/assets/battle/hk_ready/s2cr_04_ready.png","BG-SHADOW-CORE-DASH":"extracted/assets/battle/hk_ready/s2cr_05_ready.png","BG-SHADOW-CORE-CROUCH":"extracted/assets/battle/hk_ready/s2cr_06_ready.png","BG-SHADOW-CORE-TURN":"extracted/assets/battle/hk_ready/s2cr_07_ready.png","BG-SHADOW-ATTACK-JAB":"extracted/assets/battle/hk_ready/s2at_00_ready.png","BG-SHADOW-ATTACK-CROSS":"extracted/assets/battle/hk_ready/s2at_01_ready.png","BG-SHADOW-ATTACK-HOOK":"extracted/assets/battle/hk_ready/s2at_02_ready.png","BG-SHADOW-ATTACK-LOW-KICK":"extracted/assets/battle/hk_ready/s2at_03_ready.png","BG-SHADOW-ATTACK-MID-KICK":"extracted/assets/battle/hk_ready/s2at_04_ready.png","BG-SHADOW-ATTACK-HIGH-KICK":"extracted/assets/battle/hk_ready/s2at_05_ready.png","BG-SHADOW-ATTACK-SPIN-KICK":"extracted/assets/battle/hk_ready/s2at_06_ready.png","BG-SHADOW-ATTACK-CLAW-RUSH":"extracted/assets/battle/hk_ready/s2at_07_ready.png","BG-SHADOW-SPECIAL-ENERGY-BALL":"extracted/assets/battle/hk_ready/s2sp_00_ready.png","BG-SHADOW-SPECIAL-DIARY-PAGE":"extracted/assets/battle/hk_ready/s2sp_01_ready.png","BG-SHADOW-SPECIAL-SMOKE-BOMB":"extracted/assets/battle/hk_ready/s2sp_02_ready.png","BG-SHADOW-SPECIAL-BIKER-DASH":"extracted/assets/battle/hk_ready/s2sp_03_ready.png","BG-SHADOW-SPECIAL-SKULL-DASH":"extracted/assets/battle/hk_ready/s2sp_04_ready.png","BG-SHADOW-SPECIAL-CLAW-COMBO":"extracted/assets/battle/hk_ready/s2sp_05_ready.png","BG-SHADOW-SPECIAL-GROUND-SHOCK":"extracted/assets/battle/hk_ready/s2sp_06_ready.png","BG-SHADOW-SPECIAL-SHADOW-CLONES":"extracted/assets/battle/hk_ready/s2sp_07_ready.png","BG-SHADOW-HURT-HIT-HIGH":"extracted/assets/battle/hk_ready/s2ht_00_ready.png","BG-SHADOW-HURT-HIT-MID":"extracted/assets/battle/hk_ready/s2ht_01_ready.png","BG-SHADOW-HURT-HIT-LOW":"extracted/assets/battle/hk_ready/s2ht_02_ready.png","BG-SHADOW-HURT-HIT-AIR":"extracted/assets/battle/hk_ready/s2ht_03_ready.png","BG-SHADOW-HURT-STAGGER":"extracted/assets/battle/hk_ready/s2ht_04_ready.png","BG-SHADOW-HURT-GUARD-SLIDE":"extracted/assets/battle/hk_ready/s2ht_05_ready.png","BG-SHADOW-HURT-DIZZY":"extracted/assets/battle/hk_ready/s2ht_06_ready.png","BG-SHADOW-HURT-KO":"extracted/assets/battle/hk_ready/s2ht_07_ready.png","BG-CAT-ATTACK-JAB":"extracted/assets/battle/hk_ready/k2at_00_ready.png","BG-CAT-ATTACK-CROSS":"extracted/assets/battle/hk_ready/k2at_01_ready.png","BG-CAT-ATTACK-HOOK":"extracted/assets/battle/hk_ready/k2at_02_ready.png","BG-CAT-ATTACK-SWEEP":"extracted/assets/battle/hk_ready/k2at_03_ready.png","BG-CAT-ATTACK-SIDE-KICK":"extracted/assets/battle/hk_ready/k2at_04_ready.png","BG-CAT-ATTACK-HIGH-KICK":"extracted/assets/battle/hk_ready/k2at_05_ready.png","BG-CAT-ATTACK-SPIN-KICK":"extracted/assets/battle/hk_ready/k2at_06_ready.png","BG-CAT-ATTACK-PAW-SLAP":"extracted/assets/battle/hk_ready/k2at_07_ready.png","BG-CAT-STORY-WIN-CHEER":"extracted/assets/battle/hk_ready/k3vc_00_ready.png","BG-CAT-STORY-WIN-HIPS":"extracted/assets/battle/hk_ready/k3vc_01_ready.png","BG-CAT-STORY-LOSE-SIT":"extracted/assets/battle/hk_ready/k3vc_02_ready.png","BG-CAT-STORY-LOSE-CRY":"extracted/assets/battle/hk_ready/k3vc_03_ready.png","BG-CAT-STORY-INTRO-BOW":"extracted/assets/battle/hk_ready/k3vc_04_ready.png","BG-CAT-STORY-INTRO-POINT":"extracted/assets/battle/hk_ready/k3vc_05_ready.png","BG-CAT-STORY-HAPPY-HOP":"extracted/assets/battle/hk_ready/k3vc_06_ready.png","BG-CAT-STORY-SLEEP":"extracted/assets/battle/hk_ready/k3vc_07_ready.png","BG-CAT-GROUND-KO-BACK":"extracted/assets/battle/hk_ready/k2gr_00_ready.png","BG-CAT-GROUND-KO-FACE":"extracted/assets/battle/hk_ready/k2gr_01_ready.png","BG-CAT-GROUND-ROLL":"extracted/assets/battle/hk_ready/k2gr_02_ready.png","BG-CAT-GROUND-SIT":"extracted/assets/battle/hk_ready/k2gr_03_ready.png","BG-CAT-GROUND-GETUP-KNEE":"extracted/assets/battle/hk_ready/k2gr_04_ready.png","BG-CAT-GROUND-KNEE-SLIDE":"extracted/assets/battle/hk_ready/k2gr_05_ready.png","BG-CAT-GROUND-FALL-BACK":"extracted/assets/battle/hk_ready/k2gr_06_ready.png","BG-CAT-GROUND-LEGS-UP":"extracted/assets/battle/hk_ready/k2gr_07_ready.png","BG-CAT-WIDE-LUNGE":"extracted/assets/battle/hk_ready/k2wd_00_ready.png","BG-CAT-WIDE-OVERHEAD":"extracted/assets/battle/hk_ready/k2wd_01_ready.png","BG-CAT-WIDE-FLY-KICK":"extracted/assets/battle/hk_ready/k2wd_02_ready.png","BG-CAT-WIDE-DIVE-BOMB":"extracted/assets/battle/hk_ready/k2wd_03_ready.png","BG-CAT-WIDE-CARTWHEEL":"extracted/assets/battle/hk_ready/k2wd_04_ready.png","BG-CAT-WIDE-BODY-SLIDE":"extracted/assets/battle/hk_ready/k2wd_05_ready.png","BG-CAT-WIDE-LEAP-WIDE":"extracted/assets/battle/hk_ready/k2wd_06_ready.png","BG-CAT-WIDE-AIR-SPIN":"extracted/assets/battle/hk_ready/k2wd_07_ready.png","BG-CAT-EFFECT-FX-PIE":"extracted/assets/battle/hk_ready/k2fx_00_ready.png","BG-CAT-EFFECT-FX-NOTE":"extracted/assets/battle/hk_ready/k2fx_01_ready.png","BG-CAT-EFFECT-FX-RIBBON":"extracted/assets/battle/hk_ready/k2fx_02_ready.png","BG-CAT-EFFECT-FX-HEART":"extracted/assets/battle/hk_ready/k2fx_03_ready.png","BG-CAT-EFFECT-FX-STAR":"extracted/assets/battle/hk_ready/k2fx_04_ready.png","BG-CAT-EFFECT-FX-FLOWER":"extracted/assets/battle/hk_ready/k2fx_05_ready.png","BG-CAT-EFFECT-FX-SHIELD":"extracted/assets/battle/hk_ready/k2fx_06_ready.png","BG-CAT-EFFECT-FX-RING":"extracted/assets/battle/hk_ready/k2fx_07_ready.png","BG-SHADOW-GROUND-KO-BACK":"extracted/assets/battle/hk_ready/s2gr_00_ready.png","BG-SHADOW-GROUND-KO-FACE":"extracted/assets/battle/hk_ready/s2gr_01_ready.png","BG-SHADOW-GROUND-ROLL":"extracted/assets/battle/hk_ready/s2gr_02_ready.png","BG-SHADOW-GROUND-SIT":"extracted/assets/battle/hk_ready/s2gr_03_ready.png","BG-SHADOW-GROUND-GETUP-KNEE":"extracted/assets/battle/hk_ready/s2gr_04_ready.png","BG-SHADOW-GROUND-KNEE-SLIDE":"extracted/assets/battle/hk_ready/s2gr_05_ready.png","BG-SHADOW-GROUND-FALL-BACK":"extracted/assets/battle/hk_ready/s2gr_06_ready.png","BG-SHADOW-GROUND-LEGS-UP":"extracted/assets/battle/hk_ready/s2gr_07_ready.png","BG-SHADOW-STORY-WIN-CHEER":"extracted/assets/battle/hk_ready/s2vc_00_ready.png","BG-SHADOW-STORY-WIN-HIPS":"extracted/assets/battle/hk_ready/s2vc_01_ready.png","BG-SHADOW-STORY-LOSE-SIT":"extracted/assets/battle/hk_ready/s2vc_02_ready.png","BG-SHADOW-STORY-LOSE-CRY":"extracted/assets/battle/hk_ready/s2vc_03_ready.png","BG-SHADOW-STORY-INTRO-BOW":"extracted/assets/battle/hk_ready/s2vc_04_ready.png","BG-SHADOW-STORY-INTRO-POINT":"extracted/assets/battle/hk_ready/s2vc_05_ready.png","BG-SHADOW-STORY-HAPPY-HOP":"extracted/assets/battle/hk_ready/s2vc_06_ready.png","BG-SHADOW-STORY-SLEEP":"extracted/assets/battle/hk_ready/s2vc_07_ready.png","BG-SHADOW-EFFECT-FX-BALL":"extracted/assets/battle/hk_ready/s2fx_00_ready.png","BG-SHADOW-EFFECT-FX-PAGE":"extracted/assets/battle/hk_ready/s2fx_01_ready.png","BG-SHADOW-EFFECT-FX-BOMB":"extracted/assets/battle/hk_ready/s2fx_02_ready.png","BG-SHADOW-EFFECT-FX-SKULL":"extracted/assets/battle/hk_ready/s2fx_03_ready.png","BG-SHADOW-EFFECT-FX-ARCS":"extracted/assets/battle/hk_ready/s2fx_04_ready.png","BG-SHADOW-EFFECT-FX-RING":"extracted/assets/battle/hk_ready/s2fx_05_ready.png","BG-SHADOW-EFFECT-FX-CLONE":"extracted/assets/battle/hk_ready/s2fx_06_ready.png","BG-SHADOW-EFFECT-FX-STREAK":"extracted/assets/battle/hk_ready/s2fx_07_ready.png","BG-CAT-IDLE2-IDLE-A":"extracted/assets/battle/hk_ready/k2i2_00_ready.png","BG-CAT-IDLE2-IDLE-B":"extracted/assets/battle/hk_ready/k2i2_01_ready.png","BG-CAT-IDLE2-BLINK":"extracted/assets/battle/hk_ready/k2i2_02_ready.png","BG-CAT-IDLE2-HEAD-TILT":"extracted/assets/battle/hk_ready/k2i2_03_ready.png","BG-CAT-IDLE2-LOOK-BACK":"extracted/assets/battle/hk_ready/k2i2_04_ready.png","BG-CAT-IDLE2-YAWN":"extracted/assets/battle/hk_ready/k2i2_05_ready.png","BG-CAT-IDLE2-HOP":"extracted/assets/battle/hk_ready/k2i2_06_ready.png","BG-CAT-IDLE2-STANCE":"extracted/assets/battle/hk_ready/k2i2_07_ready.png","BG-CAT-ATTACK2-LOW-JAB":"extracted/assets/battle/hk_ready/k2at2_00_ready.png","BG-CAT-ATTACK2-ELBOW":"extracted/assets/battle/hk_ready/k2at2_01_ready.png","BG-CAT-ATTACK2-KNEE":"extracted/assets/battle/hk_ready/k2at2_02_ready.png","BG-CAT-ATTACK2-AXE-KICK":"extracted/assets/battle/hk_ready/k2at2_03_ready.png","BG-CAT-ATTACK2-BACKHAND":"extracted/assets/battle/hk_ready/k2at2_04_ready.png","BG-CAT-ATTACK2-PALM-PUSH":"extracted/assets/battle/hk_ready/k2at2_05_ready.png","BG-CAT-ATTACK2-TACKLE":"extracted/assets/battle/hk_ready/k2at2_06_ready.png","BG-CAT-ATTACK2-HEADBUTT":"extracted/assets/battle/hk_ready/k2at2_07_ready.png","BG-SHADOW-IDLE2-IDLE-A":"extracted/assets/battle/hk_ready/s2i2_00_ready.png","BG-SHADOW-IDLE2-IDLE-B":"extracted/assets/battle/hk_ready/s2i2_01_ready.png","BG-SHADOW-IDLE2-EYES-NARROW":"extracted/assets/battle/hk_ready/s2i2_02_ready.png","BG-SHADOW-IDLE2-HEAD-TILT":"extracted/assets/battle/hk_ready/s2i2_03_ready.png","BG-SHADOW-IDLE2-LOOK-BACK":"extracted/assets/battle/hk_ready/s2i2_04_ready.png","BG-SHADOW-IDLE2-STRETCH":"extracted/assets/battle/hk_ready/s2i2_05_ready.png","BG-SHADOW-IDLE2-HOP":"extracted/assets/battle/hk_ready/s2i2_06_ready.png","BG-SHADOW-IDLE2-STANCE":"extracted/assets/battle/hk_ready/s2i2_07_ready.png","BG-SHADOW-ATTACK2-LOW-SWIPE":"extracted/assets/battle/hk_ready/s2at2_00_ready.png","BG-SHADOW-ATTACK2-ELBOW":"extracted/assets/battle/hk_ready/s2at2_01_ready.png","BG-SHADOW-ATTACK2-KNEE":"extracted/assets/battle/hk_ready/s2at2_02_ready.png","BG-SHADOW-ATTACK2-AXE-KICK":"extracted/assets/battle/hk_ready/s2at2_03_ready.png","BG-SHADOW-ATTACK2-BACKHAND":"extracted/assets/battle/hk_ready/s2at2_04_ready.png","BG-SHADOW-ATTACK2-PALM-PUSH":"extracted/assets/battle/hk_ready/s2at2_05_ready.png","BG-SHADOW-ATTACK2-TACKLE":"extracted/assets/battle/hk_ready/s2at2_06_ready.png","BG-SHADOW-ATTACK2-HEADBUTT":"extracted/assets/battle/hk_ready/s2at2_07_ready.png","BG-CAT-SPECIAL2-PIE-WINDUP":"extracted/assets/battle/hk_ready/k2sp2_00_ready.png","BG-CAT-SPECIAL2-RIBBON-LASSO":"extracted/assets/battle/hk_ready/k2sp2_01_ready.png","BG-CAT-SPECIAL2-PIANO-LIFT":"extracted/assets/battle/hk_ready/k2sp2_02_ready.png","BG-CAT-SPECIAL2-HEART-BEAM":"extracted/assets/battle/hk_ready/k2sp2_03_ready.png","BG-CAT-SPECIAL2-STAR-ARROW":"extracted/assets/battle/hk_ready/k2sp2_04_ready.png","BG-CAT-SPECIAL2-CUPCAKE-BOMB":"extracted/assets/battle/hk_ready/k2sp2_05_ready.png","BG-CAT-SPECIAL2-BOW-FLARE":"extracted/assets/battle/hk_ready/k2sp2_06_ready.png","BG-CAT-SPECIAL2-MILK-BOTTLE":"extracted/assets/battle/hk_ready/k2sp2_07_ready.png","BG-CAT-HURT2-HEAVY-BENT":"extracted/assets/battle/hk_ready/k2ht2_00_ready.png","BG-CAT-HURT2-RECOIL-BACK":"extracted/assets/battle/hk_ready/k2ht2_01_ready.png","BG-CAT-HURT2-GLANCE-SPIN":"extracted/assets/battle/hk_ready/k2ht2_02_ready.png","BG-CAT-HURT2-FLURRY-JUGGLE":"extracted/assets/battle/hk_ready/k2ht2_03_ready.png","BG-CAT-HURT2-CRUMPLED":"extracted/assets/battle/hk_ready/k2ht2_04_ready.png","BG-CAT-HURT2-WALL-BOUNCE":"extracted/assets/battle/hk_ready/k2ht2_05_ready.png","BG-CAT-HURT2-STUNNED":"extracted/assets/battle/hk_ready/k2ht2_06_ready.png","BG-CAT-HURT2-RECOVER":"extracted/assets/battle/hk_ready/k2ht2_07_ready.png","BG-CAT-AIR2-SUPERJUMP-CROUCH":"extracted/assets/battle/hk_ready/k2ar2_00_ready.png","BG-CAT-AIR2-RISE-FAST":"extracted/assets/battle/hk_ready/k2ar2_01_ready.png","BG-CAT-AIR2-PEAK-HANG":"extracted/assets/battle/hk_ready/k2ar2_02_ready.png","BG-CAT-AIR2-POINT-DOWN":"extracted/assets/battle/hk_ready/k2ar2_03_ready.png","BG-CAT-AIR2-METEOR-DIVE":"extracted/assets/battle/hk_ready/k2ar2_04_ready.png","BG-CAT-AIR2-DOUBLE-JUMP":"extracted/assets/battle/hk_ready/k2ar2_05_ready.png","BG-CAT-AIR2-FLAIL":"extracted/assets/battle/hk_ready/k2ar2_06_ready.png","BG-CAT-AIR2-HARD-LAND":"extracted/assets/battle/hk_ready/k2ar2_07_ready.png","BG-CAT-GUARD-BLOCK-HIGH":"extracted/assets/battle/hk_ready/k2gd_00_ready.png","BG-CAT-GUARD-BLOCK-MID":"extracted/assets/battle/hk_ready/k2gd_01_ready.png","BG-CAT-GUARD-BLOCK-LOW":"extracted/assets/battle/hk_ready/k2gd_02_ready.png","BG-CAT-GUARD-PARRY":"extracted/assets/battle/hk_ready/k2gd_03_ready.png","BG-CAT-GUARD-BLOCK-FLINCH":"extracted/assets/battle/hk_ready/k2gd_04_ready.png","BG-CAT-GUARD-COUNTER-RIBBON":"extracted/assets/battle/hk_ready/k2gd_05_ready.png","BG-CAT-GUARD-SHIELD-RAISE":"extracted/assets/battle/hk_ready/k2gd_06_ready.png","BG-CAT-GUARD-HUG-BALL":"extracted/assets/battle/hk_ready/k2gd_07_ready.png","BG-CAT-MOVE2-RUN-1":"extracted/assets/battle/hk_ready/k2mv2_00_ready.png","BG-CAT-MOVE2-RUN-2":"extracted/assets/battle/hk_ready/k2mv2_01_ready.png","BG-CAT-MOVE2-STEP-IN":"extracted/assets/battle/hk_ready/k2mv2_02_ready.png","BG-CAT-MOVE2-STEP-OUT":"extracted/assets/battle/hk_ready/k2mv2_03_ready.png","BG-CAT-MOVE2-HOP-IN":"extracted/assets/battle/hk_ready/k2mv2_04_ready.png","BG-CAT-MOVE2-FLIP-BACK":"extracted/assets/battle/hk_ready/k2mv2_05_ready.png","BG-CAT-MOVE2-SIDESTEP-L":"extracted/assets/battle/hk_ready/k2mv2_06_ready.png","BG-CAT-MOVE2-SIDESTEP-R":"extracted/assets/battle/hk_ready/k2mv2_07_ready.png","BG-SHADOW-SPECIAL2-CURSE-ORB":"extracted/assets/battle/hk_ready/s2sp2_00_ready.png","BG-SHADOW-SPECIAL2-ORB-RAISE":"extracted/assets/battle/hk_ready/s2sp2_01_ready.png","BG-SHADOW-SPECIAL2-SMOKE-DISSOLVE":"extracted/assets/battle/hk_ready/s2sp2_02_ready.png","BG-SHADOW-SPECIAL2-SMOKE-REFORM":"extracted/assets/battle/hk_ready/s2sp2_03_ready.png","BG-SHADOW-SPECIAL2-DAGGER-SPIN":"extracted/assets/battle/hk_ready/s2sp2_04_ready.png","BG-SHADOW-SPECIAL2-BIKER-LEAN":"extracted/assets/battle/hk_ready/s2sp2_05_ready.png","BG-SHADOW-SPECIAL2-BOOK-GLOW":"extracted/assets/battle/hk_ready/s2sp2_06_ready.png","BG-SHADOW-SPECIAL2-LAUGH-WIDE":"extracted/assets/battle/hk_ready/s2sp2_07_ready.png","BG-SHADOW-HURT2-HEAVY-BENT":"extracted/assets/battle/hk_ready/s2ht2_00_ready.png","BG-SHADOW-HURT2-RECOIL-BACK":"extracted/assets/battle/hk_ready/s2ht2_01_ready.png","BG-SHADOW-HURT2-GLANCE-SPIN":"extracted/assets/battle/hk_ready/s2ht2_02_ready.png","BG-SHADOW-HURT2-FLURRY-JUGGLE":"extracted/assets/battle/hk_ready/s2ht2_03_ready.png","BG-SHADOW-HURT2-CRUMPLED":"extracted/assets/battle/hk_ready/s2ht2_04_ready.png","BG-SHADOW-HURT2-WALL-BOUNCE":"extracted/assets/battle/hk_ready/s2ht2_05_ready.png","BG-SHADOW-HURT2-STUNNED":"extracted/assets/battle/hk_ready/s2ht2_06_ready.png","BG-SHADOW-HURT2-RECOVER":"extracted/assets/battle/hk_ready/s2ht2_07_ready.png","BG-SHADOW-AIR2-SUPERJUMP-CROUCH":"extracted/assets/battle/hk_ready/s2ar2_00_ready.png","BG-SHADOW-AIR2-RISE-FAST":"extracted/assets/battle/hk_ready/s2ar2_01_ready.png","BG-SHADOW-AIR2-PEAK-HANG":"extracted/assets/battle/hk_ready/s2ar2_02_ready.png","BG-SHADOW-AIR2-POINT-DOWN":"extracted/assets/battle/hk_ready/s2ar2_03_ready.png","BG-SHADOW-AIR2-METEOR-DIVE":"extracted/assets/battle/hk_ready/s2ar2_04_ready.png","BG-SHADOW-AIR2-DOUBLE-JUMP":"extracted/assets/battle/hk_ready/s2ar2_05_ready.png","BG-SHADOW-AIR2-FLAIL":"extracted/assets/battle/hk_ready/s2ar2_06_ready.png","BG-SHADOW-AIR2-HARD-LAND":"extracted/assets/battle/hk_ready/s2ar2_07_ready.png","BG-SHADOW-GUARD-BLOCK-HIGH":"extracted/assets/battle/hk_ready/s2gd_00_ready.png","BG-SHADOW-GUARD-BLOCK-MID":"extracted/assets/battle/hk_ready/s2gd_01_ready.png","BG-SHADOW-GUARD-BLOCK-LOW":"extracted/assets/battle/hk_ready/s2gd_02_ready.png","BG-SHADOW-GUARD-PARRY-CLAW":"extracted/assets/battle/hk_ready/s2gd_03_ready.png","BG-SHADOW-GUARD-BLOCK-FLINCH":"extracted/assets/battle/hk_ready/s2gd_04_ready.png","BG-SHADOW-GUARD-COUNTER-ARC":"extracted/assets/battle/hk_ready/s2gd_05_ready.png","BG-SHADOW-GUARD-CLOAK-SHIELD":"extracted/assets/battle/hk_ready/s2gd_06_ready.png","BG-SHADOW-GUARD-PHASE-DODGE":"extracted/assets/battle/hk_ready/s2gd_07_ready.png","BG-SHADOW-MOVE2-RUN-1":"extracted/assets/battle/hk_ready/s2mv2_00_ready.png","BG-SHADOW-MOVE2-RUN-2":"extracted/assets/battle/hk_ready/s2mv2_01_ready.png","BG-SHADOW-MOVE2-LUNGE-IN":"extracted/assets/battle/hk_ready/s2mv2_02_ready.png","BG-SHADOW-MOVE2-HOP-BACK":"extracted/assets/battle/hk_ready/s2mv2_03_ready.png","BG-SHADOW-MOVE2-HOP-IN":"extracted/assets/battle/hk_ready/s2mv2_04_ready.png","BG-SHADOW-MOVE2-FLIP-BACK":"extracted/assets/battle/hk_ready/s2mv2_05_ready.png","BG-SHADOW-MOVE2-SIDESTEP-L":"extracted/assets/battle/hk_ready/s2mv2_06_ready.png","BG-SHADOW-MOVE2-SIDESTEP-R":"extracted/assets/battle/hk_ready/s2mv2_07_ready.png","BG-CAT-SPECIAL3-RIBBON-LARIAT":"extracted/assets/battle/hk_ready/k2sp3_00_ready.png","BG-CAT-SPECIAL3-PIE-ARC":"extracted/assets/battle/hk_ready/k2sp3_01_ready.png","BG-CAT-SPECIAL3-KEYS-DART":"extracted/assets/battle/hk_ready/k2sp3_02_ready.png","BG-CAT-SPECIAL3-HEARTS-DOUBLE":"extracted/assets/battle/hk_ready/k2sp3_03_ready.png","BG-CAT-SPECIAL3-CONFETTI-POP":"extracted/assets/battle/hk_ready/k2sp3_04_ready.png","BG-CAT-SPECIAL3-BOW-SPIN":"extracted/assets/battle/hk_ready/k2sp3_05_ready.png","BG-CAT-SPECIAL3-MILK-SPLASH":"extracted/assets/battle/hk_ready/k2sp3_06_ready.png","BG-CAT-SPECIAL3-CANDY-RAIN":"extracted/assets/battle/hk_ready/k2sp3_07_ready.png","BG-CAT-GRAPPLE-GRIP-CHEST":"extracted/assets/battle/hk_ready/k2gp_00_ready.png","BG-CAT-GRAPPLE-LIFT-OVER":"extracted/assets/battle/hk_ready/k2gp_01_ready.png","BG-CAT-GRAPPLE-SLAM-DOWN":"extracted/assets/battle/hk_ready/k2gp_02_ready.png","BG-CAT-GRAPPLE-PIN-KNEEL":"extracted/assets/battle/hk_ready/k2gp_03_ready.png","BG-CAT-GRAPPLE-HUG-SQUEEZE":"extracted/assets/battle/hk_ready/k2gp_04_ready.png","BG-CAT-GRAPPLE-THROW-SIDE":"extracted/assets/battle/hk_ready/k2gp_05_ready.png","BG-CAT-GRAPPLE-TRIP-LOW":"extracted/assets/battle/hk_ready/k2gp_06_ready.png","BG-CAT-GRAPPLE-SHAKE-OFF":"extracted/assets/battle/hk_ready/k2gp_07_ready.png","BG-CAT-TAUNT-TAUNT-POINT":"extracted/assets/battle/hk_ready/k2tn_00_ready.png","BG-CAT-TAUNT-TAUNT-WAVE":"extracted/assets/battle/hk_ready/k2tn_01_ready.png","BG-CAT-TAUNT-KISS-BLOW":"extracted/assets/battle/hk_ready/k2tn_02_ready.png","BG-CAT-TAUNT-SIT-WAIT":"extracted/assets/battle/hk_ready/k2tn_03_ready.png","BG-CAT-TAUNT-HOP-CLAP":"extracted/assets/battle/hk_ready/k2tn_04_ready.png","BG-CAT-TAUNT-TAIL-WIGGLE":"extracted/assets/battle/hk_ready/k2tn_05_ready.png","BG-CAT-TAUNT-CHIN-POSE":"extracted/assets/battle/hk_ready/k2tn_06_ready.png","BG-CAT-TAUNT-YAWN-INSULT":"extracted/assets/battle/hk_ready/k2tn_07_ready.png","BG-CAT-COMBO2-DOUBLE-JAB":"extracted/assets/battle/hk_ready/k2cb2_00_ready.png","BG-CAT-COMBO2-LOW-HIGH":"extracted/assets/battle/hk_ready/k2cb2_01_ready.png","BG-CAT-COMBO2-RUSH-PUNCH":"extracted/assets/battle/hk_ready/k2cb2_02_ready.png","BG-CAT-COMBO2-TRIPLE-SWIPE":"extracted/assets/battle/hk_ready/k2cb2_03_ready.png","BG-CAT-COMBO2-JUGGLE-KICK":"extracted/assets/battle/hk_ready/k2cb2_04_ready.png","BG-CAT-COMBO2-DASH-PUNCH":"extracted/assets/battle/hk_ready/k2cb2_05_ready.png","BG-CAT-COMBO2-SPIKE-SLAM":"extracted/assets/battle/hk_ready/k2cb2_06_ready.png","BG-CAT-COMBO2-HEEL-FINISH":"extracted/assets/battle/hk_ready/k2cb2_07_ready.png","BG-CAT-INTRO-ENTRANCE-ARMS":"extracted/assets/battle/hk_ready/k2in_00_ready.png","BG-CAT-INTRO-CURTSY":"extracted/assets/battle/hk_ready/k2in_01_ready.png","BG-CAT-INTRO-SKIP-IN":"extracted/assets/battle/hk_ready/k2in_02_ready.png","BG-CAT-INTRO-HANDS-HIPS":"extracted/assets/battle/hk_ready/k2in_03_ready.png","BG-CAT-INTRO-TWIRL-STANCE":"extracted/assets/battle/hk_ready/k2in_04_ready.png","BG-CAT-INTRO-WAVE-CROWD":"extracted/assets/battle/hk_ready/k2in_05_ready.png","BG-CAT-INTRO-HUG-BOW":"extracted/assets/battle/hk_ready/k2in_06_ready.png","BG-CAT-INTRO-READY-SPARKLE":"extracted/assets/battle/hk_ready/k2in_07_ready.png","BG-SHADOW-SPECIAL3-BAT-SWARM":"extracted/assets/battle/hk_ready/s2sp3_00_ready.png","BG-SHADOW-SPECIAL3-ORB-TOSS2":"extracted/assets/battle/hk_ready/s2sp3_01_ready.png","BG-SHADOW-SPECIAL3-SHADOW-PILLAR":"extracted/assets/battle/hk_ready/s2sp3_02_ready.png","BG-SHADOW-SPECIAL3-CURSE-POINT":"extracted/assets/battle/hk_ready/s2sp3_03_ready.png","BG-SHADOW-SPECIAL3-BLINK-BEHIND":"extracted/assets/battle/hk_ready/s2sp3_04_ready.png","BG-SHADOW-SPECIAL3-SMOKE-HAND":"extracted/assets/battle/hk_ready/s2sp3_05_ready.png","BG-SHADOW-SPECIAL3-PAGE-STORM":"extracted/assets/battle/hk_ready/s2sp3_06_ready.png","BG-SHADOW-SPECIAL3-MOON-SLASH":"extracted/assets/battle/hk_ready/s2sp3_07_ready.png","BG-SHADOW-GRAPPLE-CLAW-GRIP":"extracted/assets/battle/hk_ready/s2gp_00_ready.png","BG-SHADOW-GRAPPLE-LIFT-OVER":"extracted/assets/battle/hk_ready/s2gp_01_ready.png","BG-SHADOW-GRAPPLE-SLAM-DOWN":"extracted/assets/battle/hk_ready/s2gp_02_ready.png","BG-SHADOW-GRAPPLE-PIN-KNEEL":"extracted/assets/battle/hk_ready/s2gp_03_ready.png","BG-SHADOW-GRAPPLE-CLINCH":"extracted/assets/battle/hk_ready/s2gp_04_ready.png","BG-SHADOW-GRAPPLE-THROW-SIDE":"extracted/assets/battle/hk_ready/s2gp_05_ready.png","BG-SHADOW-GRAPPLE-TRIP-LOW":"extracted/assets/battle/hk_ready/s2gp_06_ready.png","BG-SHADOW-GRAPPLE-SHAKE-OFF":"extracted/assets/battle/hk_ready/s2gp_07_ready.png","BG-SHADOW-TAUNT-TAUNT-POINT":"extracted/assets/battle/hk_ready/s2tn_00_ready.png","BG-SHADOW-TAUNT-MOCK-BOW":"extracted/assets/battle/hk_ready/s2tn_01_ready.png","BG-SHADOW-TAUNT-LAUGH-BACK":"extracted/assets/battle/hk_ready/s2tn_02_ready.png","BG-SHADOW-TAUNT-FINGER-WAG":"extracted/assets/battle/hk_ready/s2tn_03_ready.png","BG-SHADOW-TAUNT-FADE-TAUNT":"extracted/assets/battle/hk_ready/s2tn_04_ready.png","BG-SHADOW-TAUNT-ARMS-CROSSED":"extracted/assets/battle/hk_ready/s2tn_05_ready.png","BG-SHADOW-TAUNT-HOOD-TIP":"extracted/assets/battle/hk_ready/s2tn_06_ready.png","BG-SHADOW-TAUNT-BECKON":"extracted/assets/battle/hk_ready/s2tn_07_ready.png","BG-SHADOW-COMBO2-DOUBLE-JAB":"extracted/assets/battle/hk_ready/s2cb2_00_ready.png","BG-SHADOW-COMBO2-LOW-HIGH":"extracted/assets/battle/hk_ready/s2cb2_01_ready.png","BG-SHADOW-COMBO2-RUSH-STRIKE":"extracted/assets/battle/hk_ready/s2cb2_02_ready.png","BG-SHADOW-COMBO2-TRIPLE-CLAW":"extracted/assets/battle/hk_ready/s2cb2_03_ready.png","BG-SHADOW-COMBO2-JUGGLE-KICK":"extracted/assets/battle/hk_ready/s2cb2_04_ready.png","BG-SHADOW-COMBO2-DASH-STRIKE":"extracted/assets/battle/hk_ready/s2cb2_05_ready.png","BG-SHADOW-COMBO2-SPIKE-SLAM":"extracted/assets/battle/hk_ready/s2cb2_06_ready.png","BG-SHADOW-COMBO2-HEEL-FINISH":"extracted/assets/battle/hk_ready/s2cb2_07_ready.png","BG-SHADOW-INTRO-CLOAK-SPREAD":"extracted/assets/battle/hk_ready/s2in_00_ready.png","BG-SHADOW-INTRO-LANDING-CROUCH":"extracted/assets/battle/hk_ready/s2in_01_ready.png","BG-SHADOW-INTRO-GLIDE-IN":"extracted/assets/battle/hk_ready/s2in_02_ready.png","BG-SHADOW-INTRO-STAND-TALL":"extracted/assets/battle/hk_ready/s2in_03_ready.png","BG-SHADOW-INTRO-SMOKE-SPIN":"extracted/assets/battle/hk_ready/s2in_04_ready.png","BG-SHADOW-INTRO-CLAW-RAISE":"extracted/assets/battle/hk_ready/s2in_05_ready.png","BG-SHADOW-INTRO-HOOD-LOW":"extracted/assets/battle/hk_ready/s2in_06_ready.png","BG-SHADOW-INTRO-READY-SPARKS":"extracted/assets/battle/hk_ready/s2in_07_ready.png","BG-SHADOW-SUPER-SUPER-CHARGE":"extracted/assets/battle/hk_ready/s2spr_00_ready.png","BG-SHADOW-SUPER-SUPER-LEAP":"extracted/assets/battle/hk_ready/s2spr_01_ready.png","BG-SHADOW-SUPER-SUPER-SLASH":"extracted/assets/battle/hk_ready/s2spr_02_ready.png","BG-SHADOW-SUPER-SUPER-SHOCK":"extracted/assets/battle/hk_ready/s2spr_03_ready.png","BG-SHADOW-SUPER-SUPER-SPIN":"extracted/assets/battle/hk_ready/s2spr_04_ready.png","BG-SHADOW-SUPER-SUPER-BEAM":"extracted/assets/battle/hk_ready/s2spr_05_ready.png","BG-SHADOW-SUPER-SUPER-SKULL":"extracted/assets/battle/hk_ready/s2spr_06_ready.png","BG-SHADOW-SUPER-SUPER-FINISH":"extracted/assets/battle/hk_ready/s2spr_07_ready.png","BG-SHADOW-MOVE3-BACKWALK-1":"extracted/assets/battle/hk_ready/s2mv3_00_ready.png","BG-SHADOW-MOVE3-BACKWALK-2":"extracted/assets/battle/hk_ready/s2mv3_01_ready.png","BG-SHADOW-MOVE3-SPRINT":"extracted/assets/battle/hk_ready/s2mv3_02_ready.png","BG-SHADOW-MOVE3-SLIDE-STEP":"extracted/assets/battle/hk_ready/s2mv3_03_ready.png","BG-SHADOW-MOVE3-CROUCH-WALK":"extracted/assets/battle/hk_ready/s2mv3_04_ready.png","BG-SHADOW-MOVE3-TURN-AROUND":"extracted/assets/battle/hk_ready/s2mv3_05_ready.png","BG-SHADOW-MOVE3-RECOVERY":"extracted/assets/battle/hk_ready/s2mv3_06_ready.png","BG-SHADOW-MOVE3-STANCE-SWAP":"extracted/assets/battle/hk_ready/s2mv3_07_ready.png","BG-CAT-CHAIN-JAB-1":"extracted/assets/battle/hk_ready/k3jb_00_ready.png","BG-CAT-CHAIN-JAB-2":"extracted/assets/battle/hk_ready/k3jb_01_ready.png","BG-CAT-CHAIN-JAB-3":"extracted/assets/battle/hk_ready/k3jb_02_ready.png","BG-CAT-CHAIN-JAB-4":"extracted/assets/battle/hk_ready/k3jb_03_ready.png","BG-CAT-CHAIN-CROSS-1":"extracted/assets/battle/hk_ready/k3jb_04_ready.png","BG-CAT-CHAIN-CROSS-2":"extracted/assets/battle/hk_ready/k3jb_05_ready.png","BG-CAT-CHAIN-CROSS-3":"extracted/assets/battle/hk_ready/k3jb_06_ready.png","BG-CAT-CHAIN-CROSS-4":"extracted/assets/battle/hk_ready/k3jb_07_ready.png","BG-CAT-CHAIN-HIGH-KICK-1":"extracted/assets/battle/hk_ready/k3kk_00_ready.png","BG-CAT-CHAIN-HIGH-KICK-2":"extracted/assets/battle/hk_ready/k3kk_01_ready.png","BG-CAT-CHAIN-HIGH-KICK-3":"extracted/assets/battle/hk_ready/k3kk_02_ready.png","BG-CAT-CHAIN-HIGH-KICK-4":"extracted/assets/battle/hk_ready/k3kk_03_ready.png","BG-CAT-CHAIN-SWEEP-1":"extracted/assets/battle/hk_ready/k3kk_04_ready.png","BG-CAT-CHAIN-SWEEP-2":"extracted/assets/battle/hk_ready/k3kk_05_ready.png","BG-CAT-CHAIN-SWEEP-3":"extracted/assets/battle/hk_ready/k3kk_06_ready.png","BG-CAT-CHAIN-SWEEP-4":"extracted/assets/battle/hk_ready/k3kk_07_ready.png","BG-CAT-CHAIN-WALK-1":"extracted/assets/battle/hk_ready/k3wk_00_ready.png","BG-CAT-CHAIN-WALK-2":"extracted/assets/battle/hk_ready/k3wk_01_ready.png","BG-CAT-CHAIN-WALK-3":"extracted/assets/battle/hk_ready/k3wk_02_ready.png","BG-CAT-CHAIN-WALK-4":"extracted/assets/battle/hk_ready/k3wk_03_ready.png","BG-CAT-CHAIN-BACKWALK-1":"extracted/assets/battle/hk_ready/k3wk_04_ready.png","BG-CAT-CHAIN-BACKWALK-2":"extracted/assets/battle/hk_ready/k3wk_05_ready.png","BG-CAT-CHAIN-BACKWALK-3":"extracted/assets/battle/hk_ready/k3wk_06_ready.png","BG-CAT-CHAIN-BACKWALK-4":"extracted/assets/battle/hk_ready/k3wk_07_ready.png","BG-CAT-CHAIN-PIE-THROW-1":"extracted/assets/battle/hk_ready/k3sn_00_ready.png","BG-CAT-CHAIN-PIE-THROW-2":"extracted/assets/battle/hk_ready/k3sn_01_ready.png","BG-CAT-CHAIN-PIE-THROW-3":"extracted/assets/battle/hk_ready/k3sn_02_ready.png","BG-CAT-CHAIN-PIE-THROW-4":"extracted/assets/battle/hk_ready/k3sn_03_ready.png","BG-CAT-CHAIN-LARIAT-1":"extracted/assets/battle/hk_ready/k3sn_04_ready.png","BG-CAT-CHAIN-LARIAT-2":"extracted/assets/battle/hk_ready/k3sn_05_ready.png","BG-CAT-CHAIN-LARIAT-3":"extracted/assets/battle/hk_ready/k3sn_06_ready.png","BG-CAT-CHAIN-LARIAT-4":"extracted/assets/battle/hk_ready/k3sn_07_ready.png","BG-SHADOW-CHAIN-CLAW-JAB-1":"extracted/assets/battle/hk_ready/s3jb_00_ready.png","BG-SHADOW-CHAIN-CLAW-JAB-2":"extracted/assets/battle/hk_ready/s3jb_01_ready.png","BG-SHADOW-CHAIN-CLAW-JAB-3":"extracted/assets/battle/hk_ready/s3jb_02_ready.png","BG-SHADOW-CHAIN-CLAW-JAB-4":"extracted/assets/battle/hk_ready/s3jb_03_ready.png","BG-SHADOW-CHAIN-CLAW-RUSH-1":"extracted/assets/battle/hk_ready/s3jb_04_ready.png","BG-SHADOW-CHAIN-CLAW-RUSH-2":"extracted/assets/battle/hk_ready/s3jb_05_ready.png","BG-SHADOW-CHAIN-CLAW-RUSH-3":"extracted/assets/battle/hk_ready/s3jb_06_ready.png","BG-SHADOW-CHAIN-CLAW-RUSH-4":"extracted/assets/battle/hk_ready/s3jb_07_ready.png","BG-SHADOW-CHAIN-SIDE-KICK-1":"extracted/assets/battle/hk_ready/s3kk_00_ready.png","BG-SHADOW-CHAIN-SIDE-KICK-2":"extracted/assets/battle/hk_ready/s3kk_01_ready.png","BG-SHADOW-CHAIN-SIDE-KICK-3":"extracted/assets/battle/hk_ready/s3kk_02_ready.png","BG-SHADOW-CHAIN-SIDE-KICK-4":"extracted/assets/battle/hk_ready/s3kk_03_ready.png","BG-SHADOW-CHAIN-SPIN-KICK-1":"extracted/assets/battle/hk_ready/s3kk_04_ready.png","BG-SHADOW-CHAIN-SPIN-KICK-2":"extracted/assets/battle/hk_ready/s3kk_05_ready.png","BG-SHADOW-CHAIN-SPIN-KICK-3":"extracted/assets/battle/hk_ready/s3kk_06_ready.png","BG-SHADOW-CHAIN-SPIN-KICK-4":"extracted/assets/battle/hk_ready/s3kk_07_ready.png","BG-SHADOW-CHAIN-WALK-1":"extracted/assets/battle/hk_ready/s3wk_00_ready.png","BG-SHADOW-CHAIN-WALK-2":"extracted/assets/battle/hk_ready/s3wk_01_ready.png","BG-SHADOW-CHAIN-WALK-3":"extracted/assets/battle/hk_ready/s3wk_02_ready.png","BG-SHADOW-CHAIN-WALK-4":"extracted/assets/battle/hk_ready/s3wk_03_ready.png","BG-SHADOW-CHAIN-BACKWALK-1":"extracted/assets/battle/hk_ready/s3wk_04_ready.png","BG-SHADOW-CHAIN-BACKWALK-2":"extracted/assets/battle/hk_ready/s3wk_05_ready.png","BG-SHADOW-CHAIN-BACKWALK-3":"extracted/assets/battle/hk_ready/s3wk_06_ready.png","BG-SHADOW-CHAIN-BACKWALK-4":"extracted/assets/battle/hk_ready/s3wk_07_ready.png","BG-SHADOW-CHAIN-ORB-CAST-1":"extracted/assets/battle/hk_ready/s3sn_00_ready.png","BG-SHADOW-CHAIN-ORB-CAST-2":"extracted/assets/battle/hk_ready/s3sn_01_ready.png","BG-SHADOW-CHAIN-ORB-CAST-3":"extracted/assets/battle/hk_ready/s3sn_02_ready.png","BG-SHADOW-CHAIN-ORB-CAST-4":"extracted/assets/battle/hk_ready/s3sn_03_ready.png","BG-SHADOW-CHAIN-PAGE-THROW-1":"extracted/assets/battle/hk_ready/s3sn_04_ready.png","BG-SHADOW-CHAIN-PAGE-THROW-2":"extracted/assets/battle/hk_ready/s3sn_05_ready.png","BG-SHADOW-CHAIN-PAGE-THROW-3":"extracted/assets/battle/hk_ready/s3sn_06_ready.png","BG-SHADOW-CHAIN-PAGE-THROW-4":"extracted/assets/battle/hk_ready/s3sn_07_ready.png"};
+const CW = 1024, CH = 420, FLOOR = 330, SCALE = 3;
+const SPRITE_SCALE = 3.0, PROJ_SCALE = 1.5;   // vechters / projectielen
+const STAGE_SRC = 'extracted/assets/battle/hk_sheets/stage_candy.png';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+/* ---------- sprite-index: ingebed -> standalone ---------- */
+/* EMBED maakt dit losse bestand zelfvoorzienend (werkt ook via file:// of zonder
+   manifest). gallery/manifest.json wordt nadien gemengd, zodat latere leveringen
+   automatisch meedoen zonder dit bestand te hoeven aanraken. */
+const byId = {}, imgCache = {};
+for (const id in EMBED) byId[id] = { id, file: EMBED[id] };
+let missing = [];
+
+function resolve(id) { return byId[id] || null; }
+
+function loadImg(src) {
+  if (imgCache[src]) return imgCache[src];
+  const im = new Image();
+  im.onload = () => { im.ok = true; };
+  im.src = src;
+  imgCache[src] = im;
+  return im;
+}
+
+/* frames = lijst van manifest-id's; lege posities worden genegeerd */
+function frames(ids) {
+  const out = [];
+  for (const id of ids) {
+    const it = resolve(id);
+    if (it) out.push(loadImg(it.file));
+    else if (!missing.includes(id)) missing.push(id);
+  }
+  return out;
+}
+
+
+/* moves die uit 4-fase ketens bestaan: sneller afspelen */
+const KETEN = { jab:1, cross:1, highkick:1, sweep:1, walkc:1, backc:1, piethrow:1, lariat:1,
+                rush:1, sidekick:1, spinkick:1, orbcast:1, pagethrow:1 };
+/* eenmalige reeksen: geen lus, maar op de laatste pose uitkomen */
+const NOLOOP = new Set(['air']);
+
+/* ---------- vechters ---------- */
+function mkFighter(name, color, x, face, side) {
+  /* side = 'a'|'b': bepaalt welke animatietabel en welk projectielensemble geldt */
+  return { name, color, x, face, side, hp: 100, meter: 0, anim: null, t: 0, flash: 0, wins: 0, lift: 0, schuif: null,
+           act: null, stun: 0, vx: 0, blocking: false, guardMode: null, guardT: 0, blockCount: 0,
+           combo: 0, comboT: 0, think: 240, retreat: 0 };
+}
+const A = mkFighter('KITTEN',  '#ff6b9d', 180, 1, 'a');
+const B = mkFighter('HOOD',    '#9a6aff', 844, -1, 'b');
+
+/* ---------- moves: id-sets per rol ---------- */
+const M = {
+  a: {
+    jab:     ['BG-CAT-CHAIN-JAB-1','BG-CAT-CHAIN-JAB-2','BG-CAT-CHAIN-JAB-3','BG-CAT-CHAIN-JAB-4'],
+    cross:   ['BG-CAT-CHAIN-CROSS-1','BG-CAT-CHAIN-CROSS-2','BG-CAT-CHAIN-CROSS-3','BG-CAT-CHAIN-CROSS-4'],
+    highkick:['BG-CAT-CHAIN-HIGH-KICK-1','BG-CAT-CHAIN-HIGH-KICK-2','BG-CAT-CHAIN-HIGH-KICK-3','BG-CAT-CHAIN-HIGH-KICK-4'],
+    sweep:   ['BG-CAT-CHAIN-SWEEP-1','BG-CAT-CHAIN-SWEEP-2','BG-CAT-CHAIN-SWEEP-3','BG-CAT-CHAIN-SWEEP-4'],
+    walkc:   ['BG-CAT-CHAIN-WALK-1','BG-CAT-CHAIN-WALK-2','BG-CAT-CHAIN-WALK-3','BG-CAT-CHAIN-WALK-4'],
+    backc:   ['BG-CAT-CHAIN-BACKWALK-1','BG-CAT-CHAIN-BACKWALK-2','BG-CAT-CHAIN-BACKWALK-3','BG-CAT-CHAIN-BACKWALK-4'],
+    piethrow:['BG-CAT-CHAIN-PIE-THROW-1','BG-CAT-CHAIN-PIE-THROW-2','BG-CAT-CHAIN-PIE-THROW-3','BG-CAT-CHAIN-PIE-THROW-4'],
+    lariat:  ['BG-CAT-CHAIN-LARIAT-1','BG-CAT-CHAIN-LARIAT-2','BG-CAT-CHAIN-LARIAT-3','BG-CAT-CHAIN-LARIAT-4'],
+    idle:    ['BG-CAT-CORE-IDLE','BG-CAT-CORE-IDLE-2'],
+    walk:    ['BG-CAT-CORE-WALK-1','BG-CAT-CORE-WALK-2'],
+    back:    ['BG-CAT-CORE-WALK-BACK','BG-CAT-CORE-BACKSTEP'],
+    dash:    ['BG-CAT-CORE-DASH'],
+    crouch:  ['BG-CAT-CORE-CROUCH'],
+    attack:  ['BG-CAT-ATTACK-JAB','BG-CAT-ATTACK-CROSS'],
+    chain:   ['BG-CAT-COMBO2-DOUBLE-JAB','BG-CAT-COMBO2-LOW-HIGH','BG-CAT-COMBO2-TRIPLE-SWIPE'],
+    heavy:   ['BG-CAT-ATTACK2-AXE-KICK','BG-CAT-ATTACK2-HEADBUTT'],
+    grapple: ['BG-CAT-GRAPPLE-GRIP-CHEST','BG-CAT-GRAPPLE-LIFT-OVER','BG-CAT-GRAPPLE-HUG-SQUEEZE','BG-CAT-GRAPPLE-THROW-SIDE'],
+    special: ['BG-CAT-SPECIAL-PIE-CHARGE','BG-CAT-SPECIAL-PIE-THROW'],
+    special2:['BG-CAT-SPECIAL2-RIBBON-LASSO','BG-CAT-SPECIAL2-HEART-BEAM'],
+    special3:['BG-CAT-SPECIAL3-CONFETTI-POP','BG-CAT-SPECIAL3-CANDY-RAIN'],
+    super:   ['BG-CAT-SPECIAL-HEART-RAIN','BG-CAT-SPECIAL3-CANDY-RAIN','BG-CAT-SPECIAL2-PIANO-LIFT','BG-CAT-SPECIAL-STAR-SPIN'],
+    guard:   ['BG-CAT-GUARD-BLOCK-HIGH','BG-CAT-GUARD-BLOCK-MID','BG-CAT-GUARD-BLOCK-LOW'],
+    air:     ['BG-CAT-AIR-JUMP','BG-CAT-AIR-JUMP-PEAK','BG-CAT-AIR-AIR-KICK','BG-CAT-AIR-LAND'],
+    hurt:    ['BG-CAT-HURT-HIT-HIGH','BG-CAT-HURT-HIT-MID'],
+    hurt2:   ['BG-CAT-HURT2-HEAVY-BENT','BG-CAT-HURT2-CRUMPLED'],
+    dizzy:   ['BG-CAT-HURT-DIZZY'],
+    ko:      ['BG-CAT-GROUND-KO-BACK','BG-CAT-GROUND-KO-FACE'],
+    intro:   ['BG-CAT-INTRO-ENTRANCE-ARMS','BG-CAT-INTRO-TWIRL-STANCE'],
+    taunt:   ['BG-CAT-TAUNT-TAUNT-POINT','BG-CAT-TAUNT-KISS-BLOW'],
+    win:     ['BG-CAT-STORY-WIN-CHEER'],
+    lose:    ['BG-CAT-STORY-LOSE-SIT']
+  },
+  b: {
+    jab:     ['BG-SHADOW-CHAIN-CLAW-JAB-1','BG-SHADOW-CHAIN-CLAW-JAB-2','BG-SHADOW-CHAIN-CLAW-JAB-3','BG-SHADOW-CHAIN-CLAW-JAB-4'],
+    rush:    ['BG-SHADOW-CHAIN-CLAW-RUSH-1','BG-SHADOW-CHAIN-CLAW-RUSH-2','BG-SHADOW-CHAIN-CLAW-RUSH-3','BG-SHADOW-CHAIN-CLAW-RUSH-4'],
+    sidekick:['BG-SHADOW-CHAIN-SIDE-KICK-1','BG-SHADOW-CHAIN-SIDE-KICK-2','BG-SHADOW-CHAIN-SIDE-KICK-3','BG-SHADOW-CHAIN-SIDE-KICK-4'],
+    spinkick:['BG-SHADOW-CHAIN-SPIN-KICK-1','BG-SHADOW-CHAIN-SPIN-KICK-2','BG-SHADOW-CHAIN-SPIN-KICK-3','BG-SHADOW-CHAIN-SPIN-KICK-4'],
+    walkc:   ['BG-SHADOW-CHAIN-WALK-1','BG-SHADOW-CHAIN-WALK-2','BG-SHADOW-CHAIN-WALK-3','BG-SHADOW-CHAIN-WALK-4'],
+    backc:   ['BG-SHADOW-CHAIN-BACKWALK-1','BG-SHADOW-CHAIN-BACKWALK-2','BG-SHADOW-CHAIN-BACKWALK-3','BG-SHADOW-CHAIN-BACKWALK-4'],
+    orbcast: ['BG-SHADOW-CHAIN-ORB-CAST-1','BG-SHADOW-CHAIN-ORB-CAST-2','BG-SHADOW-CHAIN-ORB-CAST-3','BG-SHADOW-CHAIN-ORB-CAST-4'],
+    pagethrow:['BG-SHADOW-CHAIN-PAGE-THROW-1','BG-SHADOW-CHAIN-PAGE-THROW-2','BG-SHADOW-CHAIN-PAGE-THROW-3','BG-SHADOW-CHAIN-PAGE-THROW-4'],
+    idle:    ['BG-SHADOW-CORE-IDLE','BG-SHADOW-CORE-IDLE-CAPE'],
+    walk:    ['BG-SHADOW-CORE-WALK-1','BG-SHADOW-CORE-WALK-2'],
+    back:    ['BG-SHADOW-MOVE3-BACKWALK-1','BG-SHADOW-MOVE3-BACKWALK-2'],
+    dash:    ['BG-SHADOW-CORE-DASH'],
+    crouch:  ['BG-SHADOW-CORE-CROUCH'],
+    attack:  ['BG-SHADOW-ATTACK-JAB','BG-SHADOW-ATTACK-CROSS'],
+    chain:   ['BG-SHADOW-COMBO2-DOUBLE-JAB','BG-SHADOW-COMBO2-LOW-HIGH','BG-SHADOW-COMBO2-TRIPLE-CLAW'],
+    heavy:   ['BG-SHADOW-ATTACK2-AXE-KICK','BG-SHADOW-ATTACK2-TACKLE'],
+    grapple: ['BG-SHADOW-GRAPPLE-CLAW-GRIP','BG-SHADOW-GRAPPLE-LIFT-OVER','BG-SHADOW-GRAPPLE-SLAM-DOWN'],
+    special: ['BG-SHADOW-SPECIAL-ENERGY-BALL','BG-SHADOW-SPECIAL-DIARY-PAGE'],
+    special2:['BG-SHADOW-SPECIAL2-CURSE-ORB','BG-SHADOW-SPECIAL2-SMOKE-DISSOLVE'],
+    special3:['BG-SHADOW-SPECIAL3-BAT-SWARM','BG-SHADOW-SPECIAL3-MOON-SLASH'],
+    super:   ['BG-SHADOW-SUPER-SUPER-CHARGE','BG-SHADOW-SUPER-SUPER-LEAP','BG-SHADOW-SUPER-SUPER-SLASH',
+              'BG-SHADOW-SUPER-SUPER-SHOCK','BG-SHADOW-SUPER-SUPER-SPIN','BG-SHADOW-SUPER-SUPER-BEAM',
+              'BG-SHADOW-SUPER-SUPER-SKULL','BG-SHADOW-SUPER-SUPER-FINISH'],
+    guard:   ['BG-SHADOW-GUARD-BLOCK-HIGH','BG-SHADOW-GUARD-BLOCK-MID','BG-SHADOW-GUARD-BLOCK-LOW'],
+    air:     ['BG-SHADOW-AIR2-RISE-FAST','BG-SHADOW-AIR2-PEAK-HANG','BG-SHADOW-AIR2-POINT-DOWN','BG-SHADOW-AIR2-HARD-LAND'],
+    hurt:    ['BG-SHADOW-HURT-HIT-HIGH','BG-SHADOW-HURT-HIT-MID'],
+    hurt2:   ['BG-SHADOW-HURT2-HEAVY-BENT','BG-SHADOW-HURT2-CRUMPLED'],
+    dizzy:   ['BG-SHADOW-HURT-DIZZY'],
+    ko:      ['BG-SHADOW-GROUND-KO-BACK','BG-SHADOW-GROUND-KO-FACE'],
+    intro:   ['BG-SHADOW-INTRO-CLOAK-SPREAD','BG-SHADOW-INTRO-GLIDE-IN'],
+    taunt:   ['BG-SHADOW-TAUNT-MOCK-BOW','BG-SHADOW-TAUNT-LAUGH-BACK'],
+    win:     ['BG-SHADOW-STORY-WIN-CHEER'],
+    lose:    ['BG-SHADOW-STORY-LOSE-SIT']
+  }
+};
+const FX = {
+  spark:  'BG-CAT-EFFECT-FX-RING',
+  heart:  'BG-CAT-EFFECT-FX-HEART',
+  pie:    'BG-CAT-EFFECT-FX-PIE',
+  star:   'BG-CAT-EFFECT-FX-STAR',
+  note:   'BG-CAT-EFFECT-FX-NOTE',
+  arcs:   'BG-SHADOW-EFFECT-FX-ARCS',
+  ball:   'BG-SHADOW-EFFECT-FX-BALL',
+  skull:  'BG-SHADOW-EFFECT-FX-SKULL',
+  page:   'BG-SHADOW-EFFECT-FX-PAGE',
+  bomb:   'BG-SHADOW-EFFECT-FX-BOMB',
+  ringV:  'BG-SHADOW-EFFECT-FX-RING'
+};
+
+/* frames cache per (team,key) */
+const fc = {};
+function F(team, key) {
+  const k = team + ':' + key;
+  if (!fc[k]) fc[k] = frames(M[team][key] || []);
+  return fc[k];
+}
+
+/* Determinieke RNG. Zonder seed geeft elke run een ander gevecht, en zijn de
+   meetcijfers uit tools/game_audit.js niet reproduceerbaar — dus de beslis-rand
+   hier is vast. l.hal. camera-shake blijft Math.random(): dat is pure ruis. */
+let SEED = 0x5EED1225;
+function rnd() {
+  SEED = (SEED + 0x6D2B79F5) | 0;
+  let t = Math.imul(SEED ^ (SEED >>> 15), 1 | SEED);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+/* ---------- gevechtsdata: frames, bereik, schade ---------- */
+/* Vóór deze tabel was "contact" een script-bevel: schade werd toegevoegd onge-
+   acht afstand (gemeten: 133 van 133 treffers vonden plaats buiten elk fysiek
+   bereik, tot 519 px uit elkaar) en "guard" was een pose zonder betekenis
+   (gemeten: 501 HP verliep terwijl de verdediger dekt). Hier staat de fysica:
+   wanneer de hitbox opengaat, hoe ver hij reikt en wat hij aanricht.          */
+const MOVES = {
+  jab       : {naam:'jab', start:384, active:115, rec:141, reach:88, chip:1, dmg:5, stun:170, gain:5.5, adv:26, kbv:8, fx:'spark', react:'guard', label:'starter: jab (4 fases)', labelblok:'block', bron:'c6c2056'},
+  cross     : {naam:'kruisklap', start:420, active:126, rec:154, reach:94, chip:1, dmg:7, stun:220, gain:7.7, adv:30, kbv:12, fx:'spark', react:'guard', label:'cross (4 fases)', labelblok:'block', bron:'c6c2056'},
+  chain     : {naam:'keten (4 fase)', start:540, active:162, rec:198, reach:98, chip:2, dmg:9, stun:270, gain:9.9, adv:34, kbv:14, fx:'spark', react:'guard', label:'chain: double-jab / triple', bron:'c6c2056'},
+  highkick  : {naam:'hoge trap', start:540, active:162, rec:198, reach:106, chip:2, dmg:8, stun:240, gain:8.8, adv:24, kbv:6, fx:'star', react:'guard', overhead:true, label:'high kick (4 fases)', bron:'c6c2056'},
+  spinkick  : {naam:'spintrap', start:540, active:162, rec:198, reach:110, chip:2, dmg:9, stun:260, gain:9.9, adv:-30, kbv:16, fx:'arcs', react:'hurt', label:'spin kick (4 fases)', bron:'c6c2056'},
+  sidekick  : {naam:'zijtrap', start:540, active:162, rec:198, reach:102, chip:2, dmg:8, stun:240, gain:8.8, adv:24, kbv:6, fx:'spark', react:'guard', label:'zijtrap', bron:'afgeleid van highkick'},
+  sweep     : {naam:'veegtrap', start:540, active:162, rec:198, reach:114, chip:2, dmg:7, stun:320, gain:7.7, adv:24, kbv:6, fx:'arcs', react:'guard', low:true, label:'veegtrap', bron:'afgeleid van highkick'},
+  lariat    : {naam:'lariat', start:540, active:162, rec:198, reach:116, chip:2, dmg:9, stun:270, gain:9.9, adv:34, kbv:14, fx:'arcs', react:'guard', label:'lariat', bron:'afgeleid van chain'},
+  heavy     : {naam:'zware slag', start:540, active:162, rec:198, reach:106, chip:3, dmg:11, stun:290, gain:12.1, adv:34, kbv:14, fx:'star', react:'guard', label:'zware slag', bron:'afgeleid van chain'},
+  rush      : {naam:'klauwrush', start:495, active:182, rec:223, reach:102, chip:2, dmg:10, stun:280, gain:11.0, adv:-34, kbv:18, fx:'arcs', react:'guard', label:'counter: claw-rush (4 fases)', bron:'c6c2056'},
+  grapple   : {naam:'grapple', start:650, active:200, rec:450, reach:74, chip:0, dmg:16, stun:430, gain:17.6, adv:18, kbv:-26, fx:'heart', react:'hurt2', throw:true, label:'GRAPPLE: lift → throw', bron:'c6c2056'},
+  air       : {naam:'luchtschop', start:350, active:158, rec:192, reach:104, chip:2, dmg:9, stun:250, gain:9.9, adv:34, kbv:10, fx:'star', react:'guard', aerial:true, label:'JUMP-IN: klim → luchtschop (4 fases)', bron:'c6c2056', teamA:{fx:'star',adv:34,kbv:10,react:'guard'}, teamB:{fx:'arcs',adv:-28,kbv:30,react:'hurt'}},
+  super     : {naam:'★ SUPER ★', start:1512, active:200, rec:388, reach:136, chip:6, dmg:26, stun:640, gain:28.6, cost:50, fx:'ringV', react:'hurt2', superflag:true, label:'★ SUPER: 8-frame reeks ★', bron:'c6c2056'},
+  piethrow  : {naam:'taartworp', start:713, active:0, rec:437, dmg:12, gain:13.2, react:'hurt', proj:1, label:'SPECIAL: taartworp (4 fases)', bron:'c6c2056'},
+  pagethrow : {naam:'paginawerp', start:660, active:0, rec:440, dmg:11, gain:12.1, react:'dizzy', proj:1, label:'SPECIAL: dagboekpagina (4 fases)', bron:'c6c2056'},
+  orbcast   : {naam:'orbworp', start:660, active:0, rec:440, dmg:9, gain:9.9, react:'dizzy', proj:1, label:'orbworp', bron:'afgeleid van pagethrow'},
+  special   : {naam:'speciaal', start:713, active:0, rec:437, dmg:9, gain:9.9, react:'hurt', proj:1, label:'speciaal', bron:'afgeleid van piethrow'},
+  special2  : {naam:'speciaal twee', start:713, active:0, rec:437, dmg:9, gain:9.9, react:'hurt', proj:1, label:'speciaal twee', bron:'afgeleid van piethrow'},
+  special3  : {naam:'speciaal drie', start:713, active:0, rec:437, dmg:10, gain:11.0, react:'hurt', proj:1, label:'speciaal drie', bron:'afgeleid van piethrow'},
+};
+/* projectiel-per-move, want de twee helden gooien different spul */
+const PROJ_A = { piethrow:'pie', special:'pie', special2:'heart', special3:'star' };
+const PROJ_B = { pagethrow:'page', orbcast:'ball', special:'skull', special2:'bomb', special3:'arcs' };
+/* per team de aanvalsknoppen die ze ís hebben (anders teken je een leeg frame) */
+const LIST_A = ['jab', 'cross', 'chain', 'highkick', 'sweep', 'lariat', 'heavy', 'grapple', 'air'];
+const LIST_B = ['jab', 'rush', 'chain', 'sidekick', 'spinkick', 'heavy', 'grapple', 'air'];
+const POK_A = ['piethrow', 'special2'];
+const POK_B = ['orbcast', 'pagethrow'];
+
+/* ---------- engine: de uitkomst rolt uit positie en frames ---------- */
+let phase = 'intro', phaseT = 0, label = 'ronde 1', hitstop = 0;
+let banner = '', bannerT = 0;
+let projectiles = [], sparks = [], shake = 0, flash = 0, round = 1, timer = 99;
+let playing = true, speed = 1;
+
+function has(f, key) { return F(f.side, key).length > 0; }
+
+function setAnim(f, key, keep) {
+  if (!has(f, key)) return false;
+  const zelfde = f.anim && f.anim.key === key;
+  f.anim = { key: key, frames: F(f.side, key), t: (zelfde && keep) ? f.anim.t : 0 };
+  return true;
+}
+
+function guard(f, modus) {                // dekt mits/hoog, verliest van werpen
+  f.blocking = true;
+  f.guardMode = modus || (rnd() < 0.34 ? 'crouch' : 'stand');
+  setAnim(f, f.guardMode === 'crouch' ? 'crouch' : 'guard');
+  f.guardT = 460 + rnd() * 380;
+  label = 'dekken';
+  return true;
+}
+function backdash(f) { setAnim(f, 'backc'); f.vx = -f.face * 0.24; label = 'wegduiken'; return true; }
+
+function startMove(f, key) {
+  const m = MOVES[key];
+  if (!m || f.act || f.stun > 0 || !has(f, key)) return false;
+  if (m.cost) {
+    if (f.meter < m.cost) {
+      log('<b>' + f.name + '</b> · ' + m.naam + ' heeft ' + m.cost + ' meter nodig (' +
+          Math.round(f.meter) + ') — afgeslagen');
+      return false;
+    }
+    f.meter -= m.cost;                   // meter is een grondstof geworden, geen sierraad
+  }
+  f.act = { key: key, m: m, t: 0, raak: false };
+  f.blocking = false; f.guardMode = null;
+  setAnim(f, key);
+  label = m.label || m.naam;
+  return true;
+}
+
+function mist(f, m, waarom) {
+  log('<b>' + f.name + '</b> · ' + m.naam + ' <i>mist</i> — ' + waarom);
+  label = m.naam + ' · mist';
+}
+
+function resolveMove(f, o) {
+  const a = f.act, m = a.m;
+  if (m.proj) {
+    const k = (f.side === 'a' ? PROJ_A : PROJ_B)[a.key] || 'spark';
+    projectiles.push({ id: FX[k], x: f.x + f.face * 46, y: FLOOR - 74, vx: f.face * 0.62,
+                       dmg: m.dmg * 0.6, owner: f, target: o, high: !!m.high, t: 0 });
+    f.meter = Math.min(100, f.meter + m.gain);
+    log('<b>' + f.name + '</b> · ' + m.naam + ' → ' + k);
+    return;
+  }
+  const d = Math.abs(f.x - o.x);
+  if (m.aerial && f.lift < 40) return mist(f, m, 'niet in de lucht');
+  if (!m.aerial && !m.throw && o.lift > 46) return mist(f, m, 'doel is in de lucht');
+  if (d > m.reach) return mist(f, m, 'afstand ' + Math.round(d) + ' > bereik ' + m.reach);
+  if (o.blocking && !m.throw && !m.overhead) {
+    const chip = m.chip || 1;
+    o.hp = Math.max(0, o.hp - chip);
+    const asB = o.x >= f.x ? 1 : -1;
+    if (m.kbv) o.schuif = { px: m.kbv * asB, over: Math.max(160, m.stun || 220), t: 0 };
+    if (m.adv) f.x -= m.adv * asB * 0.35;          // dekkende aanval glijdt licht terug
+    o.blockCount++;
+    sparks.push({ id: FX.spark, x: o.x + (o.x >= f.x ? -30 : 30), y: FLOOR - 104, t: 0, blok: true });
+    hitstop = 50; label = 'gedekt' + (m.labelblok ? ' \u2192 ' + m.labelblok : '');
+    log('<b>' + o.name + '</b> · <span class="ok">dekt</span> ' + m.naam + ' (chip ' + chip + ')');
+    if (o.hp <= 0) endRound(f, o, 'K.O.');
+    return;
+  }
+  o.hp = Math.max(0, o.hp - m.dmg);
+  o.flash = 170; o.stun = m.stun;
+  const asA = o.x >= f.x ? 1 : -1;
+  if (m.kbv) o.schuif = { px: m.kbv * asA, over: Math.max(160, m.stun || 220), t: 0 };
+  if (m.overhead && o.blocking) log('<b>' + o.name + '</b> · overdruk: hoge aanval door het blok');
+  const rr = (f.side === 'b' && m.teamB && m.teamB.react) ? m.teamB.react : m.react;
+  setAnim(o, has(o, rr) ? rr : (m.dmg >= 12 ? 'hurt2' : 'hurt'));
+  f.combo++; f.comboT = 1200;
+  f.meter = Math.min(100, f.meter + m.gain);
+  /* Het origineel gaf het doel hier geen meter: alleen een projectiel-tref
+     gaf de geraakte 0.8× (die regel staat in stepProjectiles). */
+  const fxNaam = (f.side === 'b' && m.teamB && m.teamB.fx) ? m.teamB.fx : (m.fx || 'spark');
+  sparks.push({ id: FX[fxNaam] || FX.spark, x: o.x, y: FLOOR - 100, t: 0, big: !!m.superflag });
+  hitstop = m.superflag ? 170 : (m.dmg >= 12 ? 120 : 80);
+  shake = Math.max(shake, m.superflag ? 340 : 90 + m.dmg * 6);   // originiele schok/flits
+  if (m.superflag) flash = 260;
+  log('<b>' + f.name + '</b> · ' + m.naam + ' treft (' + m.dmg + ')' +
+      (f.combo > 1 ? ' <span class="cb">' + f.combo + ' hit combo</span>' : ''));
+  if (o.hp <= 0) endRound(f, o, 'K.O.');
+}
+
+function ai(f, o, dt) {
+  if (phase !== 'fight' || f.act || f.stun > 0) return;
+  f.think -= dt; if (f.think > 0) return;
+  f.think = 200 + rnd() * 340;
+  const d = Math.abs(f.x - o.x);
+  /* reikwijdte inclusief de stap-paden uit het origineel: een move met adv = 34 px
+     sluit zelf 34 px, dus daar mag de AI al op beslissen (move:[adx,bdx], git c6c2056) */
+  const reik = k => MOVES[k].reach + (MOVES[k].adv > 0 ? MOVES[k].adv : 0);
+  const o_m = o.act && o.act.m;
+  if (o_m && !o_m.proj && o_m.reach + 34 > d) {          // dreiging: reageer
+    const r = rnd();
+    if (o_m.throw) { if (r < 0.34) return backdash(f); }
+    else if (o_m.overhead) { if (r < 0.5) return guard(f, 'crouch'); }
+    else if (r < (o.blockCount > 4 ? 0.44 : 0.66)) return guard(f);
+  }
+  if (f.meter >= MOVES.super.cost && d < MOVES.super.reach && rnd() < 0.6)
+    return void startMove(f, 'super');
+  if (d > 152) {
+    if (rnd() < 0.36) {
+      const p = (f.side === 'a' ? POK_A : POK_B).filter(k => has(f, k));
+      if (p.length) return void startMove(f, p[(rnd() * p.length) | 0]);
+    }
+    if (rnd() < 0.22 && d <= reik('air') + 44) return void startMove(f, 'air');
+    return;
+  }
+  if (d < 68 && rnd() < 0.35) { f.retreat = 260; return; }
+  const list = (f.side === 'a' ? LIST_A : LIST_B).filter(k => has(f, k) && d <= reik(k));
+  if (!list.length) return;
+  startMove(f, list[(rnd() * list.length) | 0]);
+}
+
+function endRound(w, l, reden) {
+  if (phase === 'ko' || phase === 'post') return;
+  w.wins++; phase = 'ko'; phaseT = 0;
+  setAnim(l, l.hp <= 0 ? 'ko' : 'lose'); setAnim(w, 'win');
+  banner = reden === 'K.O.' ? 'K.O.' : 'TIJD OP'; bannerT = 1700;
+  log('◆ <b>' + w.name + '</b> wint ronde ' + round + ' — ' + reden + ', ' +
+      Math.round(w.hp) + ' HP over  (stand ' + A.wins + '-' + B.wins + ')');
+}
+function timeOver() {
+  if (A.hp === B.hp) { phase = 'ko'; phaseT = 0; banner = 'GELIJK'; bannerT = 1500; log('◆ gelijk spel op tijd'); return; }
+  const w = A.hp > B.hp ? A : B;
+  endRound(w, w === A ? B : A, 'TIJD OP');
+}
+
+function startRound() {
+  A.hp = B.hp = 100; A.meter = B.meter = 0;
+  A.x = 180; B.x = 844; A.lift = B.lift = 0; A.vx = B.vx = 0; A.schuif = B.schuif = null;
+  A.act = B.act = null; A.stun = B.stun = 0; A.combo = B.combo = 0; A.comboT = B.comboT = 0;
+  A.blocking = B.blocking = false; A.guardMode = B.guardMode = null;
+  A.guardT = B.guardT = 0; A.blockCount = B.blockCount = 0; A.retreat = B.retreat = 0;
+  A.think = B.think = 240; A.face = 1; B.face = -1;
+  projectiles = []; sparks = []; timer = 99; hitstop = 0;
+  phase = 'intro'; phaseT = 0; label = 'ronde ' + round;
+  setAnim(A, 'intro'); setAnim(B, 'intro');
+  log('--- ronde ' + round + ' ---');
+}
+
+function curFrame(f) {
+  if (!f.anim || !f.anim.frames.length) return null;
+  /* 175 ms per lucht-frame: 4 poses = 700 ms, exact de duur van de sprong-stap */
+  const per = (f.anim.key === 'super') ? 220 : (f.anim.key === 'air') ? 175
+            : (KETEN[f.anim.key] ? 110 : 130);
+  const i = Math.floor(f.anim.t / per);
+  /* een sprong is een eenmalige reeks: klim → piek → schop → landing, niet loopen */
+  return f.anim.frames[NOLOOP.has(f.anim.key) ? Math.min(f.anim.frames.length - 1, i)
+                                              : i % f.anim.frames.length];
+}
+
+function step(dt) {
+  if (hitstop > 0) {                     // treffer-bevriezing: geeft gewicht
+    hitstop -= dt;
+    if (shake > 0) shake -= dt;
+    if (flash > 0) flash -= dt;
+    return;
+  }
+  phaseT += dt;
+  if (bannerT > 0) bannerT -= dt;
+
+  if (phase === 'intro') {
+    if (phaseT > 1600) { phase = 'fight'; banner = 'FIGHT!'; bannerT = 900; label = 'gevecht'; setAnim(A, 'idle'); setAnim(B, 'idle'); }
+  } else if (phase === 'ko') {
+    if (phaseT > 2300) {
+      if (A.wins >= 2 || B.wins >= 2) {
+        const mw = A.wins > B.wins ? A : B;
+        banner = mw.name + ' WINT DE MATCH'; bannerT = 2000; phase = 'post'; phaseT = 0;
+        log('★ <b>' + mw.name + '</b> wint de match ' + Math.max(A.wins, B.wins) + '-' + Math.min(A.wins, B.wins));
+        A.wins = B.wins = 0; round = 0;
+      } else { round++; startRound(); }
+    }
+  } else if (phase === 'post') {
+    if (phaseT > 2200) { round++; startRound(); }
+  }
+
+  if (phase === 'fight') {
+    timer = Math.max(0, timer - dt / 1000);
+    if (timer === 0) timeOver();
+  }
+
+  for (const paar of [[A, B], [B, A]]) {
+    const f = paar[0], o = paar[1];
+    if (f.anim) f.anim.t += dt;
+    if (f.flash > 0) f.flash -= dt;
+    if (f.comboT > 0) { f.comboT -= dt; if (f.comboT <= 0) f.combo = 0; }
+    if (f.guardT > 0) { f.guardT -= dt; if (f.guardT <= 0) { f.blocking = false; f.guardMode = null; } }
+    if (f.retreat > 0) f.retreat -= dt;
+    if (f.stun > 0) {
+      f.stun -= dt;
+      if (f.stun <= 0 && phase === 'fight' && !f.act) setAnim(f, 'idle');
+    }
+    if (f.vx) { f.x += f.vx * dt; f.vx *= Math.pow(0.86, dt / 16); if (Math.abs(f.vx) < 0.006) f.vx = 0; }
+
+    if (f.act && f.act.m.aerial) {       // sprong-arc past zich aan de actieve frames aan
+      const T = f.act.m.start + f.act.m.active + f.act.m.rec;
+      const p = Math.min(1, f.act.t / T);
+      f.lift = 4 * 120 * p * (1 - p);
+    } else if (f.lift > 0) f.lift = Math.max(0, f.lift - dt * 0.35);
+
+    if (f.act) {
+      const m = f.act.m;
+      f.act.t += dt;
+      /* Originele verplaatsing: `A.x += s.move[0] * (dt / dur)` — px gespreid over de
+         hele stap, niet een impuls. adv/kbv komen 1-op-1 uit move:[adx,bdx]. */
+      if (m.adv) {
+        const as = o.x >= f.x ? 1 : -1, T = m.start + (m.active || 0) + m.rec;
+        f.x += m.adv * as * (dt / T);
+      }
+      if (f.schuif) {
+        const sc = f.schuif, rest = Math.min(dt, Math.max(0, sc.over - sc.t));
+        f.x += sc.px * (rest / sc.over); sc.t += dt;
+        if (sc.t >= sc.over) f.schuif = null;
+      }
+      if (!f.act.raak && f.act.t >= m.start) { f.act.raak = true; if (phase === 'fight') resolveMove(f, o); }
+      if (f.act && f.act.t >= m.start + (m.active || 0) + m.rec) {
+        f.act = null;
+        if (phase === 'fight' && f.stun <= 0) setAnim(f, 'idle');
+      }
+    } else if (phase === 'fight') ai(f, o, dt);
+
+    if (phase === 'fight' && !f.act && f.stun <= 0 && !f.blocking) {
+      const d = Math.abs(f.x - o.x);
+      const richting = f.retreat > 0 ? -1 : 1;
+      if (d > 106 && richting > 0) { f.x += f.face * 0.185 * dt; if (f.anim && f.anim.key !== 'walkc') setAnim(f, 'walkc', true); }
+      else if (d < 60 || richting < 0) { f.x -= f.face * 0.13 * dt; if (f.anim && f.anim.key !== 'backc') setAnim(f, 'backc', true); }
+      else if (f.anim && f.anim.key !== 'idle') setAnim(f, 'idle', true);
+    }
+    f.face = o.x >= f.x ? 1 : -1;
+  }
+  /* lichamen duwen elkaar uiteen, en blijven binnen de ring */
+  const dx = B.x - A.x;
+  if (Math.abs(dx) < 64) { const p = (64 - Math.abs(dx)) / 2 * (dx < 0 ? -1 : 1); A.x -= p; B.x += p; }
+  A.x = Math.min(980, Math.max(44, A.x)); B.x = Math.min(980, Math.max(44, B.x));
+}
+
+function stepProjectiles(dt) {
+  for (const p of projectiles) {
+    p.x += p.vx * dt; p.t += dt;
+    const o = p.target;
+    if (!p.geraakt && Math.abs(p.x - o.x) < 26) {
+      if (o.lift > 58) {
+        if (!p.logd) { p.logd = true; log('<b>' + o.name + '</b> · <span class="ok">springt eroverheen</span>'); }
+      } else if (p.high && o.guardMode === 'crouch') {
+        if (!p.logd) { p.logd = true; log('<b>' + o.name + '</b> · <span class="ok">bukt eronderdoor</span>'); }
+      } else if (o.blocking) {
+        p.geraakt = true; p.dead = true;
+        o.hp = Math.max(0, o.hp - 1); o.blockCount++;
+        sparks.push({ id: FX.spark, x: o.x, y: FLOOR - 100, t: 0, blok: true });
+        log('<b>' + o.name + '</b> · <span class="ok">dekt</span> het projectiel (chip 1)');
+        if (o.hp <= 0) endRound(p.owner, o, 'K.O.');
+      } else {
+        p.geraakt = true; p.dead = true;
+        o.hp = Math.max(0, o.hp - p.dmg); o.flash = 180; o.stun = 230;
+        setAnim(o, has(o, 'hurt') ? 'hurt' : 'hurt2');
+        /* het origineel: alleen het doel krijgt meter, met 0.8x */
+        o.meter = Math.min(100, o.meter + p.dmg * 0.8);
+        sparks.push({ id: p.id, x: o.x, y: FLOOR - 100, t: 0 });
+        hitstop = 70; shake = Math.max(shake, 90);
+        log('<b>' + p.owner.name + '</b> · projectiel treft (' + p.dmg + ')');
+        if (o.hp <= 0) endRound(p.owner, o, 'K.O.');
+      }
+    }
+    if (p.x < -80 || p.x > CW + 80) p.dead = true;
+  }
+  projectiles = projectiles.filter(p => !p.dead);
+  for (const s of sparks) s.t += dt;
+  sparks = sparks.filter(s => s.t < 320);
+  if (shake > 0) shake -= dt;
+  if (flash > 0) flash -= dt;
+}
+
+
+/* ---------- podium-achtergrond (een keer voorgetekend) ---------- */
+let stageCanvas = null;
+function buildStage(img) {
+  const c = document.createElement('canvas');
+  c.width = CW; c.height = CH;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const sc = Math.max(CW / img.naturalWidth, CH / img.naturalHeight);
+  const w = img.naturalWidth * sc, h = img.naturalHeight * sc;
+  g.drawImage(img, (CW - w) / 2, (CH - h) / 2, w, h);
+  /* donkere vloerstrook onder de grond: sprites moeten lezen */
+  const fl = g.createLinearGradient(0, FLOOR - 30, 0, CH);
+  fl.addColorStop(0, 'rgba(0,0,0,0)');
+  fl.addColorStop(0.55, 'rgba(4,4,10,0.42)');
+  fl.addColorStop(1, 'rgba(0,0,0,0.66)');
+  g.fillStyle = fl; g.fillRect(0, FLOOR - 30, CW, CH - FLOOR + 30);
+  /* bovenkant afzwakken zodat HUD-leesbaar blijft */
+  const top = g.createLinearGradient(0, 0, 0, 92);
+  top.addColorStop(0, 'rgba(0,0,0,0.62)'); top.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = top; g.fillRect(0, 0, CW, 92);
+  return c;
+}
+(function loadStage() {
+  const im = new Image();
+  im.onload = () => { stageCanvas = buildStage(im); log('podium geladen: <b>' + im.naturalWidth + '&times;' + im.naturalHeight + '</b>'); };
+  im.onerror = () => log('podium niet bereikbaar — zwarte arena');
+  im.src = STAGE_SRC;
+})();
+
+/* ---------- render ---------- */
+function drawImg(im, x, y, face, alpha, sc) {
+  if (!im || !im.ok || !im.naturalWidth) return;
+  const k = sc || SPRITE_SCALE;
+  const w = im.naturalWidth * k, h = im.naturalHeight * k;
+  ctx.save();
+  if (alpha != null) ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  if (face < 0) ctx.scale(-1, 1);
+  ctx.drawImage(im, -w / 2, -h, w, h);
+  ctx.restore();
+}
+
+function drawFighter(f, team) {
+  const im = curFrame(f) || (f.anim && f.anim.frames[0]);
+  /* De engine hield f.lift bij in de staat, maar tekende er nooit iets mee:
+     bob was `f.anim ? 0 : 0` — dode code sinds de eerste demo, dus de sprong was
+     onzichtbaar (alleen de air-posing en het label veranderden). Nu volgt het
+     sprite-anker de lift, en de grondschaduwing krompt en vervaagt mee, zodat de
+     hoogte ook in een stilstaand beeld leesbaar is. */
+  const lucht = Math.max(0, f.lift || 0);
+  /* schaduw op de vloer: kleiner en lichter naarmate de vechter hoger zit */
+  ctx.save();
+  ctx.globalAlpha = .5 * (1 - Math.min(.62, lucht / 190)); ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.ellipse(f.x, FLOOR + 6,
+    42 * (1 - Math.min(.5, lucht / 300)), 9 * (1 - Math.min(.55, lucht / 240)), 0, 0, 6.283); ctx.fill();
+  ctx.restore();
+  const ghost = f.flash > 0 ? (Math.floor(f.flash / 60) % 2 ? .35 : 1) : 1;
+  drawImg(im, f.x, FLOOR - lucht, f.face, ghost, SPRITE_SCALE);
+}
+
+function drawHUD() {
+  ctx.save();
+  /* health */
+  function bar(x, w, f, right) {
+    ctx.fillStyle = '#12141c'; ctx.fillRect(x, 22, w, 16);
+    const hw = (w - 4) * f.hp / 100;
+    const g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, f.color); g.addColorStop(1, '#fff');
+    ctx.fillStyle = g;
+    ctx.fillRect(right ? x + 2 + (w - 4 - hw) : x + 2, 24, hw, 12);
+    ctx.strokeStyle = '#2b2f3d'; ctx.strokeRect(x + .5, 22.5, w, 16);
+    /* super-meter */
+    ctx.fillStyle = '#0e1016'; ctx.fillRect(x, 42, w, 6);
+    ctx.fillStyle = f.meter >= 100 ? '#ffd232' : '#4b5170';
+    const mw = (w - 2) * f.meter / 100;
+    ctx.fillRect(right ? x + 1 + (w - 2 - mw) : x + 1, 43, mw, 4);
+    ctx.font = 'bold 13px ui-monospace,monospace'; ctx.fillStyle = '#e8e9ee';
+    ctx.textAlign = right ? 'right' : 'left';
+    ctx.fillText(f.name + '  ' + f.hp + '%', right ? x + w : x, 60);
+    ctx.textAlign = 'left';
+  }
+  bar(24, 400, A, false);
+  bar(CW - 424, 400, B, true);
+  ctx.font = 'bold 22px ui-monospace,monospace'; ctx.fillStyle = '#ffd232';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(Math.max(0, Math.ceil(timer))).padStart(2, '0'), CW / 2, 40);
+  ctx.font = '11px ui-monospace,monospace'; ctx.fillStyle = '#8b8fa3';
+  ctx.fillText('RONDE ' + round + '   ·   ' + phase.toUpperCase() + '   ·   wins ' + A.wins + '-' + B.wins, CW / 2, 58);
+  ctx.textAlign = 'left';
+  /* caption: welke move er nu live gaande is */
+  if (label) {
+    ctx.font = 'bold 13px ui-monospace,monospace';
+    ctx.fillStyle = 'rgba(255,255,255,.86)';
+    ctx.textAlign = 'center';
+    ctx.fillText(label.toUpperCase(), CW / 2, CH - 18);
+  }
+  /* comboteller boven de aanvaller */
+  for (const f of [A, B]) {
+    if (f.combo > 1) {
+      ctx.font = 'bold 18px ui-monospace,monospace';
+      ctx.fillStyle = '#ffd232'; ctx.textAlign = 'center';
+      ctx.fillText(f.combo + ' HIT', f.x, FLOOR - 168);
+      ctx.font = '10px ui-monospace,monospace'; ctx.fillStyle = 'rgba(255,210,50,.75)';
+      ctx.fillText('COMBO', f.x, FLOOR - 154);
+    }
+  }
+  /* banner: FIGHT! / K.O. / matchwinst */
+  if (bannerT > 0 && banner) {
+    const a = Math.min(1, bannerT / 380);
+    ctx.globalAlpha = a; ctx.textAlign = 'center';
+    ctx.font = 'bold 46px ui-monospace,monospace';
+    ctx.fillStyle = '#0a0a12'; ctx.fillText(banner, CW / 2 + 3, CH / 2 - 22);
+    ctx.fillStyle = banner.indexOf('MATCH') >= 0 ? '#63e6a5' : '#ffd232';
+    ctx.fillText(banner, CW / 2, CH / 2 - 25);
+    ctx.globalAlpha = 1;
+  }
+  ctx.textAlign = 'left';
+  ctx.restore();
+}
+
+function render() {
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - .5) * 8, (Math.random() - .5) * 5);
+  /* arena */
+  if (stageCanvas) { ctx.drawImage(stageCanvas, 0, 0); }
+  const g = ctx.createLinearGradient(0, 0, 0, CH);
+  g.addColorStop(0, '#12081d'); g.addColorStop(.6, '#080911'); g.addColorStop(1, '#000');
+  ctx.fillStyle = g; ctx.fillRect(-20, -20, CW + 40, CH + 40);
+  /* ring-lijn */
+  if (!stageCanvas) {
+    ctx.fillStyle = 'rgba(10,10,18,' + (stageCanvas ? 0 : 0.72) + ')';
+    ctx.fillRect(0, FLOOR + 8, CW, CH - FLOOR - 8);
+    ctx.strokeStyle = '#242a3c'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(60, FLOOR + 8); ctx.lineTo(CW - 60, FLOOR + 8); ctx.stroke();
+    ctx.strokeStyle = 'rgba(154,106,255,.16)';
+    for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(60 + i * ((CW - 120) / 8), FLOOR + 8); ctx.lineTo(60 + i * ((CW - 120) / 8), FLOOR + 64); ctx.stroke(); }
+  } else {
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(150, FLOOR + 10); ctx.lineTo(CW - 150, FLOOR + 10); ctx.stroke();
+  }
+
+  drawFighter(A, 'a');
+  drawFighter(B, 'b');
+
+  for (const p of projectiles) drawImg(resolveImg(p.id), p.x, p.y, 1, null, PROJ_SCALE);
+  for (const s of sparks) {
+    const im = resolveImg(s.id);
+    const k = 1 + s.t / 260;
+    const schaal = s.big ? 2.4 : (s.blok ? 1.05 : 1.4);   // blok: klein, groen vonkje
+    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - s.t / (s.blok ? 220 : 320));
+    if (s.blok) { ctx.filter = 'hue-rotate(90deg) brightness(1.3)'; }
+    ctx.translate(s.x, s.y); ctx.scale(k * schaal, k * schaal);
+    if (im && im.ok) ctx.drawImage(im, -im.naturalWidth * 1.2, -im.naturalHeight * 1.2, im.naturalWidth * 2.4, im.naturalHeight * 2.4);
+    ctx.restore();
+  }
+  ctx.restore();
+  if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash / 900) + ')'; ctx.fillRect(0, 0, CW, CH); }
+  drawHUD();
+}
+function resolveImg(id) { const it = resolve(id); return it ? loadImg(it.file) : null; }
+
+/* ---------- logging ---------- */
+const logEl = document.getElementById('log');
+const lines = [];
+function log(t) {
+  lines.push(t);
+  while (lines.length > 9) lines.shift();
+  logEl.innerHTML = lines.join('<br>') + (missing.length ? '<br><span class="miss">ontbrekende id: ' + missing.slice(0, 4).join(', ') + (missing.length > 4 ? ' +' + (missing.length - 4) : '') + '</span>' : '');
+}
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(60, now - last); last = now;
+  if (playing) { step(dt * speed); stepProjectiles(dt * speed); }
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- controls ---------- */
+document.getElementById('pp').onclick = e => {
+  playing = !playing;
+  e.target.textContent = playing ? '❚❚ pauze' : '▶ afspelen';
+  e.target.classList.toggle('on', playing);
+};
+document.getElementById('next').onclick = () => { if (phase === 'intro') phaseT = 1600; };
+for (const b of document.querySelectorAll('[data-sp]')) {
+  b.onclick = () => {
+    speed = parseFloat(b.dataset.sp);
+    for (const o of document.querySelectorAll('[data-sp]')) o.classList.toggle('on', o === b);
+  };
+}
+
+/* ---------- start ---------- */
+A.face = 1; B.face = -1;
+for (const t of ['a', 'b']) for (const k in M[t]) F(t, k);
+log('bron: <b>ingebedde index</b> · ' + Object.keys(byId).length + ' id\'s');
+startRound();
+requestAnimationFrame(loop);
+
+/* manifest bijmengen (optioneel): nieuwe READY-items doen meteen mee */
+fetch('gallery/manifest.json?_=' + Date.now())
+  .then(r => r.json())
+  .then(mm => {
+    let nieuw = 0;
+    for (const it of mm.items) {
+      if (it.id && it.type === 'READY' && !byId[it.id]) { byId[it.id] = it; nieuw++; }
+    }
+    if (nieuw) {
+      for (const t of ['a', 'b']) for (const k in M[t]) delete fc[t + ':' + k];
+      log('manifest bijgemengd: <b>+' + nieuw + '</b> nieuwe id\'s');
+    }
+  })
+  .catch(() => { log('manifest niet bereikbaar — verder op de ingebedde index'); });
+</script>
+</body>
+</html>

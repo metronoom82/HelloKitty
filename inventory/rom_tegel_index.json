@@ -1,0 +1,56 @@
+{
+ "rom": "mmpr-fighting-edition-usa.sfc",
+ "rom_sha256": "1b85c0690aa156a255c7f79e133e453345452698fa98abf8df744c262d0cf865",
+ "bank": [
+  "0x80000",
+  "0x140000"
+ ],
+ "tile_size": 32,
+ "tegel_grootte_bewezen": "GRAPHICS_MAP.md: shift 0 geeft SNES plane-asymmetrie",
+ "per_palette": {
+  "4": {
+   "tegels_in_use": 15,
+   "niet_leeg": 13,
+   "letterlijk_in_bank": 11,
+   "niet_gevonden": 2,
+   "rom_offsets": [
+    "0x87100",
+    "0x875c0",
+    "0x89480",
+    "0x894c0",
+    "0x8c180",
+    "0x8c4c0",
+    "0x8c500",
+    "0x8c540",
+    "0x8c580",
+    "0x8c5c0",
+    "0x8c800"
+   ]
+  },
+  "5": {
+   "tegels_in_use": 13,
+   "niet_leeg": 11,
+   "letterlijk_in_bank": 11,
+   "niet_gevonden": 0,
+   "rom_offsets": [
+    "0x8b9c0",
+    "0x8bd40",
+    "0x8bd80",
+    "0x8bdc0",
+    "0xa0900",
+    "0xa0980",
+    "0xa09c0",
+    "0xa0d80",
+    "0xa0dc0",
+    "0xa1000",
+    "0xa1040",
+    "0xa1400",
+    "0xa1440",
+    "0xa3180",
+    "0xa3c00",
+    "0xa3d80"
+   ]
+  }
+ },
+ "unieke_offsets": 27
+}

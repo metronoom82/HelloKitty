@@ -10,7 +10,7 @@ Ter herinnering, de oude script-versie (gemeten 2026-12-25, commit 6e6d516^):
   KO's kwamen uit het script (A.hp = 0) niet uit de HP.
 */
 const fs = require('fs'), vm = require('vm');
-const target = process.argv[2] || 'battle.html';
+const target = process.argv[2] || 'experiments/battle_gevechtskern.html';
 const html = fs.readFileSync(__dirname + '/../' + target, 'utf8');
 const js = html.match(/<script>([\s\S]*)<\/script>/)[1];
 const manifest = JSON.parse(fs.readFileSync(__dirname + '/../gallery/manifest.json', 'utf8'));

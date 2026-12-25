@@ -149,12 +149,22 @@ var TEKEND = [];
 var VVLOOR = FLOOR, VSPR = SPRITE_SCALE;
 `, sandbox);
 
-const peek = () => vm.runInContext(
-  '({round, phase, hpA: A.hp, hpB: B.hp, mA: Math.round(A.meter), mB: Math.round(B.meter), ' +
-  'xA: Math.round(A.x), xB: Math.round(B.x), proj: projectiles.length, sparks: sparks.length, ' +
-  'wins: A.wins + "-" + B.wins, label: label, tm: Math.ceil(timer), combo: Math.max(A.combo, B.combo), ' +
-  'la: A.lift || 0, lb: B.lift || 0, fl: VVLOOR, spr: VSPR, ' +
-  'loaded: Object.keys(imgCache).length, miss: missing.length})', sandbox);
+/* Deze harness draait op BEIDE varianzen: de originele demo (rondescenario,
+   git c6c2056) en het losse engine-experiment in experiments/. Het origineel heeft
+   geen phase/label/timer — dus elke veldafvraging is typeof-bewaking. */
+const HAS_ENGINE = /\bfunction resolveMove\b/.test(js);
+const peek = () => vm.runInContext(`({
+  ronde: typeof round !== 'undefined' ? round : null,
+  fase:  typeof phase !== 'undefined' ? phase : (typeof si !== 'undefined' ? 'stap ' + si : '-'),
+  hpA: A.hp, hpB: B.hp, mA: Math.round(A.meter), mB: Math.round(B.meter),
+  xA: Math.round(A.x), xB: Math.round(B.x),
+  proj: typeof projectiles !== 'undefined' ? projectiles.length : 0,
+  vonk: typeof sparks !== 'undefined' ? sparks.length : 0,
+  label: typeof label !== 'undefined' ? label : (typeof script !== 'undefined' && script[si] ? script[si].label : ''),
+  timer: typeof timer !== 'undefined' ? Math.ceil(timer) : null,
+  combo: typeof A.combo !== 'undefined' ? Math.max(A.combo, B.combo) : 0,
+  la: A.lift || 0, lb: B.lift || 0, fl: FLOOR, spr: SPRITE_SCALE,
+  geladen: Object.keys(imgCache).length, mist: missing.length })`, sandbox);
 
 (async () => {
   await new Promise(r => setTimeout(r, 40));            // onload-golf laten landen
@@ -181,10 +191,10 @@ const peek = () => vm.runInContext(
         if (c.y < p.fl - 6) { tk.lucht++; tk.maxLift = Math.max(tk.maxLift, p.fl - c.y); }
       }
     }
-    if (p.label) seen.add(p.label);
+    if (p.label) seen.add(String(p.label));
     if (i % 1200 === 0) {
       const pad = (v, n) => String(v).padStart(n);
-      console.log('t=' + pad((i * 16 / 1000) | 0, 4) + 's  ronde=' + pad(p.round, 3) + '  fase=' + pad(p.phase, 6) +
+      console.log('t=' + pad((i * 16 / 1000) | 0, 4) + 's  ronde=' + String(p.ronde).padStart(3) + '  fase=' + String(p.fase).padEnd(6) +
         '  HP ' + pad(Math.round(p.hpA), 3) + '/' + pad(Math.round(p.hpB), 3) + '  meter ' + pad(p.mA, 3) + '/' + pad(p.mB, 3) +
         '  x=' + pad(p.xA, 4) + '/' + pad(p.xB, 4) + '  combo=' + p.combo + '  wins=' + p.wins);
     }
@@ -193,10 +203,10 @@ const peek = () => vm.runInContext(
   console.log('\n=== ROOKTEST ===');
   console.log('frames gedraaid :', frames);
   console.log('runtime-fouten  :', errors, eerste ? '(eerste: ' + eerste.message + ')' : '');
-  console.log('rondes          :', p.round, '| fase', p.phase, '| wins', p.wins);
+  console.log('rondes          :', p.ronde, '| fase', p.fase);
   console.log('labels gezien   :', seen.size);
-  console.log('sprites geladen :', p.loaded, "| ontbrekende id's:", p.miss);
-  console.log('einde-stand     : HP %d/%d · pos %d/%d · timer %d', Math.round(p.hpA), Math.round(p.hpB), p.xA, p.xB, p.tm);
+  console.log('sprites geladen :', p.geladen, "| ontbrekende id's:", p.mist);
+  console.log('einde-stand     : HP %d/%d - pos %d/%d - timer %s', Math.round(p.hpA), Math.round(p.hpB), p.xA, p.xB, p.timer);
   console.log('\n=== TEKENPAD (was in de vorige versie nooit getest) ===');
   console.log('drawImage       :', telling.drawImage, 'aanroepen');
   console.log('fillText        :', telling.fillText, 'aanroepen');

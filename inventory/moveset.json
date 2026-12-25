@@ -522,71 +522,15 @@
   }
  ],
  "gevechtslogica": {
-  "sinds": "commit na 6e6d516 — engine in battle.html, bron van waarheid is die code",
-  "moves": 19,
-  "regels": {
-   "bereik": "elke move heeft start/active/rec (ms) en reach (px tussen de/lichamen); een aanval op te grote afstand MIST",
-   "blok": "guard/crouch dekt mits en hoog voor chip-schade; werpen (grapple) en overheads (hoge trap) gaan erdoorheen",
-   "lucht": "grondaanvallen missen een doel met lift > 46 px; luchtaanvallen raken pas vanaf lift 40; projectielen vliegen onder een sprong door",
-   "meter": "meter is een grondstof: super kost 50 en wordt ingetekt; zonder meter wordt de poging afgeslagen",
-   "knockback": "vx met verval per frame + lichamen duwen elkaar uiteen onder 64 px",
-   "hitstop": "treffer bevroor 80-170 ms, super 170 ms + schermflits",
-   "combo": "opeenvolgende treffers tellen op en lopen na 1,2 s af",
-   "ronde": "KO volgt uit HP <= 0 (niet uit het script); tijdop beslist HP; best-of-3, daarna match-reset"
+  "status": "TERUGDRAOID — niet de demo",
+  "scope": "De demo (battle.html) is het originele rondescenario uit git c6c2056; in dit project worden ALLEEN de sprites vervangen, niet de game-regels.",
+  "experiment": "experiments/battle_gevechtskern.html — de eigen fysische engine (bereik, blok, meter, KO uit HP). Meetbaar bewijs blijft draaien: node tools/game_audit.js / tools/moves_controleer.js (100 OK) / tools/ritme_vergelijk.js.",
+  "originieel_behouden": {
+   "rondes": "roundFor() met 18 stappen, 121,8 HP schade over 18,5 s, startposities 180/844, sprongboog H=120, projectiel vx 0,62 / y FLOOR-74 / dmg*0,6 / trefstraal 26 px, meter: aanvaller dmg*1,1, doel 0,8x bij projectiel",
+   "bewijs": "battle.html byte-identiek aan c6c2056 + rooktest 9000 frames / 0 fouten / 171 sprites / 0 ontbrekende id's"
   },
-  "meetdata": {
-   "voor": "133/133 treffers buiten elk fysiek bereik (max 519 px), 501 HP door blok heen, 0 meter-bestedingen, KO opgelegd door script",
-   "na": "0 treffers buiten bereik, 23 afstand-whiffs, 60 dektingen, 2500 meter verbruikt over 50 supers, 15 K.O.-rondes uit HP, 6 match-winsten in 288 s",
-   "tool": "node tools/game_audit.js battle.html",
-   "huidig_deterministisch": "met seed 0x5EED1225: 21 rondes, 305 beslissingen, 0 treffers buiten bereik, 0 schade boven chip in blok, 41 whiffs (13%: 18 afstand, 3 doel in lucht, 4 projectiel gesprongen), 54 super-beslissingen / 2700 meter verbruikt, max grondafstand bij beslissing 301 px, gemiddeld 9,6 HP per treffer; twee runs van tools/game_audit.js zijn byte-identiek",
-   "huidig_na_origineel_fix": "14 rondes in 288 s, 248 beslissingen, 0 treffers buiten bereik, 0 schade boven chip in blok, 53 whiffs (21%: 24 afstand, 4 doel in lucht, 1 projectiel), 24 supers / 1200 meter verbruikt, max grondafstand bij beslissing 139 px, 9 K.O.-rondes uit HP, 4 match-winsten, gemiddeld 8,0 HP per treffer"
-  },
-  "determinisme": {
-   "waarom": "zonder seed geeft elke run andere cijfers, dan is 'meetdata' geen bewijs",
-   "hoe": "rnd() (mulberry32-achtig, SEED=0x5EED1225) vervangt 10 beslissingen in de gevechtsdata-regio; camera-shake blijft Math.random() want dat is pure ruis",
-   "bewijs": "node tools/game_audit.js battle.html twee keer -> diff leeg"
-  },
-  "tekenpad": {
-   "status_voordien": "de oude rooktest vuurde im.onload nooit af, dus im.ok bleef ongedefinieerd en render() tekende niets: '0 fouten' gold alleen de stap-logica",
-   "nu": "stub voert onload uit en toetst elke ctx-aanroep op eindige getallen en tegen de echte Canvas2D-ledenlijst",
-   "gemeten": "27001 drawImage, 52932 fillText, 0 NaN/Oneindig, 0 onbekende ctx-leden, 9000/9000 frames met beide vechters, 0 on-geladen beelden"
-  },
-  "sprong": {
-   "bug": "f.lift werd bijgehouden in de staat maar nooit getekend: bob = f.anim ? 0 : 0 is dode code, gemeten identical in git 815687f, 6e6d516 en 8f35c6d — de sprong was dus van het begin af aan onzichtbaar (alleen air-posing en label veranderden)",
-   "fix": "drawImg-anker tekent op FLOOR - lift; grondschaduw krompt (42 -> min 21 px breed) en vervaagt (alpha .5 -> .19) met de hoogte",
-   "gemeten": "lucht-frames 0 -> 347, hoogste getekende lift 118 px = precies de LIFT-constante, y-afwijking t.o.v. de engine-regel 62 -> 0",
-   "bewijsbeeld": "extracted/assets/battle/hk_sheets/sprong_bewijs.png (1328x504) — 10 door de engine vastgelegde drawImg-frames, boven = nu, onder = y=FLOOR",
-   "tool": "node tools/sprong_bewijs.js && python3 tools/sprong_bewijs.py"
-  },
-  "kanttekening": "de eerdere formulering 'mijn patch was een regressie' was onjuist: de patch greep door een typefout in het zoekpatroon mis en liet een bestaande bug staan. De neerslag-posing bestaat wel: endRound zet setAnim(verloren, 'ko') — een knockdown-veld had ik ten onrechte verondersteld (grep: 0 occurrences) en is niet ingebouwd",
-  "origineel_hersteld": {
-   "eis": "mechanica moet dezelfde waarden hebben als het origineel (git c6c2056)",
-   "bron": "inventory/origineel.json — uit roundFor() en step() geparseerd, niet overgetypt",
-   "moves": {
-    "jab": "dur 640 · contact .60 → start 384/active 115/rec 141 · dmg 5 · px 26/-8 · fx spark · reactie guard",
-    "cross": "dur 700 · .60 → 420/126/154 · dmg 7 · px 30/-12 · spark · guard",
-    "chain": "dur 900 · .60 → 540/162/198 · dmg 9 · px 34/-14 · spark · guard",
-    "rush": "dur 900 · .55 → 495/182/223 · dmg 10 · px -18/34 · arcs · guard",
-    "highkick": "dur 900 · .60 → 540/162/198 · dmg 8 · px 24/-6 · star · guard",
-    "grapple": "dur 1300 · .50 → 650/200/450 · dmg 16 · px 18/26 · heart · hurt2",
-    "air": "dur 700 · .50 → 350/158/192 · dmg 9 · team a px 34/-10 fx star reactie guard, team b px -30/28 fx arcs reactie hurt",
-    "spinkick": "dur 900 · .60 → 540/162/198 · dmg 9 · px -16/30 · arcs · hurt",
-    "super": "dur 2100 · .72 → 1512/200/388 · dmg 26 · fx ringV · hurt2 · shake 340 · flash 260",
-    "piethrow": "dur 1150 · .62 → 713/0/437 · dmg 12 → projectiel 12*0.6 · reactie hurt",
-    "pagethrow": "dur 1100 · .60 → 660/0/440 · dmg 11 → 6.6 · reactie dizzy"
-   },
-   "kentallen": "startposities 180/844, sprong H=120, projectiel vx 0,62 · y FLOOR-74 · dmg*0,6 · trefstraal 26 px, fonkel y FLOOR-100, meter: aanvaller dmg*1,1 en doel alleen bij projectiel 0,8×, ontlading 170 ms",
-   "afgeleid": "8 moves (sidekick, sweep, lariat, heavy, orbcast, special, special2, special3) heeft het origineel NOOIT gescript — die dragen bron:'afgeleid van …' en hun eigen naam op het scherm, niet de familie-caption",
-   "afgedwongen_door": "node tools/moves_controleer.js battle.html → 100 OK, 0 fout (vergelijkt MOVES uit de sandbox met inventory/origineel.json + 12 code-regels uit het oude step())",
-   "opmerking_reach": "reach/chip/stun/cost bestaan niet in het origineel (dat was een script zonder fysica) — die blijven engine-eigendom en staan apart vermeld"
-  },
-  "ritme": {
-   "tool": "node tools/ritme_vergelijk.js battle.html",
-   "live_engine": "25,2 s gevechtstijd per ronde · 170,9 HP van de 200-HP-pool · 21,4 treffers · 8,0 HP per treffer · 6,79 HP/s",
-   "origineel": "18,5 s per ronde · 121,8 HP over 18 stappen · 12 aanval-stappen · 10,2 HP per treffer · 6,58 HP/s",
-   "conclusie": "schadetempo komt binnen 3% overeen; de ronde duurt langer omdat twee vechters beurtelingen aanvallen in plaats van één vast scripted choreografie"
-  },
-  "ai_wijziging": "de AI besliste sprongen op elke afstand > 152 px; met de tragere originiele startup liep het doel weg en steeg het max-distantie tot 564 px. Nu telt de move-eigen stap-afstand mee (reik = reach + adv): max afstand 564 → 139 px, whiffs 20% → 21% (rest = whiff-punish door beweging, geen meetfout)"
+  "brondata": "inventory/origineel.json (uit roundFor()/step() geparseerd) blijft de referentie voor wat het origineel doet",
+  "rom": "inventory/rom_tegel_index.json + inventory/rom_patch_rapport.json — waar de sprite-bytes in de echte ROM staan en wat er wijzigde"
  },
  "updated": "2026-12-25"
 }

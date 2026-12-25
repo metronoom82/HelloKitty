@@ -6,7 +6,7 @@
   node tools/moves_controleer.js [battle.html]
 */
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const target = process.argv[2] || 'battle.html';
+const target = process.argv[2] || 'experiments/battle_gevechtskern.html';
 const html = fs.readFileSync(path.join(__dirname, '..', target), 'utf8');
 const O = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'inventory', 'origineel.json'), 'utf8'));
 const C = O.constantes;

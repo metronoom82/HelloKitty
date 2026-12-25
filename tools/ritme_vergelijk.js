@@ -5,7 +5,7 @@
   node tools/ritme_vergelijk.js [battle.html]
 */
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const html = fs.readFileSync(path.join(__dirname, '..', process.argv[2] || 'battle.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', process.argv[2] || 'experiments/battle_gevechtskern.html'), 'utf8');
 const js = html.match(/<script>([\s\S]*)<\/script>/)[1];
 const man = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'gallery', 'manifest.json'), 'utf8'));
 const O = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'inventory', 'origineel.json'), 'utf8'));
