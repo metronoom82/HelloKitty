@@ -13758,6 +13758,171 @@
    "w": 256,
    "h": 224,
    "type": "RESKIN"
+  },
+  {
+   "id": "BG-SPRITE-CAT-STAND",
+   "file": "../extracted/assets/gen/cat_stand_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Wit katje met rode strik — staande pose",
+   "role": "wacht",
+   "team": "kat",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-CAT-WALK",
+   "file": "../extracted/assets/gen/cat_walk_3.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Rechtop lopende pose",
+   "role": "lopen",
+   "team": "kat",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-CAT-ATTACK",
+   "file": "../extracted/assets/gen/cat_attack_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Slag-aanval",
+   "role": "aanval",
+   "team": "kat",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-CAT-BLOCK",
+   "file": "../extracted/assets/gen/cat_block_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Blok",
+   "role": "verdedig",
+   "team": "kat",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-CAT-HIT",
+   "file": "../extracted/assets/gen/cat_hit_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Krijgt een klap",
+   "role": "geraakt",
+   "team": "kat",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-CAT-KO",
+   "file": "../extracted/assets/gen/cat_ko_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Neergeslagen",
+   "role": "KO",
+   "team": "kat",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-CAT-SPECIAL",
+   "file": "../extracted/assets/gen/cat_special_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Speciale aanval",
+   "role": "special",
+   "team": "kat",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-SHADOW-STAND",
+   "file": "../extracted/assets/gen/shadow_stand_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Zwart-paars capuchon-figuur — staande pose",
+   "role": "wacht",
+   "team": "schaduw",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-SHADOW-WALK",
+   "file": "../extracted/assets/gen/shadow_walk_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Lopende pose",
+   "role": "lopen",
+   "team": "schaduw",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-SHADOW-ATTACK",
+   "file": "../extracted/assets/gen/shadow_attack_3.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Slag-aanval",
+   "role": "aanval",
+   "team": "schaduw",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-SHADOW-BLOCK",
+   "file": "../extracted/assets/gen/shadow_block_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Blok",
+   "role": "verdedig",
+   "team": "schaduw",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-SHADOW-HIT",
+   "file": "../extracted/assets/gen/shadow_hit_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Krijgt een klap",
+   "role": "geraakt",
+   "team": "schaduw",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-SHADOW-KO",
+   "file": "../extracted/assets/gen/shadow_ko_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Neergeslagen",
+   "role": "KO",
+   "team": "schaduw",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-SHADOW-SPECIAL",
+   "file": "../extracted/assets/gen/shadow_special_1.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Speciale aanval",
+   "role": "special",
+   "team": "schaduw",
+   "prompt": "AI-gegenereerde pose-sprite (fase B)",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-SPRITE-SHEET",
+   "file": "../extracted/assets/gen/contact_sheet.png",
+   "stage": "SPRITE-RESKIN",
+   "type": "SPRITE",
+   "notes": "Overzicht: alle14 Hello Kitty-sprites in actie",
+   "role": "sheet",
+   "team": "beide",
+   "prompt": "contact sheet van14 poses",
+   "added_at": "2026-12-25"
   }
  ]
 }
