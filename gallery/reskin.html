@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reskin · Hello Kitty friends</title>
+<style>
+  :root { --bg:#111217; --panel:#1a1c23; --text:#e8e9ee; --dim:#8b8fa3; --accent:#ff6b9d; --accent2:#9a6aff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; padding:24px; }
+  h1 { font-size:22px; margin-bottom:4px; }
+  h1 .paw { color:var(--accent); }
+  .sub { color:var(--dim); margin-bottom:20px; font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+  .card { background:var(--panel); border:1px solid #2a2d38; border-radius:10px; overflow:hidden; cursor:pointer; transition:border-color .15s; }
+  .card:hover { border-color:var(--accent); }
+  .card img { width:100%; display:block; image-rendering:pixelated; background:#000; }
+  .meta { padding:10px 12px; }
+  .id { font-weight:600; font-size:13px; }
+  .badge { display:inline-block; background:var(--accent); color:#16171c; font-size:11px; font-weight:700; border-radius:4px; padding:1px 6px; margin-left:8px; vertical-align:middle; }
+  .badge.alt { background:var(--accent2); }
+  .info { color:var(--dim); font-size:12px; margin-top:4px; }
+  #empty { color:var(--dim); padding:40px; text-align:center; display:none; }
+  #lb { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; flex-direction:column; z-index:50; cursor:zoom-out; }
+  #lb img { max-width:92vw; max-height:78vh; image-rendering:pixelated; border:1px solid #333; }
+  #lb .cap { color:#ccc; margin-top:12px; font-size:13px; max-width:90vw; text-align:center; }
+  a.back { color:var(--accent); font-size:13px; text-decoration:none; }
+  a.back:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+  <h1><span class="paw">🐱</span> Reskin · Hello Kitty friends</h1>
+  <div class="sub">Pixel-perfect reskin van de battle-vechters (zelfde game-raster, nieuwe kleuren) + swap-PoC's. <a class="back" href="index.html?v=reskin-2">← terug naar galerij</a></div>
+  <div class="grid" id="grid"></div>
+  <div id="empty">Geen reskin-items gevonden.</div>
+  <div id="lb"><img id="lbImg"><div class="cap" id="lbCap"></div></div>
+<script>
+let items = [], idx = 0;
+const grid = document.getElementById("grid");
+const lb = document.getElementById("lb");
+const lbImg = document.getElementById("lbImg");
+const lbCap = document.getElementById("lbCap");
+
+function badge(id) {
+  if (id.startsWith("BG-RESKIN")) return '<span class="badge">RESKIN</span>';
+  if (id.includes("OBJ")) return '<span class="badge alt">OBJ</span>';
+  if (id.includes("SWAP")) return '<span class="badge alt">SWAP</span>';
+  return "";
+}
+
+function render() {
+  grid.innerHTML = "";
+  if (!items.length) { document.getElementById("empty").style.display = "block"; return; }
+  items.forEach((it, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<img loading="lazy" src="' + it.file + '?v=' + encodeURIComponent(it.id) + '" ' +
+      'onerror="this.parentElement.style.display=\'none\'">' +
+      '<div class="meta"><div class="id">' + it.id + badge(it.id) + '</div>' +
+      '<div class="info">' + (it.notes || "") + '</div></div>';
+    card.onclick = () => { idx = i; openLb(); };
+    grid.appendChild(card);
+  });
+}
+function openLb() {
+  const it = items[idx];
+  lbImg.src = it.file + "?v=" + encodeURIComponent(it.id);
+  lbCap.textContent = it.id + " — " + (it.notes || "");
+  lb.style.display = "flex";
+}
+lb.onclick = () => { lb.style.display = "none"; };
+document.addEventListener("keydown", e => {
+  if (lb.style.display === "flex") {
+    if (e.key === "Escape") lb.style.display = "none";
+    if (e.key === "ArrowRight") { idx = (idx + 1) % items.length; openLb(); }
+    if (e.key === "ArrowLeft") { idx = (idx - 1 + items.length) % items.length; openLb(); }
+  }
+});
+
+fetch("manifest.json?t=" + Date.now())
+  .then(r => r.json())
+  .then(m => {
+    items = (m.items || []).filter(it => it.type === "RESKIN" || (it.id || "").startsWith("BG-RESKIN"));
+    render();
+  })
+  .catch(e => { document.getElementById("empty").textContent = "Fout bij laden: " + e; document.getElementById("empty").style.display = "block"; });
+</script>
+</body>
+</html>
