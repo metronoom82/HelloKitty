@@ -58,3 +58,42 @@ Per character154 poses ÷8 =19 sheets. Batches:
 - Palet kat: wit(232), rood(176/232,40/24), goud(255,210,50), zwart outline(16)
 - Palet schaduw: zwart(10), paars(58/30/42,16,48), lila(138/154,58/74,208/255), wit accent
 - DMCA: wel een mond, andere details dan trade-dress (geen exacte strik-op-één-oor-combinatie)
+
+## v2 — repareerronde (2026-12-26)
+
+**Bug gevonden via QA**: alle raster-cellsprites waren 48×48.volledig ondoorzichtig.
+Twee oorzaken:
+1. `bg_remove` zocht een witte achtergrond; de AI-sheets hebben een **donkere gradiënt**
+   (luma 0–90, niet vlak zwart), dus de kleurstreng-flood liet alles staan.
+2. Daardoor bleef de cel-mat als dekkend zwart vierkant over in het tile.
+
+**Fix** (`tools/sprite_convert.py`):
+- `border_dark()`: fractie neutraal-donkere randpixels (pure zwart telt nu mee, `sat=0` bij `mx=0`)
+- donkere flood in twee trappen: strict (luma<95, sat<0.30), dann lax (luma<140, sat<0.18)
+- `flood_holes()`: ingesloten achtergrondzakken tussen ledematen mee keyen
+- outline-behoud: donkere transparante pixels direct naast de art terugzetten (1 px)
+- falback: als er <3% of >92% dekkend overblijft, oude passes 1/2 (wit) doen hun werk
+- `did_dark`-guard: passes 1/2 overslaan na geslaagde donkere key (anders eet pass 1
+  de witte vacht op, want die zaait vanuit transparante pixels)
+
+**Fix** (`tools/sheet_slice.py`): vaste inset van 2% i.p.v. `peel_frame` (pellen schoof
+door tot in de gloed waardoor `detect_bg` faalde), kwaliteitstoets: cel met <8%
+transparantie wordt als "te vol" gerapporteerd i.p.v. stil geaccepteerd.
+
+**Resultaat**: 64/64 v2-cellen bruikbaar, alle tiles écht transparant (≥25%).
+
+### v2-promptrecept ( Werkt, gebruik dit vervolgends)
+> `16-bit pixel art fighting game sprite sheet, strict 4x2 grid, 8 equal cells, plain
+> solid black background, thin black gutters. Same character in every cell, identical
+> design: <vaste karakterbeschrijving>. Character fully visible head to feet, centered,
+> filling about 65 percent of its cell. <8 genummerde poses>. Crisp flat pixel colors,
+> hard edges, no glow filling cell, no text, no labels.`
+
+Belangrijkste toevoegingen t.o.v. v1: **"identical design"**, **"filling about 65 percent"**,
+**"no glow filling cell"** en voor de schaduw een **lichte rand** (`thin light violet outline
+around the whole silhouette`) — zonder die rand lust de donkere keyer het karakter zelf.
+
+### Stand
+`inventory/moveset.json`: kat 48 posities (core/attack/special/air/hurt/story),
+schaduw 32 (core/attack/special/hurt). Open: schaduw story + effect-projectielen voor beide.
+Zwakste batch: `k2vc` (story) — figuren te klein in de cel, later met 75%-vulling opnieuw.
