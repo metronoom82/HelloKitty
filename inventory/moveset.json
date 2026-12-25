@@ -383,7 +383,7 @@
   "floor_y": 330
  },
  "scales": {
-  "sprite": 2.4,
+  "sprite": 3.0,
   "projectile": 1.5,
   "spark": 1.4,
   "spark_super": 2.4
