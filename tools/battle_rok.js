@@ -1,8 +1,10 @@
 /* Headless rooktest voor gallery/battle.html — stub DOM/canvas, drive de engine. */
 const fs = require('fs'), vm = require('vm');
-const html = fs.readFileSync(__dirname + '/../gallery/battle.html', 'utf8');
+const target = process.argv[2] || 'battle.html';   // root-standalone of gallery-versie
+const html = fs.readFileSync(__dirname + '/../' + target, 'utf8');
 const js = html.match(/<script>([\s\S]*)<\/script>/)[1];
 const manifest = JSON.parse(fs.readFileSync(__dirname + '/../gallery/manifest.json', 'utf8'));
+console.log('rooktest doel:', target);
 
 const noop = () => {};
 const ctxStub = new Proxy({}, {
