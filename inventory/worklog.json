@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T00:44:32Z",
+ "updated": "2026-12-25T21:21:15Z",
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
  "steps": [
   {
@@ -109,6 +109,13 @@
    "title": "Tegel-herkomst ROM->VRAM (bliksem-tegels 6-44)",
    "state": "done",
    "evidence": "id32 file0x164397 ($2C:C397, sub=1 lz-g16, size8192): dec_lz gefixt (dist=off+1) → 256/256 tegels byte-gelijk met vram[0:0x2000]; incl bliksem-t6; upload-route $01:946D id32→$99AE→$7F0000→$9897→DMA w$0000"
+  },
+  {
+   "id": "tegelmaat-fix",
+   "title": "Zwakke tegels en tegelmaat gerepareerd (crop_bbox-bug + schaal-regeling)",
+   "state": "done",
+   "evidence": "tools/tile_audit.py: gemiddelde hoogte 38.8 -> 45.6 px, gemarkeerd 75 -> 29 van 424, 236 tegels naar >=44 px; 400 cellen opnieuw geslicet, 0 verworpen, 95 geisoleerde witte pixels; guard-vel heropname v4_shadow_guard.png (rond gevuld schild) met cel-herordening; battle.html +lucht-arc, tools/jump_proef.js piek 120 px; node tools/battle_rok.js: 9000 frames, 0 runtime-fouten, 18 labels, 0 ontbrekende id's",
+   "datum": "2026-12-25"
   }
  ],
  "log": [

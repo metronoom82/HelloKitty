@@ -54,10 +54,21 @@ def main():
     if only:
         entries = [e for e in entries if only in e["prefix"]]
 
+    # rho = houdingsonafhankelijke lichaamsschaal, gemeten door tools/scale_calib.py
+    rho = {}
+    cp = os.path.join(ROOT, "inventory/scale_calib.json")
+    if os.path.exists(cp):
+        rho = json.load(open(cp)).get("rho", {})
+    else:
+        print("WAARSCHUWING: inventory/scale_calib.json ontbreekt, loop eerst"
+              " python3 tools/scale_calib.py")
+
     tot_ok = tot_bad = tot_sp = 0
     for e in entries:
         src = os.path.join(SHEETS, e["sheet"])
-        res = slice_sheet(src, e["cols"], e["rows"], OUT, e["team"], 48, e["prefix"])
+        res = slice_sheet(src, e["cols"], e["rows"], OUT, e["team"], 48, e["prefix"],
+                          mode=e.get("mode", "char"), rho=rho.get(e["team"]),
+                          order=e.get("volgorde"))
         ok = sum(1 for _, s, _, _ in res if s == "ok")
         sp = sum(spekken(p) for p in glob.glob(os.path.join(OUT, "%s_??_ready.png" % e["prefix"])))
         tot_ok += ok

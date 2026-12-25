@@ -8,6 +8,8 @@ CLI:
   check <sheet.png> --cols N --rows M
       Rapporteer per cel: leeg / bezet / afmeting (voor validatie).
 """
+import json
+import math
 import os
 import sys
 
@@ -15,7 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sprite_measure import read_png, measure  # noqa: E402
 from sprite_convert import (  # noqa: E402
     bg_remove, crop_bbox, scale_tile, quantize, snap_to_tile, despeckle, defleck,
-    prune_components,
+    prune_components, tight_bbox, scale_nearest, place_bottom,
+    prune_relative, body_stats,
     write_png, KAT_PAL, SHADOW_PAL,
 )
 
@@ -81,7 +84,18 @@ def peel_frame(rgba, w, h, dark=90, max_frac=0.45):
     return bytes(out), nw, nh, (x0 + y0)
 
 
-def slice_sheet(path, cols, rows, out_dir, team="kat", height=48, prefix="cell"):
+def slice_sheet(path, cols, rows, out_dir, team="kat", height=48, prefix="cell",
+                mode="char", rho=None, order=None):
+    """mode='char': het lichaam vult de tegel (houdings-onafhankelijk via rho).
+       mode='obj' : voorwerpen/projectielen houden de cel->tegelverhouding, want
+                    een taart hoort klein te blijven.
+       order      : optionele lijst, order[i] = celnummer dat id i moet worden.
+                    Zo kan een heropgenomen vel in een andere volgorde staan zonder
+                    dat de bestaande sprite-id's (BLOCK-HIGH, CLOAK-SHIELD, ...) hun
+                    beteknis verliezen."""
+    if order is not None:
+        assert sorted(order) == list(range(cols * rows)), "order moet een permutatie zijn"
+
     w, h, rgba = read_png(path)
     cw, ch = w // cols, h // rows
     os.makedirs(out_dir, exist_ok=True)
@@ -89,64 +103,119 @@ def slice_sheet(path, cols, rows, out_dir, team="kat", height=48, prefix="cell")
 
     results = []
     ruis = {}
+    res = {}
+    # ---- pas A: elk celvenster keyen en de content-bbox meten -----------------
+    # Vroeger per cel apart gecropd + geschaald, waardoor een staande pose op
+    # 40 px uitkwam in plaats van 48 en elke frame een eigen schaal had.
+    inset = max(4, int(min(cw, ch) * 0.02))
+    iw, ih = cw - inset * 2, ch - inset * 2
+    cells = []
     for ry in range(rows):
         for rx in range(cols):
             n = ry * cols + rx
             x0, y0 = rx * cw, ry * ch
-            # cel uitknippen
-            cel = bytearray(cw * ch * 4)
-            for y in range(ch):
-                for x in range(cw):
-                    si = ((y0 + y) * w + (x0 + x)) * 4
-                    di = (y * cw + x) * 4
-                    cel[di:di + 4] = rgba[si:si + 4]
-
-            # valideren: bezet?
-            opaque = sum(1 for i in range(cw * ch) if cel[i * 4 + 3] > 16)
-            if opaque < cw * ch * 0.02:
-                results.append((n, "leeg", 0, 0))
-                continue
-
-            # conversie-pipeline: kleine inset (rasterlijnen), dan keyen
-            inset = max(4, int(min(cw, ch) * 0.02))
-            iw, ih = cw - inset * 2, ch - inset * 2
             win = bytearray(iw * ih * 4)
             for yy in range(ih):
                 s0 = ((y0 + inset + yy) * w + x0 + inset) * 4
                 win[yy * iw * 4:(yy + 1) * iw * 4] = rgba[s0:s0 + iw * 4]
             cel2 = bg_remove(bytes(win), iw, ih)
-            pw, ph = iw, ih
-            cropped = crop_bbox(cel2, pw, ph)
-            if cropped is None:
+            opaque = sum(1 for i in range(iw * ih) if cel2[i * 4 + 3] > 16)
+            if opaque < iw * ih * 0.02:
+                results.append((n, "leeg", 0, 0))
+                continue
+            # kwaliteit: als de art >92% van de cel vult is er rest-bg over
+            tr = 1 - opaque / (iw * ih)
+            if tr < 0.08:
+                results.append((n, "te vol (rest-bg) %.0f%% tr" % (tr * 100), 0, 0))
+                continue
+            bb_raw = tight_bbox(cel2, iw, ih)
+            if bb_raw is None:
                 results.append((n, "leeg na bg", 0, 0))
                 continue
-            # kwaliteit: als de art >88% van de cel vult is er rest-achtergrond over
-            tr = sum(1 for i in range(pw * ph) if cel2[i * 4 + 3] < 16)
-            if tr / (pw * ph) < 0.08:
-                results.append((n, "te vol (rest-bg) %.0f%% tr" % (tr / (pw * ph) * 100), 0, 0))
+            # raster-resten / zwarte-mat weg vóór de meting, anders rekken de
+            # vlekjes in de hoeken de bbox naar het hele venster
+            cel2, rest = prune_relative(cel2, iw, ih, share=0.02)
+            res[n] = rest
+            ruis[n] = 0
+            body = body_stats(cel2, iw, ih)
+            if body is None:
+                results.append((n, "leeg na prune", 0, 0))
                 continue
-            bw, bh, cel3 = cropped
-            tw, th, cel4 = scale_tile(cel3, bw, bh, height)
-            cel5 = quantize(cel4, tw, th, pal)
-            cel5, vlek = despeckle(cel5, tw, th)
-            cel5, maal = defleck(cel5, tw, th)
-            cel5, los = prune_components(cel5, tw, th)
-            ruis[n] = vlek + maal + los
-            snapped = snap_to_tile(cel5, tw, th)
-            ruis[n] = vlek
-            if snapped is None:
-                results.append((n, "leeg na snap", 0, 0))
-                continue
-            sw, sh, cel6 = snapped
-            out = os.path.join(out_dir, "%s_%02d_ready.png" % (prefix, n))
-            write_png(out, sw, sh, cel6)
-            results.append((n, "ok", sw, sh))
+            cells.append((n, cel2, body))
+
+    # ---- sheet-brede schaalfactor + gemeenschappelijke as ---------------------
+    # De normalisering mag NIET op bbox-hoogte gebeuren: een liggende kat is een
+    # derde zo hoog als een staande maar even zwaar, en zou dan opgeblazen worden
+    # tot een reus. Oppervlakte is houdings-onafhankelijk, en rho (gemeten op een
+    # staand referentie-vel, tools/scale_calib.py) zet oppervlakte om in hoogte.
+    factor = None
+    as_cx = None
+    if cells:
+        opps = sorted(c[2][4] for c in cells)
+        hoogtes = sorted(c[2][3] - c[2][1] + 1 for c in cells)
+        ref_opp = opps[len(opps) // 2]
+        ref_h = hoogtes[len(hoogtes) // 2]
+        if mode == "obj":
+            factor = height / ih
+            modus = "voorwerp: cel->%d px (klein is de bedoeld)" % height
+        elif rho:
+            factor = height / (rho * math.sqrt(ref_opp))
+            modus = "lichaam: wortel(opp) %.0f px -> %d px (rho %.3f)" % (math.sqrt(ref_opp), height, rho)
+        else:
+            factor = height / ref_h
+            modus = "lichaam-hoogte %d -> %d px (geen rho, valtfallback)" % (ref_h, height)
+        # zekerheid: geen enkel lichaam mag meer dan 1,6x de tegelhoogte worden
+        if max(hoogtes) * factor > height * 1.6:
+            old = factor
+            factor = height * 1.6 / max(hoogtes)
+            modus += " | afgetopt %.3f->%.3f" % (old, factor)
+        # liggende/uitgespreide poses (knockdown) zijn breed, en de AI tekent ze
+        # kleiner in de cel. De oppervlakteregel compenseert dat dan te ruimschoots,
+        # waardoor een liggende kat dikker wordt dan een staande. Begrens de
+        # compensatie tot 1,15x de zoals-getekende celverhouding.
+        breedtes = sorted(c[2][3] - c[2][1] + 1 for c in cells)
+        if mode != "obj" and ref_h / breedtes[len(breedtes) // 2] < 0.9:
+            plas = height / ih * 1.15
+            if factor > plas:
+                old = factor
+                factor = plas
+                modus += " | liggend: beperkt %.3f->%.3f" % (old, factor)
+        # horizontale as = mediaan van de lichaamsmiddens (stabiel tegen een
+        # frame met uitgestoken arm of vliegt projectiel)
+        middens = sorted((c[2][0] + c[2][2]) / 2 for c in cells)
+        as_cx = middens[len(middens) // 2]
+        print("  schaal: %s, factor %.4f, %d cellen" % (modus, factor, len(cells)))
+
+    # ---- pas B: schalen, opkuisen, ankeren -----------------------------------
+    for n, cel2, bb in cells:
+        x0, y0, x1, y1, _opp = bb
+        if factor is None:
+            results.append((n, "geen referentie", 0, 0))
+            continue
+        tw, th, cel4 = scale_nearest(cel2, iw, ih, factor)
+        cel5 = quantize(cel4, tw, th, pal)
+        cel5, vlek = despeckle(cel5, tw, th)
+        cel5, maal = defleck(cel5, tw, th)
+        cel5, los = prune_components(cel5, tw, th)
+        ruis[n] += vlek + maal + los
+        # verschuiving t.o.v. de sheet-as, in bestemmings-pixels
+        mid = ((x0 + x1) / 2) * factor
+        placed = place_bottom(cel5, tw, th, canvas_h=height, x_shift=mid - as_cx * factor)
+        if placed is None:
+            results.append((n, "leeg na plaats", 0, 0))
+            continue
+        sw, sh, cel6 = placed
+        idn = order.index(n) if order else n
+        out = os.path.join(out_dir, "%s_%02d_ready.png" % (prefix, idn))
+        write_png(out, sw, sh, cel6)
+        results.append((idn, "ok", sw, sh))
 
     # samenvatting
     ok = sum(1 for _, s, _, _ in results if s == "ok")
     vlekken = sum(ruis.values())
-    print("sheet %s: %dx%d grid, %d/%d cellen bruikbaar | ruis-pixels verwijderd: %d" % (
-        os.path.basename(path), cols, rows, ok, len(results), vlekken))
+    print("sheet %s: %dx%d grid, %d/%d cellen bruikbaar | celschoonmaak %d px, "
+          "sheet-residu %d px" % (os.path.basename(path), cols, rows, ok, len(results),
+                                  vlekken, sum(res.values())))
     for n, s, ww, hh in results:
         if s != "ok":
             print("  cel %02d: %s" % (n, s))
@@ -203,7 +272,13 @@ def main():
         check_sheet(path, cols, rows)
     elif cmd == "slice":
         out = out or os.path.join(ROOT, "extracted/assets/battle/hk_ready")
-        slice_sheet(path, cols, rows, out, team, height, prefix)
+        cal = {}
+        cp = os.path.join(ROOT, "inventory/scale_calib.json")
+        if os.path.exists(cp):
+            cal = json.load(open(cp)).get("rho", {})
+        modus = "obj" if "--mode" in sys.argv and sys.argv[sys.argv.index("--mode") + 1] == "obj" else "char"
+        slice_sheet(path, cols, rows, out, team, height, prefix,
+                    mode=modus, rho=cal.get(team))
     else:
         print(__doc__)
 

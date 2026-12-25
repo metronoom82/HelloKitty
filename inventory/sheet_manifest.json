@@ -53,7 +53,8 @@
   "prefix": "k2fx",
   "team": "kat",
   "cols": 4,
-  "rows": 2
+  "rows": 2,
+  "mode": "obj"
  },
  {
   "sheet": "v2_kat_idle2.png",
@@ -186,7 +187,8 @@
   "prefix": "s2fx",
   "team": "schaduw",
   "cols": 4,
-  "rows": 2
+  "rows": 2,
+  "mode": "obj"
  },
  {
   "sheet": "v2_shadow_idle2.png",
@@ -224,11 +226,22 @@
   "rows": 2
  },
  {
-  "sheet": "v2_shadow_guard.png",
+  "sheet": "v4_shadow_guard.png",
   "prefix": "s2gd",
   "team": "schaduw",
   "cols": 4,
-  "rows": 2
+  "rows": 2,
+  "noot": "heropname op v4_shadow_guard.png: 8 blokkeer-houdingen met rund violet schild. Celvolgorde wijkt af van de id-volgorde; volgorde[i] = cel die id i wordt, zodat BLOCK-HIGH/.../CLOAK-SHIELD bij de juiste pose horen (id7 PHASE-DODGE = cel0, de geduckte uitvalstand).",
+  "volgorde": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7,
+   5,
+   0
+  ]
  },
  {
   "sheet": "v2_shadow_move2.png",

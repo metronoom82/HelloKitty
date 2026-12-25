@@ -493,6 +493,31 @@
  "pipeline": {
   "despeckle": "despeckle() + defleck() + prune_components() — geisoleerde ruis 2978 -> 95 px, puur wit nu 1.4%, witte laarzen-zolen weg",
   "reslice": "tools/reslice_all.py + inventory/sheet_manifest.json — 50 sheets, 400 cellen, 0 verworpen",
-  "embed": "tools/embed_sync.py — sprite-index in battle.html synchroniseren (427 id's, 0 onopgelost)"
- }
+  "embed": "tools/embed_sync.py — sprite-index in battle.html synchroniseren (427 id's, 0 onopgelost)",
+  "schaal": "tools/scale_calib.py meet per team rho = mediaan(bbox-hoogte / wortel(lichaamsoppervlakte)) op een staand referentie-vel; sheet_slice schaalt daarmee elk vel zó dat het lichaam op 48 px uitkomt, houdings-onafhankelijk (liggende poses worden breed, niet reusachtig). Voorwerp-vellen (mode 'obj': k2fx, s2fx) houden de cel->tegelverhouding.",
+  "ankering": "place_bottom: content onder-uitgelijnd op een gedeelde voet-lijn en horizontaal op de sheet-as (x_shift), in een canvas van de tegelhoogte. De engine ankert de canvas-onderkant op FLOOR, dus de voet staat per definitie goed.",
+  "volgorde": "sheet_slice(order=...) mapt cel -> sprite-id, zodat een heropgenomen vel (s2gd op v4_shadow_guard.png) dezelfde id-namen houdt.",
+  "ruis": "prune_relative (sheet-schaal, deelt raster/zwarte-mat vóór de bbox-meting) + despeckle + defleck + prune_components op cel-schaal"
+ },
+ "bugs_gerepareerd": [
+  {
+   "bug": "crop_bbox tegelt de bbox naar buiten voorbij de cel-rand; de te-korte slice bij het  terugkopiëren krimpelt de bytearray (696x696 melden, 1.932.088 bytes bezitten).",
+   "gevolg": "scale_tile monsters rommel, snap_to_tile maakt er 40 px van -> 242/408 tegels te laag.",
+   "fix": "bbox ge-clampt tot de afbeelding + per-pixel kopiëren + assert op bufferlengte.",
+   "gemeten": "gemiddelde tegelhoogte 38.8 -> 45.6 px; 236 staande tegels van <44 naar >=44 px"
+  },
+  {
+   "bug": "scale_tile rondt de doel-hoogte naar beneden af op veelvouden van 8 (44-47 px -> 40 px).",
+   "fix": "scale_nearest/plaats_bottom gebruiken de vrije factor en vullen de tegelhoogte exact."
+  },
+  {
+   "bug": "Normaliseren op bbox-hoogte blies liggende poses en projectielen op tot 48 px.",
+   "fix": "oppervlakte-referentie + 1.15x-plafond voor brede poses + mode 'obj' voor voorwerpen."
+  },
+  {
+   "bug": "De demo tekende elke sprite op FLOOR met bob=0, ook de 4 lucht-poses.",
+   "fix": "f.lift parabool (0 -> 120 -> 0 px) over de stap, schaduw krimpt mee, 'air' als NOLOOP-reeks met 175 ms/frame zodat klim/piek/schop/landing op de stapduur valt.",
+   "gemeten": "jump_proef.js: lift begin 0, piek 120, einde 8 px over beide sprong-stappen"
+  }
+ ]
 }

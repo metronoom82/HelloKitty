@@ -84,10 +84,12 @@ function frames(ids) {
 /* moves die uit 4-fase ketens bestaan: sneller afspelen */
 const KETEN = { jab:1, cross:1, highkick:1, sweep:1, walkc:1, backc:1, piethrow:1, lariat:1,
                 rush:1, sidekick:1, spinkick:1, orbcast:1, pagethrow:1 };
+/* eenmalige reeksen: geen lus, maar op de laatste pose uitkomen */
+const NOLOOP = new Set(['air']);
 
 /* ---------- vechters ---------- */
 function mkFighter(name, color, x, face) {
-  return { name, color, x, face, hp: 100, meter: 0, anim: null, t: 0, flash: 0, wins: 0 };
+  return { name, color, x, face, hp: 100, meter: 0, anim: null, t: 0, flash: 0, wins: 0, lift: 0 };
 }
 const A = mkFighter('KITTEN',  '#ff6b9d', 180, 1);
 const B = mkFighter('HOOD',    '#9a6aff', 844, -1);
@@ -199,6 +201,8 @@ function roundFor(winner) {
   S.push({ a:'guard', b:'rush', dur:900, contact:.55, dmg:10, fx:'arcs', move:[-18,34], label:'counter: claw-rush (4 fases)' });
   S.push({ a:'piethrow', b:'hurt', dur:1150, contact:.62, dmg:12, proj:'pie', label:'SPECIAL: taartworp (4 fases)' });
   S.push({ a:'dash', b:'backc', dur:520, move:[70,-40], label:'spacing: dash vs 4-fase backwalk' });
+  S.push({ a:'air', b:'guard', dur:700, contact:.5, dmg:9, fx:'star', move:[34,-10], label:'JUMP-IN: klim → luchtschop (4 fases)' });
+  S.push({ b:'air', a:'hurt', dur:700, contact:.5, dmg:9, fx:'arcs', move:[-30,28], label:'counter-jump: Shadow duikt in' });
   S.push({ a:'highkick', b:'guard', dur:900, contact:.6, dmg:8, fx:'star', move:[24,-6], label:'high kick (4 fases)' });
   S.push({ a:'grapple', b:'hurt2', dur:1300, contact:.5, dmg:16, fx:'heart', move:[18,26], label:'GRAPPLE: lift → throw' });
   S.push({ b:'pagethrow', a:'dizzy', dur:1100, contact:.6, dmg:11, proj:'page', label:'SPECIAL: dagboekpagina (4 fases)' });
@@ -245,8 +249,13 @@ function nextStep() {
 
 function curFrame(f) {
   if (!f.anim || !f.anim.frames.length) return null;
-  const per = (f.anim.key === 'super') ? 220 : (KETEN[f.anim.key] ? 110 : 130);
-  return f.anim.frames[Math.floor(f.anim.t / per) % f.anim.frames.length];
+  /* 175 ms per lucht-frame: 4 poses = 700 ms, exact de duur van de sprong-stap */
+  const per = (f.anim.key === 'super') ? 220 : (f.anim.key === 'air') ? 175
+            : (KETEN[f.anim.key] ? 110 : 130);
+  const i = Math.floor(f.anim.t / per);
+  /* een sprong is een eenmalige reeks: klim → piek → schop → landing, niet loopen */
+  return f.anim.frames[NOLOOP.has(f.anim.key) ? Math.min(f.anim.frames.length - 1, i)
+                                              : i % f.anim.frames.length];
 }
 
 function step(dt) {
@@ -256,6 +265,16 @@ function step(dt) {
   const dur = s.dur || 600;
   const prev = stepT;
   stepT += dt;
+
+  /* sprong-arc: luchtaanvallen verlaten de grond (parabool over de stap) */
+  for (const f of [A, B]) {
+    if (f.anim && (f.anim.key === 'air' || f.anim.key === 'dive')) {
+      const p = Math.min(1, stepT / dur), H = 120;
+      f.lift = 4 * H * p * (1 - p);
+    } else if (f.lift) {
+      f.lift = Math.max(0, f.lift - dt * 0.7);
+    }
+  }
 
   /* beweging */
   if (s.move) {

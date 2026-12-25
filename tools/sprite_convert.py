@@ -316,18 +316,27 @@ def crop_bbox(rgba, w, h):
                 miny = min(miny, y); maxy = max(maxy, y)
     if maxx < 0:
         return None
-    # tile-align naar buiten
+    # tile-align naar buiten, maar binnen de afbeelding houden
     minx = (minx // TILE) * TILE
     miny = (miny // TILE) * TILE
-    maxx = ((maxx // TILE) + 1) * TILE - 1
-    maxy = ((maxy // TILE) + 1) * TILE - 1
+    maxx = min(w - 1, ((maxx // TILE) + 1) * TILE - 1)
+    maxy = min(h - 1, ((maxy // TILE) + 1) * TILE - 1)
     cw, ch = maxx - minx + 1, maxy - miny + 1
     out = bytearray(cw * ch * 4)
+    # Let op: een korte slice-toewijzing zou de bytearray KRIPPEL (bbox buiten
+    # de afbeelding = tekenfout). Daarom per pixel kopiëren met rand-clamp.
     for y in range(ch):
+        sy = miny + y
+        if sy >= h:
+            continue
         for x in range(cw):
-            si = ((miny + y) * w + (minx + x)) * 4
+            sx = minx + x
+            if sx >= w:
+                continue
+            si = (sy * w + sx) * 4
             di = (y * cw + x) * 4
             out[di:di + 4] = rgba[si:si + 4]
+    assert len(out) == cw * ch * 4, (len(out), cw, ch)
     return cw, ch, bytes(out)
 
 
@@ -531,6 +540,154 @@ def prune_components(rgba, w, h, min_size=4):
             out[i * 4 + 3] = 0
         removed += len(comp)
     return bytes(out), removed
+
+
+def tight_bbox(rgba, w, h, alpha_min=16):
+    """Echte content-bbox. crop_bbox tegelt naar buiten met TILE, wat bij een cel
+    die de rand raakt oneindig bijmaat (en de buffer kan verkruimelen); deze versie
+    doet dat niet en is de juiste maat voor schaal- en verankeringsberekeningen."""
+    minx, miny, maxx, maxy = w, h, -1, -1
+    for y in range(h):
+        base = y * w
+        for x in range(w):
+            if rgba[(base + x) * 4 + 3] > alpha_min:
+                if x < minx:
+                    minx = x
+                if x > maxx:
+                    maxx = x
+                if y < miny:
+                    miny = y
+                if y > maxy:
+                    maxy = y
+    if maxx < 0:
+        return None
+    return minx, miny, maxx, maxy
+
+
+def scale_nearest(rgba, w, h, s):
+    """Schaalt met een vrije factor (nearest-neighbour). Sheet-breed: dezelfde
+    factor voor elke cel, zodat crouch/staand-in-zelfde-schaal behouden blijft."""
+    s = float(s)
+    nw, nh = max(1, round(w * s)), max(1, round(h * s))
+    out = bytearray(nw * nh * 4)
+    for y in range(nh):
+        sy = min(h - 1, int(y / s))
+        for x in range(nw):
+            sx = min(w - 1, int(x / s))
+            si = (sy * w + sx) * 4
+            di = (y * nw + x) * 4
+            out[di:di + 4] = rgba[si:si + 4]
+    return nw, nh, bytes(out)
+
+
+def place_bottom(rgba, w, h, canvas_h=None, x_shift=0):
+    """Zet de content op een gedeelde voet-lijn (onder-uitgelijnd) en horizontaal
+    gecentreerd in een canvas van canvas_h ( anders tile-aligned naar boven).
+
+    De engine centreert op de alpha-bbox, dus transparante marge bovenaan is
+    onschadelijk; de gedeelde bodem maakt wel dat elke frame van een keten
+    op dezelfde grondlijn staat. x_shift verschuift de content vanaf die as,
+    zodat de leitging van een stoot (schouders voor de heupen) zichtbaar blijft."""
+    bb = tight_bbox(rgba, w, h)
+    if bb is None:
+        return None
+    x0, y0, x1, y1 = bb
+    bw, bh = x1 - x0 + 1, y1 - y0 + 1
+    cw = int(max(TILE, ((bw + abs(int(round(x_shift))) * 2 + TILE - 1) // TILE) * TILE))
+    if canvas_h is None:
+        ch = int(max(TILE, ((bh + TILE - 1) // TILE) * TILE))
+    else:
+        ch = int(max(max(TILE, ((bh + TILE - 1) // TILE) * TILE), canvas_h))
+    out = bytearray(cw * ch * 4)
+    ox = max(0, min(cw - bw, (cw - bw) // 2 + int(round(x_shift))))
+    oy = ch - bh
+    for y in range(bh):
+        for x in range(bw):
+            si = ((y0 + y) * w + (x0 + x)) * 4
+            di = ((oy + y) * cw + (ox + x)) * 4
+            out[di:di + 4] = rgba[si:si + 4]
+    return cw, ch, bytes(out)
+
+
+def components(rgba, w, h, alpha_min=16):
+    """4-samengestelde componenten als (grootte, x0, y0, x1, y1, indexlijst)."""
+    seen = bytearray(w * h)
+    out = []
+    for i in range(w * h):
+        if seen[i] or rgba[i * 4 + 3] <= alpha_min:
+            continue
+        stack = [i]
+        seen[i] = 1
+        pix = []
+        xlo = xhi = i % w
+        ylo = yhi = i // w
+        while stack:
+            j = stack.pop()
+            pix.append(j)
+            x, y = j % w, j // w
+            if x < xlo:
+                xlo = x
+            if x > xhi:
+                xhi = x
+            if y < ylo:
+                ylo = y
+            if y > yhi:
+                yhi = y
+            for n in (j - 1, j + 1, j - w, j + w):
+                if n < 0 or n >= w * h or seen[n] or rgba[n * 4 + 3] <= alpha_min:
+                    continue
+                # geen wrap rond de rand
+                if (n == j - 1 and x == 0) or (n == j + 1 and x == w - 1) \
+                        or (n == j - w and y == 0) or (n == j + w and y == h - 1):
+                    continue
+                seen[n] = 1
+                stack.append(n)
+        out.append((len(pix), xlo, ylo, xhi, yhi, pix))
+    return out
+
+
+def prune_relative(rgba, w, h, share=0.02):
+    """Behoud alleen componenten die minstens `share` van de grootste component
+    vullen. Raster-resten en zwarte-mat vlekjes in een AI-sheet zijn 100-300 px
+    tegen een lichaam van ~190.000 px, dus die verdwijnen; projectielen bij een
+    voorwerp-tegel zijn zelf de grootste component en blijven dus zitten."""
+    cs = components(rgba, w, h)
+    if not cs:
+        return rgba, 0
+    grootst = max(c[0] for c in cs)
+    drempel = max(3, int(grootst * share))
+    out = bytearray(w * h * 4)
+    removed = 0
+    for size, _x0, _y0, _x1, _y1, pix in cs:
+        if size < drempel:
+            removed += size
+            continue
+        for j in pix:
+            di = j * 4
+            out[di:di + 4] = rgba[di:di + 4]
+    return bytes(out), removed
+
+
+def body_bbox(rgba, w, h):
+    """Bbox van de grootste component (het lichaam) — de schaalfilter."""
+    cs = components(rgba, w, h)
+    if not cs:
+        return None
+    c = max(cs, key=lambda k: k[0])
+    return c[1], c[2], c[3], c[4]
+
+
+def body_stats(rgba, w, h):
+    """Grootste component als (x0, y0, x1, y1, oppervlakte).
+
+    De oppervlakte is houdings-onafhankelijk: een liggende kat heeft dezelfde
+    masse als een staande, maar een bbox-hoogte van een derde. Normaliseren op
+    hoogte maakt van elke knockdown dus een reus."""
+    cs = components(rgba, w, h)
+    if not cs:
+        return None
+    c = max(cs, key=lambda k: k[0])
+    return c[1], c[2], c[3], c[4], c[0]
 
 
 def convert(src, dst, team="kat", height=48):

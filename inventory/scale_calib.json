@@ -1,0 +1,7 @@
+{
+ "note": "rho = mediaan(bbox-hoogte / wortel(lichaamsoppervlakte)) op staande referentie-vels",
+ "rho": {
+  "kat": 1.3555,
+  "schaduw": 1.3908
+ }
+}

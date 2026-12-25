@@ -45,12 +45,28 @@ def scale_rgba(rgba, w, h, k, flip=False):
     return nw, nh, bytes(out)
 
 
-def place(dst, dw, dh, sid, cx, ground, face=1, k=SPR):
+def place(dst, dw, dh, sid, cx, ground, face=1, k=SPR, lift=0):
+    """Zelfde anker als de engine: canvas-onderkant op FLOOR - lift."""
     path = os.path.join(ROOT, EMBED[sid])
     w, h, rgba = read_png(path)
     nw, nh, data = scale_rgba(rgba, w, h, k, flip=(face < 0))
-    blit(dst, dw, dh, data, nw, nh, int(cx - nw / 2), int(ground - nh))
+    blit(dst, dw, dh, data, nw, nh, int(cx - nw / 2), int(ground - lift - nh))
     return nw, nh
+
+
+def schaduw(dst, dw, dh, cx, strength, rx, ry):
+    """Zachte zwarte ellipse, als de ctx.ellipse + globalAlpha van de engine."""
+    for y in range(int(FLOOR + 6 - ry), int(FLOOR + 6 + ry) + 1):
+        for x in range(int(cx - rx), int(cx + rx) + 1):
+            dx = (x - cx) / rx
+            dy = (y - (FLOOR + 6)) / ry
+            if dx * dx + dy * dy > 1:
+                continue
+            i = (y * dw + x) * 4
+            a = strength * (1 - (dx * dx + dy * dy))
+            dst[i] = int(dst[i] * (1 - a))
+            dst[i + 1] = int(dst[i + 1] * (1 - a))
+            dst[i + 2] = int(dst[i + 2] * (1 - a))
 
 
 # ---------- podium (cover-crop + dezelfde donkere stroken) ----------
@@ -87,10 +103,15 @@ darken_band(0, 92, 0.60, 0.0)             # HUD-balk boven
 
 
 # ---------- vechters + projectiel (zelfde posities als de demo) ----------
-wA, hA = place(dst, dw, dh, "BG-CAT-CHAIN-JAB-3", 398, FLOOR, face=1)
-wB, hB = place(dst, dw, dh, "BG-SHADOW-CHAIN-CLAW-JAB-3", 774, FLOOR, face=-1)
+# sprong-in: kat in de lucht (lift 96 van de 120 px piek), schaduw blokt met schild
+LIFT = 96
+schaduw(dst, dw, dh, 398, 0.5 * (1 - LIFT / 250), int(42 - LIFT * .14), int(9 - LIFT * .028))
+schaduw(dst, dw, dh, 774, 0.5, 42, 9)
+wA, hA = place(dst, dw, dh, "BG-CAT-AIR-AIR-KICK", 398, FLOOR, face=1, lift=LIFT)
+wB, hB = place(dst, dw, dh, "BG-SHADOW-GUARD-CLOAK-SHIELD", 774, FLOOR, face=-1)
 place(dst, dw, dh, "BG-CAT-EFFECT-FX-PIE", 585, FLOOR - 74, face=1, k=PRJ)
-print("getekend: kat %dx%d op x=398, schaduw %dx%d op x=774, taart op %.1fx" % (wA, hA, wB, hB, PRJ))
+print("getekend: kat %dx%d op x=398 lift=%d, schaduw %dx%d op x=774 met schild, taart %.1fx"
+      % (wA, hA, LIFT, wB, hB, PRJ))
 
 # ---------- HUD ----------
 def rect(x, y, w, h, c):
@@ -106,7 +127,7 @@ rect(600, 42, 400, 6, (14, 16, 22, 255)); rect(953, 43, 46, 4, (255, 210, 50, 25
 draw_text(dst, dw, dh, "KITTEN 74", 30, 56, color=(255, 255, 255))
 draw_text(dst, dw, dh, "74 HOOD", 900, 56, color=(255, 255, 255))
 draw_text(dst, dw, dh, "RONDE 2  57", 440, 60, color=(255, 210, 50))
-draw_text(dst, dw, dh, "STARTER: JAB - BLOCK", 380, 392, color=(255, 255, 255))
+draw_text(dst, dw, dh, "JUMP-IN: LUCHTSCHOP - SCHILD BLOCK", 300, 392, color=(255, 255, 255))
 
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "extracted/assets/battle/hk_sheets/demo_snapshot.png")
 write_png(out, dw, dh, bytes(dst))
