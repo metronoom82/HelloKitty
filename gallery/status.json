@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T21:37:44Z",
+ "generated": "2026-12-25T21:59:19Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -121,10 +121,24 @@
    "state": "done",
    "evidence": "tools/tile_audit.py: gemiddelde hoogte 38.8 -> 45.6 px, gemarkeerd 75 -> 29 van 424, 236 tegels naar >=44 px; 400 cellen opnieuw geslicet, 0 verworpen, 95 geisoleerde witte pixels; guard-vel heropname v4_shadow_guard.png (rond gevuld schild) met cel-herordening; battle.html +lucht-arc, tools/jump_proef.js piek 120 px; node tools/battle_rok.js: 9000 frames, 0 runtime-fouten, 18 labels, 0 ontbrekende id's",
    "datum": "2026-12-25"
+  },
+  {
+   "id": "gevechtskern",
+   "title": "Demo van slideshow naar echte gevechtslogica (bereik, blok, meter, KO uit HP)",
+   "state": "done",
+   "evidence": "battle.html: MOVES-tabel (19 moves) + AI + resolveMove/stepProjectiles vervangen de ronde-script-sturing; tools/game_audit.js meet: 0 treffers buiten bereik, 0 schade boven chip in blok, 2500 meter verbruikt, 15 K.O.-rondes uit HP, 6 match-winsten; node tools/battle_rok.js: 9000 frames, 0 runtime-fouten, 0 ontbrekende id's",
+   "datum": "2026-12-25"
+  },
+  {
+   "id": "meetbaar-bewijs",
+   "title": "Bewijs van de gevechtslogica dichtgetimmerd: deterministische runs, echt tekenpad, zichtbare sprong",
+   "state": "done",
+   "evidence": "battle.html: rnd(seed) in plaats van Math.random() op 10 beslispunten -> twee runs van tools/game_audit.js byte-identiek (21 rondes, 0 buiten bereik, 0 boven chip, 41 whiffs = 13%, 2700 meter over 54 supers, max 301 px, 9,6 HP gemiddeld). tools/battle_rok.js: strengere canvas-stub (onload vuurt, every ctx-aanroep op eindige getallen en echte Canvas2D-ledenlijst, teken-invarianties) -> 27001 drawImage / 52932 fillText / 0 NaN / 0 onbekende leden; vond dat de sprong onzichtbaar was. drawFighter tekent nu FLOOR - lift met meekrimpende schaduw -> lucht-frames 0 -> 347, y-afwijking 62 -> 0, max lift 118 px = LIFT. Bewijsbeeld: extracted/assets/battle/hk_sheets/sprong_bewijs.png",
+   "datum": "2026-12-25"
   }
  ],
  "counts": {
-  "done": 18,
+  "done": 20,
   "active": 1,
   "todo": 0
  },
@@ -2398,10 +2412,6 @@
  "log": [
   {
    "ts": "2026-12-23",
-   "msg": "Titel v1 geleverd (t28); battle-kandidaten allemaal torn"
-  },
-  {
-   "ts": "2026-12-23",
    "msg": "Root-cause: clobber + SRAM-queue + geen statische in state4"
   },
   {
@@ -2515,6 +2525,10 @@
   {
    "ts": "2026-12-25",
    "msg": "Pixel-perkleur-mapping reskin klaar:11 game-frames herkleeurd per pixel (kat-palet links, schaduw-palet rechts), vorm/animatie identiek. In gallery: BG-RESKIN-SHEET/STAND/ATTACK/PALETTE."
+  },
+  {
+   "ts": "2026-12-25",
+   "msg": "Game-polish binnen moves/logica-scope: seed-RNG (audit reproduceerbaar), canvas-stub aangescherpt (tekenpad echt getest), onzichtbare sprong gevonden en gefixt (0 -> 347 lucht-frames), EMBED/M/FX/KETEN/NOLOOP blijven byte-identiek."
   }
  ],
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen."

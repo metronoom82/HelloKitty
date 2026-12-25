@@ -192,6 +192,17 @@ function F(team, key) {
   return fc[k];
 }
 
+/* Determinieke RNG. Zonder seed geeft elke run een ander gevecht, en zijn de
+   meetcijfers uit tools/game_audit.js niet reproduceerbaar — dus de beslis-rand
+   hier is vast. l.hal. camera-shake blijft Math.random(): dat is pure ruis. */
+let SEED = 0x5EED1225;
+function rnd() {
+  SEED = (SEED + 0x6D2B79F5) | 0;
+  let t = Math.imul(SEED ^ (SEED >>> 15), 1 | SEED);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
 /* ---------- gevechtsdata: frames, bereik, schade ---------- */
 /* Vóór deze tabel was "contact" een script-bevel: schade werd toegevoegd onge-
    acht afstand (gemeten: 133 van 133 treffers vonden plaats buiten elk fysiek
@@ -245,9 +256,9 @@ function setAnim(f, key, keep) {
 
 function guard(f, modus) {                // dekt mits/hoog, verliest van werpen
   f.blocking = true;
-  f.guardMode = modus || (Math.random() < 0.34 ? 'crouch' : 'stand');
+  f.guardMode = modus || (rnd() < 0.34 ? 'crouch' : 'stand');
   setAnim(f, f.guardMode === 'crouch' ? 'crouch' : 'guard');
-  f.guardT = 460 + Math.random() * 380;
+  f.guardT = 460 + rnd() * 380;
   label = 'dekken';
   return true;
 }
@@ -323,29 +334,29 @@ function resolveMove(f, o) {
 function ai(f, o, dt) {
   if (phase !== 'fight' || f.act || f.stun > 0) return;
   f.think -= dt; if (f.think > 0) return;
-  f.think = 200 + Math.random() * 340;
+  f.think = 200 + rnd() * 340;
   const d = Math.abs(f.x - o.x);
   const o_m = o.act && o.act.m;
   if (o_m && !o_m.proj && o_m.reach + 34 > d) {          // dreiging: reageer
-    const r = Math.random();
+    const r = rnd();
     if (o_m.throw) { if (r < 0.34) return backdash(f); }
     else if (o_m.overhead) { if (r < 0.5) return guard(f, 'crouch'); }
     else if (r < (o.blockCount > 4 ? 0.44 : 0.66)) return guard(f);
   }
-  if (f.meter >= MOVES.super.cost && d < MOVES.super.reach && Math.random() < 0.6)
+  if (f.meter >= MOVES.super.cost && d < MOVES.super.reach && rnd() < 0.6)
     return void startMove(f, 'super');
   if (d > 152) {
-    if (Math.random() < 0.36) {
+    if (rnd() < 0.36) {
       const p = (f.side === 'a' ? POK_A : POK_B).filter(k => has(f, k));
-      if (p.length) return void startMove(f, p[(Math.random() * p.length) | 0]);
+      if (p.length) return void startMove(f, p[(rnd() * p.length) | 0]);
     }
-    if (Math.random() < 0.22) return void startMove(f, 'air');
+    if (rnd() < 0.22) return void startMove(f, 'air');
     return;
   }
-  if (d < 68 && Math.random() < 0.35) { f.retreat = 260; return; }
+  if (d < 68 && rnd() < 0.35) { f.retreat = 260; return; }
   const list = (f.side === 'a' ? LIST_A : LIST_B).filter(k => has(f, k) && d <= MOVES[k].reach);
   if (!list.length) return;
-  startMove(f, list[(Math.random() * list.length) | 0]);
+  startMove(f, list[(rnd() * list.length) | 0]);
 }
 
 function endRound(w, l, reden) {
@@ -543,14 +554,20 @@ function drawImg(im, x, y, face, alpha, sc) {
 
 function drawFighter(f, team) {
   const im = curFrame(f) || (f.anim && f.anim.frames[0]);
-  const bob = f.anim ? 0 : 0;
-  /* schaduw op de vloer */
+  /* De engine hield f.lift bij in de staat, maar tekende er nooit iets mee:
+     bob was `f.anim ? 0 : 0` — dode code sinds de eerste demo, dus de sprong was
+     onzichtbaar (alleen de air-posing en het label veranderden). Nu volgt het
+     sprite-anker de lift, en de grondschaduwing krompt en vervaagt mee, zodat de
+     hoogte ook in een stilstaand beeld leesbaar is. */
+  const lucht = Math.max(0, f.lift || 0);
+  /* schaduw op de vloer: kleiner en lichter naarmate de vechter hoger zit */
   ctx.save();
-  ctx.globalAlpha = .5; ctx.fillStyle = '#000';
-  ctx.beginPath(); ctx.ellipse(f.x, FLOOR + 6, 42, 9, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = .5 * (1 - Math.min(.62, lucht / 190)); ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.ellipse(f.x, FLOOR + 6,
+    42 * (1 - Math.min(.5, lucht / 300)), 9 * (1 - Math.min(.55, lucht / 240)), 0, 0, 6.283); ctx.fill();
   ctx.restore();
   const ghost = f.flash > 0 ? (Math.floor(f.flash / 60) % 2 ? .35 : 1) : 1;
-  drawImg(im, f.x, FLOOR + bob, f.face, ghost, SPRITE_SCALE);
+  drawImg(im, f.x, FLOOR - lucht, f.face, ghost, SPRITE_SCALE);
 }
 
 function drawHUD() {

@@ -351,7 +351,8 @@
   ],
   "schaduw": [
    "meer varianten tot 154"
-  ]
+  ],
+  "legacy_tegels": "24 cat_*/shadow_* tegels uit batch 1 zitten deels onder de maat en hebben geen betrouwbare cel->id-mapping; geen enkele demo-referentie gebruikt ze (bewezen via EMBED-lookup)"
  },
  "counts": {
   "kat": 192,
@@ -536,7 +537,27 @@
   "meetdata": {
    "voor": "133/133 treffers buiten elk fysiek bereik (max 519 px), 501 HP door blok heen, 0 meter-bestedingen, KO opgelegd door script",
    "na": "0 treffers buiten bereik, 23 afstand-whiffs, 60 dektingen, 2500 meter verbruikt over 50 supers, 15 K.O.-rondes uit HP, 6 match-winsten in 288 s",
-   "tool": "node tools/game_audit.js battle.html"
-  }
- }
+   "tool": "node tools/game_audit.js battle.html",
+   "huidig_deterministisch": "met seed 0x5EED1225: 21 rondes, 305 beslissingen, 0 treffers buiten bereik, 0 schade boven chip in blok, 41 whiffs (13%: 18 afstand, 3 doel in lucht, 4 projectiel gesprongen), 54 super-beslissingen / 2700 meter verbruikt, max grondafstand bij beslissing 301 px, gemiddeld 9,6 HP per treffer; twee runs van tools/game_audit.js zijn byte-identiek"
+  },
+  "determinisme": {
+   "waarom": "zonder seed geeft elke run andere cijfers, dan is 'meetdata' geen bewijs",
+   "hoe": "rnd() (mulberry32-achtig, SEED=0x5EED1225) vervangt 10 beslissingen in de gevechtsdata-regio; camera-shake blijft Math.random() want dat is pure ruis",
+   "bewijs": "node tools/game_audit.js battle.html twee keer -> diff leeg"
+  },
+  "tekenpad": {
+   "status_voordien": "de oude rooktest vuurde im.onload nooit af, dus im.ok bleef ongedefinieerd en render() tekende niets: '0 fouten' gold alleen de stap-logica",
+   "nu": "stub voert onload uit en toetst elke ctx-aanroep op eindige getallen en tegen de echte Canvas2D-ledenlijst",
+   "gemeten": "27001 drawImage, 52932 fillText, 0 NaN/Oneindig, 0 onbekende ctx-leden, 9000/9000 frames met beide vechters, 0 on-geladen beelden"
+  },
+  "sprong": {
+   "bug": "f.lift werd bijgehouden in de staat maar nooit getekend: bob = f.anim ? 0 : 0 is dode code, gemeten identical in git 815687f, 6e6d516 en 8f35c6d — de sprong was dus van het begin af aan onzichtbaar (alleen air-posing en label veranderden)",
+   "fix": "drawImg-anker tekent op FLOOR - lift; grondschaduw krompt (42 -> min 21 px breed) en vervaagt (alpha .5 -> .19) met de hoogte",
+   "gemeten": "lucht-frames 0 -> 347, hoogste getekende lift 118 px = precies de LIFT-constante, y-afwijking t.o.v. de engine-regel 62 -> 0",
+   "bewijsbeeld": "extracted/assets/battle/hk_sheets/sprong_bewijs.png (1328x504) — 10 door de engine vastgelegde drawImg-frames, boven = nu, onder = y=FLOOR",
+   "tool": "node tools/sprong_bewijs.js && python3 tools/sprong_bewijs.py"
+  },
+  "kanttekening": "de eerdere formulering 'mijn patch was een regressie' was onjuist: de patch greep door een typefout in het zoekpatroon mis en liet een bestaande bug staan. De neerslag-posing bestaat wel: endRound zet setAnim(verloren, 'ko') — een knockdown-veld had ik ten onrechte verondersteld (grep: 0 occurrences) en is niet ingebouwd"
+ },
+ "updated": "2026-12-25"
 }
