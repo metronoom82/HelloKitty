@@ -17713,6 +17713,182 @@
    "role": "intro",
    "slot": 7,
    "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-SUPER-SUPER-CHARGE",
+   "file": "../extracted/assets/battle/hk_ready/s2spr_00_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SUPER-CHARGE",
+   "team": "schaduw",
+   "role": "super",
+   "slot": 0,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-SUPER-SUPER-LEAP",
+   "file": "../extracted/assets/battle/hk_ready/s2spr_01_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SUPER-LEAP",
+   "team": "schaduw",
+   "role": "super",
+   "slot": 1,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-SUPER-SUPER-SLASH",
+   "file": "../extracted/assets/battle/hk_ready/s2spr_02_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SUPER-SLASH",
+   "team": "schaduw",
+   "role": "super",
+   "slot": 2,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-SUPER-SUPER-SHOCK",
+   "file": "../extracted/assets/battle/hk_ready/s2spr_03_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SUPER-SHOCK",
+   "team": "schaduw",
+   "role": "super",
+   "slot": 3,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-SUPER-SUPER-SPIN",
+   "file": "../extracted/assets/battle/hk_ready/s2spr_04_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SUPER-SPIN",
+   "team": "schaduw",
+   "role": "super",
+   "slot": 4,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-SUPER-SUPER-BEAM",
+   "file": "../extracted/assets/battle/hk_ready/s2spr_05_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SUPER-BEAM",
+   "team": "schaduw",
+   "role": "super",
+   "slot": 5,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-SUPER-SUPER-SKULL",
+   "file": "../extracted/assets/battle/hk_ready/s2spr_06_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SUPER-SKULL",
+   "team": "schaduw",
+   "role": "super",
+   "slot": 6,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-SUPER-SUPER-FINISH",
+   "file": "../extracted/assets/battle/hk_ready/s2spr_07_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SUPER-FINISH",
+   "team": "schaduw",
+   "role": "super",
+   "slot": 7,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-MOVE3-BACKWALK-1",
+   "file": "../extracted/assets/battle/hk_ready/s2mv3_00_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "BACKWALK-1",
+   "team": "schaduw",
+   "role": "move3",
+   "slot": 0,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-MOVE3-BACKWALK-2",
+   "file": "../extracted/assets/battle/hk_ready/s2mv3_01_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "BACKWALK-2",
+   "team": "schaduw",
+   "role": "move3",
+   "slot": 1,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-MOVE3-SPRINT",
+   "file": "../extracted/assets/battle/hk_ready/s2mv3_02_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SPRINT",
+   "team": "schaduw",
+   "role": "move3",
+   "slot": 2,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-MOVE3-SLIDE-STEP",
+   "file": "../extracted/assets/battle/hk_ready/s2mv3_03_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SLIDE-STEP",
+   "team": "schaduw",
+   "role": "move3",
+   "slot": 3,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-MOVE3-CROUCH-WALK",
+   "file": "../extracted/assets/battle/hk_ready/s2mv3_04_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "CROUCH-WALK",
+   "team": "schaduw",
+   "role": "move3",
+   "slot": 4,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-MOVE3-TURN-AROUND",
+   "file": "../extracted/assets/battle/hk_ready/s2mv3_05_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "TURN-AROUND",
+   "team": "schaduw",
+   "role": "move3",
+   "slot": 5,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-MOVE3-RECOVERY",
+   "file": "../extracted/assets/battle/hk_ready/s2mv3_06_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "RECOVERY",
+   "team": "schaduw",
+   "role": "move3",
+   "slot": 6,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-SHADOW-MOVE3-STANCE-SWAP",
+   "file": "../extracted/assets/battle/hk_ready/s2mv3_07_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "STANCE-SWAP",
+   "team": "schaduw",
+   "role": "move3",
+   "slot": 7,
+   "added_at": "2026-12-26"
   }
  ]
 }

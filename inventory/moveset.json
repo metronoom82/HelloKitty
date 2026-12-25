@@ -326,7 +326,23 @@
    "smoke_spin": "extracted/assets/battle/hk_ready/s2in_04_ready.png",
    "claw_raise": "extracted/assets/battle/hk_ready/s2in_05_ready.png",
    "hood_low": "extracted/assets/battle/hk_ready/s2in_06_ready.png",
-   "ready_sparks": "extracted/assets/battle/hk_ready/s2in_07_ready.png"
+   "ready_sparks": "extracted/assets/battle/hk_ready/s2in_07_ready.png",
+   "super_charge": "extracted/assets/battle/hk_ready/s2spr_00_ready.png",
+   "super_leap": "extracted/assets/battle/hk_ready/s2spr_01_ready.png",
+   "super_slash": "extracted/assets/battle/hk_ready/s2spr_02_ready.png",
+   "super_shock": "extracted/assets/battle/hk_ready/s2spr_03_ready.png",
+   "super_spin": "extracted/assets/battle/hk_ready/s2spr_04_ready.png",
+   "super_beam": "extracted/assets/battle/hk_ready/s2spr_05_ready.png",
+   "super_skull": "extracted/assets/battle/hk_ready/s2spr_06_ready.png",
+   "super_finish": "extracted/assets/battle/hk_ready/s2spr_07_ready.png",
+   "backwalk_1": "extracted/assets/battle/hk_ready/s2mv3_00_ready.png",
+   "backwalk_2": "extracted/assets/battle/hk_ready/s2mv3_01_ready.png",
+   "sprint": "extracted/assets/battle/hk_ready/s2mv3_02_ready.png",
+   "slide_step": "extracted/assets/battle/hk_ready/s2mv3_03_ready.png",
+   "crouch_walk": "extracted/assets/battle/hk_ready/s2mv3_04_ready.png",
+   "turn_around": "extracted/assets/battle/hk_ready/s2mv3_05_ready.png",
+   "recovery": "extracted/assets/battle/hk_ready/s2mv3_06_ready.png",
+   "stance_swap": "extracted/assets/battle/hk_ready/s2mv3_07_ready.png"
   }
  },
  "pending": {
@@ -339,7 +355,7 @@
  },
  "counts": {
   "kat": 160,
-  "schaduw": 144
+  "schaduw": 160
  },
  "family_coverage": {
   "families_12": "40/64 (62%)",
@@ -354,7 +370,8 @@
  "sprites_total": 344,
  "doel": {
   "kat": "160/154",
-  "schaduw": "144/154"
+  "schaduw": "160/154",
+  "status": "beide >154 ✅"
  },
  "open_families": [
   "MOD-88-404.png",
