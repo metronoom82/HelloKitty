@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""rom_ppu_snapshot.py — headless verificatie van een gepatchte ROM via de eigen
+data-pad van de game: ROM -> $03-decode / tegelbank -> VRAM -> OBJ-composiet.
+
+WAT HET WEL bewijst: de bytes die we in de ROM schrijven, komen door de
+dezelfde decodeer- en uploadstap die tools/extract_sprites.py en
+tools/battle_swap.py al gebruiken, in hetzelfde VRAM-adres terecht, en de
+OBJ-laag van het gevechtsbeeld verandert daardoor op precies de verwachte
+plekken — en nergens anders.
+
+WAT HET NIET is: een emulator-snapshot. De CPU (die beslist WANNEER een module
+geladen wordt) en de PPU-timing draaien hier niet; in deze sandbox is geen SNES-
+core beschikbaar (geen binaire, en de npm-`emulators`-paketten streamen hun cores
+vanuit een CDN dat hier niet bereikbaar is). Zie tools/rom_controlelijst.py voor
+de checksummanifest die een echte emulatorrun vergelijkbaar maakt.
+
+  python3 tools/rom_ppu_snapshot.py              # -stream en -reskin tegen de bron
+  python3 tools/rom_ppu_snapshot.py <rom.sfc>    # één specifiek ROM-bestand
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import lz03                                          # noqa: E402
+from battle_swap import load_dump, render  # noqa: E402
+from battle_compose import write_png  # noqa: E402
+from rom_sprite_patch import (BANK_A, BANK_E, DUMP, TILE, cgram, locate,  # noqa: E402
+                              used_tiles, ROM)
+
+UIT = ROOT / "extracted" / "assets" / "battle"
+
+
+def vram_uit_rom(rom_bytes, tiles, bank_map, stream_map):
+    """Herbouw de VRAM-tegels zoals het spel ze zou krijgen uit DEZE ROM."""
+    out = {}
+    for t in tiles:
+        if t in bank_map:
+            o = bank_map[t][0]
+            out[t] = rom_bytes[o:o + TILE]
+        elif t in stream_map:
+            foff, koff = stream_map[t]
+            data = lz03.dec_lz(rom_bytes[foff:])
+            out[t] = data[koff:koff + TILE]
+        else:
+            out[t] = None
+    return out
+
+
+def stream_index(rom_bytes, needed, vram):
+    """Waar zit een niet-bank-tegel in de $03-blobs? -> {tile: (blob-fileoffset-range, koff)}"""
+    hits = {}
+    for b in lz03.blob_list(rom_bytes):
+        if b["subtype"] != 1:
+            continue
+        foff = b["file_offset"]
+        data = lz03.dec_lz(rom_bytes[foff:])
+        for t in needed:
+            pat = vram[0x8000 + t * TILE: 0x8000 + t * TILE + TILE]
+            if not any(pat):
+                continue
+            k = data.find(pat)
+            if k != -1 and k % TILE == 0 and t not in hits:
+                hits[t] = (foff, k)
+    return hits
+
+
+def delers(sp, vram, tiles):
+    """Welke OBJ-sprites refereren deze tegels? -> blast radius van de patch."""
+    out = []
+    for t in tiles:
+        for s in sp:
+            if not s.get("tile") or not (s.get("size") or {}).get("w"):
+                continue
+            n = s["size"]["w"] // 8
+            ref = {s["tile"] + tx + ty * 16 for ty in range(n) for tx in range(n)}
+            if t in ref:
+                out.append({"tile": "0x%04X" % t, "x": s["x"], "y": s["y"],
+                            "pal": s.get("palette"), "grootte": s["size"]["w"]})
+    return out
+
+
+def vergelijk(label, rom_bytes, dump, basis):
+    """`basis` = de ONAANGERADE ROM (bepaalt de locaties), `rom_bytes` = de patch.
+    De locaties mogen niet uit de patch zelf komen: een tegel die we vervangen hebben,
+    is in de patch immers juist niet meer te vinden — dan meet je 0 verschil."""
+    sp, vram = dump["sprites"], bytearray(dump["vram"])
+    per = used_tiles(sp, vram)
+    tiles = sorted(per.get(4, set()) | per.get(5, set()))
+    bank_b = basis[BANK_A:BANK_E]
+    bank_map, onzicht = {}, []
+    for t in tiles:
+        pat = vram[0x8000 + t * TILE: 0x8000 + t * TILE + TILE]
+        if not any(pat):
+            continue
+        i = bank_b.find(pat)
+        if i != -1 and i % TILE == 0:
+            bank_map[t] = [BANK_A + i]
+        else:
+            onzicht.append(t)
+    smap = dict(stream_index(basis, set(onzicht), vram))
+
+    # wat het spel vandaag uit de ROM haalt, vs. wat DEZE patch oplevert
+    orig = vram_uit_rom(basis, sorted(set(bank_map) | set(smap)), bank_map, smap)
+    nieuw = vram_uit_rom(rom_bytes, sorted(orig), bank_map, smap)
+
+    gelijk, gewijzigd, onbekend = [], [], []
+    for t in sorted(orig):
+        if nieuw[t] is None:
+            onbekend.append(t)
+        elif nieuw[t] == orig[t]:
+            gelijk.append(t)
+        else:
+            gewijzigd.append(t)
+
+    v_nieuw = bytearray(vram)
+    for t in gewijzigd:
+        v_nieuw[0x8000 + t * TILE:0x8000 + t * TILE + TILE] = nieuw[t]
+    d2 = dict(dump)
+    d2["vram"] = v_nieuw
+    a, n_a = render(dump)
+    b, n_b = render(d2)
+    write_png(str(UIT / ("snapshot_%s_orig.png" % label)), 256, 224, a)
+    write_png(str(UIT / ("snapshot_%s_patch.png" % label)), 256, 224, b)
+    px = _verschil(a, b)
+    rapport = {
+        "rom": label,
+        "vechter_tiles_in_use": len(tiles),
+        "via_tegelbank": len(bank_map), "via_$03_stream": len(smap),
+        "tiles_wijzigden": len(gewijzigd),
+        "tiles_pixel_identiek": len(gelijk),
+        "obj_pixels_veranderd": px["verschil"],
+        "bbox_van_de_verandering": px["bbox"],
+        "buiten_de_bbox_ongewijzigd": px["buiten"],
+        "OBJ-sprites_getekend": "%d -> %d" % (n_a, n_b),
+        "delers_van_de_gewijzigde_tiles": delers(sp, vram, gewijzigd),
+    }
+    print("=== %s ===" % label)
+    for k, v in rapport.items():
+        if k != "delers_van_de_gewijzigde_tiles":
+            print("  %-28s %s" % (k, v))
+    print("  %-28s %d OBJ-slots delen de gewijzigde tiles:" % ("delers", len(rapport["delers_van_de_gewijzigde_tiles"])))
+    for d in rapport["delers_van_de_gewijzigde_tiles"]:
+        print("      tegel %s in sprite x=%d y=%d pal=%s (%d px)" % (
+            d["tile"], d["x"], d["y"], d["pal"], d["grootte"]))
+    return rapport
+
+
+def _verschil(A, B):
+    W, H = 256, 224
+    n = 0
+    x0, y0, x1, y1 = W, H, -1, -1
+    for y in range(H):
+        for x in range(W):
+            i = (y * W + x) * 3
+            if A[i:i + 3] != B[i:i + 3]:
+                n += 1
+                x0, y0 = min(x0, x), min(y0, y)
+                x1, y1 = max(x1, x), max(y1, y)
+    # hoeveel pixels buiten die bbox verschilden? (moet 0 zijn)
+    buiten = 0
+    for y in range(H):
+        for x in range(W):
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                continue
+            i = (y * W + x) * 3
+            if A[i:i + 3] != B[i:i + 3]:
+                buiten += 1
+    return {"verschil": n, "bbox": [x0, y0, x1, y1] if n else None, "buiten": buiten}
+
+
+if __name__ == "__main__":
+    dump = load_dump(DUMP)
+    basis = ROM.read_bytes()
+    doelen = sys.argv[1:] or [str(ROM.parent / (ROM.stem + "-stream.sfc")),
+                              str(ROM.parent / (ROM.stem + "-reskin.sfc"))]
+    rows = []
+    for d in doelen:
+        p = Path(d)
+        if not p.exists():
+            print("overgeslagen (bestaat niet):", p)
+            continue
+        rows.append(vergelijk(p.stem, p.read_bytes(), dump, basis))
+    (ROOT / "inventory" / "rom_ppu_snapshot.json").write_text(json.dumps(rows, indent=1))
+    print("\n-> inventory/rom_ppu_snapshot.json")

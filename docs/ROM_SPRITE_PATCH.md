@@ -56,3 +56,85 @@ python3 tools/rom_sprite_patch.py toon --pal 5          # originele vs patched t
 
 Elke schrijfactie print: omvang identical, aantal tegels/bytes, 32-alignement, ligging in de
 bank, en de sha256 van álle bytes buiten de aangepaste tegels (moet equal zijn aan de bron-ROM).
+
+## Second stream: `$03`-LZ recompressie op identieke lengte
+
+Een deel van de vechter-tegels staat **niet** in de ruwe tegelbank maar in een
+gecomprimeerde `$03`-stream (subtype-1-blobs uit de tabel op `$AF:8000`). Die
+tegels zijn alleen te vervangen door de stream te decoderen, te patchen en
+weer te comprimeren. Dat is gelukt met een eigen round-trip-encoder:
+
+`tools/lz03.py` — same decoder as `extract_sprites.dec_lz` plus an optimal
+(LZSS-style) packer over the same format: flagbyte every ≤16 items,
+literal = 1 B, backref = 2 B `[off:11 | len-3:5]`, max afstand `0x7FF`,
+max lengte **34** (5 bits), minimum lengte 3.
+
+Gemeten met `python3 tools/lz03.py zelftest` (199 echte subtype-1-blobs van de
+VS-ROM, 29,5 s):
+
+| fase | past in de originele containerlengte | tekort mediaan | tekort max |
+|---|---|---|---|
+| greedy | 23 / 199 | 5 B | 84 B |
+| DP, zoekdiepte 24 | 78 / 199 | 2 B | 40 B |
+| **DP, zoekdiepte 256** | **197 / 199** | — | blob 254: 9 B, blob 261: 2 B |
+
+* **0 van de 199** blobs leest niet byte-exact terug (`dec_lz(encode(x)) == x`).
+* Dekking: 754.560 B output in 353.289 B payload gemiddeld (0,47 B/B).
+* Het kostenmodel telt de vlagwoordkosten exact (2 B voor elke nieuwe groep van
+  ≤16 items); datalone, greedy en lazy matchen verliezen het van de originele
+  encoder — alleen de DP over `(positie, vulling van de 16-groep)` haalt 197.
+* Restvulling: `encode(data, pad_to=n)` vult op tot de oorspronkelijke lengte met
+  nullen; de decoder stopt zodra `len(out) >= size`, dus die bytes worden nooit
+  gelezen.
+* Twee uitzonderingen (blob 254 tekort 9 B, blob 261 tekort 2 B) zijn gemeten en
+  staan in de zelftest; geen van beide bevat een van de gebruikte vechter-tegels.
+
+### Patch via de stream (`stream`-opdracht)
+
+```bash
+python3 tools/rom_sprite_patch.py stream extracted/assets/battle/hk_ready/cat_stand_1_ready.png --pal 4 --max 6
+```
+
+Localiseert niet-bank-tegels in de `$03`-blobs, overschrijft de 32-byte-tegels in
+de decoded output, recommprimeert op dezelfde containerlengte en toetst
+`dec_lz(gepatchte_payload) == gewenste_data` vóór het schrijven.
+Resultaat (`rom/mmpr-fighting-edition-usa-stream.sfc`):
+
+* blob 8 payload **2830 B → 2830 B** (containerlengte behouden)
+* 2697 bytes veranderd, allemaal binnen die ene payload-regio
+* sha256 van alle bytes buiten de regio **identiek** aan de bron: `552a46fa7274c29f…`
+* gevonden tegels: 384 → blob 8 offset `0x0000` (rom `0x166e98`),
+  386 → blob 8 offset `0x0040` (rom `0x166ed8`)
+
+## Headless verificatie zonder emulator
+
+In deze sandbox is **geen SNES-emulator beschikbaar**: geen `snes9x`/`bsnes`/`mame`
+binary, `pysnes` e.d. bestaan niet op pypi, en het npm-paket `emulators` (8.5.3)
+bundelt alleen DOSBox — de RetroArch-cores worden from een CDN gestreamd dat hier
+buiten de toegestane hosts valt. De emulator-snapshot is daarmee **niet** gedraaid;
+zie `tools/rom_controlelijst.py` voor het manifest waarmee een run elders
+vergelijkbaar wordt.
+
+In de plaats daarvan bewijst `tools/rom_ppu_snapshot.py` de wijziging via de
+**data-pad van het spel zelf** (ROM → `$03`-decode / tegelbank → VRAM →
+OBJ-composiet, met dezelfde decoders die in de extractie gebruikt worden):
+
+| ROM | bank / stream | tiles gewijzigd | OBJ-pixels anders | bbox | buiten de bbox |
+|---|---|---|---|---|---|
+| `-stream` | 22 / 2 | 2 | 252 | `[36,169,99,177]` | **0** |
+| `-reskin` | 22 / 2 | 4 | 215 | `[90,102,169,157]` | **0** |
+
+Beeld: `extracted/assets/battle/rom_ppu_bewijs.png` (bron vs patched, bbox geel).
+
+Belangrijke nuance die het-meet ook laat zien: de twee stream-tegels van `-stream`
+(`0x0180`, `0x0182`) worden in dit frame door **zes** OBJ-slots gedeeld — vier
+schaduw-/laag-tegels van palette 4 (linkervechter, `y=169/170`) en één 32-px-sprite
+op `x=160 y=224` met palette 1 die **buiten dit beeld** valt. De patch raakt dus
+alle zes de referenties (tegels zijn gedeeld, dat is hoe de PPU werkt); in dit
+snapshot levert alleen de palette-4-rij zichtbare pixels op. Dit is het soort
+bij-effect dat alleen door een emulatorrun op meerdere frames uitgesloten wordt,
+en staat hier expliciet als open punt.
+
+Bijkomende correcties die dit werk nodig maakte: `MAX_LEN` is **34** niet 37
+(5 bits voor `len-3`; de `3..37`-omschrijving in `tools/extract_sprites.py` is onjuist),
+en de LoROM-formule is `(bank-0x80)*0x8000 + (addr-0x8000)`.

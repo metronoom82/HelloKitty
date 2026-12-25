@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
  "steps": [
   {
@@ -144,6 +144,18 @@
    "state": "done",
    "evidence": "battle.html = byte-identiek aan git c6c2056 (58.656 B, `git diff --stat c6c2056 -- battle.html` leeg). Roktest op het origineel: 9000 frames, 0 runtime-fouten, 171 sprites geladen, 0 ontbrekende id's, 27001 drawImage / 45000 fillText, 0 NaN, 0 onbekende ctx-leden, x/y-afwijking 0. Mijn engine staat apart in experiments/battle_gevechtskern.html (72.215 B) en de meet-tools wijzen daarnaar. ROM-kant (tools/rom_sprite_patch.py): van de 1815 VRAM-tegels staat 19% letterlijk in de bank; voor de OBJ-vechters is dat palette 4 = 11 van 15 en palette 5 = 11 van 13 tegels (27 unieke 32-byte-plekken). Patch `wissel`: 270 bytes / 11 tegels gewijzigd, patch `png`: 192 bytes = 6 tegels x exact 32, grootte identiek (1.572.864 B), alle offsets 32-uitgelijnd binnen 0x080000-0x140000, sha256 van alles buiten die tegels IDENTIEK aan de bron-ROM. Codec round-trip exact op 11/11 echte tegels. Bewijsbeeld: extracted/assets/battle/rom_tiles_bewijs.png (bron- en patch-tegels, 512x134)",
    "datum": "2026-12-25"
+  },
+  {
+   "id": "lz03-roundtrip-identieke-lengte",
+   "title": "$03-LZ round-trip-encoder met identieke containerlengte; stream-patch op de echte ROM; PPU-datapad-verificatie in de plaats van een emulator",
+   "state": "done",
+   "evidence": "python3 tools/lz03.py zelftest: 197/199 blobs past in de originele lengte, 0 niet byte-exact teruggelezen, uitzonderingen blob 254 (9 B) en 261 (2 B). python3 tools/rom_sprite_patch.py stream ... --pal 4 --max 6 -> rom/mmpr-fighting-edition-usa-stream.sfc: blob 8 2830 B -> 2830 B, 2697 bytes anders, alles binnen één payload-regio, sha256 erbuiten identiek 552a46fa7274c29f. python3 tools/rom_ppu_snapshot.py: -stream 2 tiles/252 OBJ-pixels, -reskin 4 tiles/215 pixels, buiten de bbox 0 veranderingen."
+  },
+  {
+   "id": "emulator-snapshot-headless",
+   "title": "Headless emulator-snapshot van de patched ROM",
+   "state": "todo",
+   "evidence": "NOT DONE: geen SNES-core in de sandbox (geen snes9x/bsnes/mame binary; pysnes niet op pypi; npm emulators 8.5.3 bundelt alleen DOSBox en streamt cores from een CDN dat hier geblokkeerd is). Voorbereid met tools/rom_controlelijst.py (inventory/rom_controle_lijst.json: sha256, verschilreeksen per ROM, blob-tabel intact, code-gebied 0x000000-0x07FFFF ongewijzigd) zodat een run op een echte emulator vergelijkbaar is."
   }
  ],
  "log": [
@@ -282,6 +294,10 @@
   {
    "ts": "2026-12-25",
    "msg": "Scope hersteld op user-eis: demo = origineel (c6c2056), alleen sprites vervangen. ROM sprite-only patch verifieerbaar: code-hash buiten de tegels identical."
+  },
+  {
+   "ts": "2026-12-26",
+   "msg": "$03 round-trip 197/199 binnen identieke lengte; stream-patch geverifieerd (code erbuiten sha256-identiek); PPU-datapad-snapshot toegevoegd; emulatorrun blijft open en is gemarkeerd als todo."
   }
  ]
 }

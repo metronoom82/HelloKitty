@@ -1,0 +1,114 @@
+{
+ "bron": {
+  "naam": "mmpr-fighting-edition-usa.sfc",
+  "bytes": 1572864,
+  "sha256": "1b85c0690aa156a255c7f79e133e453345452698fa98abf8df744c262d0cf865"
+ },
+ "patches": [
+  {
+   "naam": "mmpr-fighting-edition-usa-reskin.sfc",
+   "bytes": 1572864,
+   "grootte_identiek": true,
+   "sha256": "89691a8542186ccacc4a2ffc5130f363a40b2ba72cf1633eef9cbe5f2085a9f6",
+   "verschilbytes": 192,
+   "aantal_reeksen": 6,
+   "reeksen_in_tegelbank": 6,
+   "reeksen_in_blobruimte": 0,
+   "reeksen_over_grens": 0,
+   "blob_tabel_intact": true,
+   "eerste_reeksen": [
+    [
+     "0xa0900",
+     "0xa0920",
+     32
+    ],
+    [
+     "0xa0980",
+     "0xa09a0",
+     32
+    ],
+    [
+     "0xa09c0",
+     "0xa09e0",
+     32
+    ],
+    [
+     "0xa1000",
+     "0xa1020",
+     32
+    ]
+   ],
+   "code_0x000000-0x07FFFF_ongewijzigd": true
+  },
+  {
+   "naam": "mmpr-fighting-edition-usa-stream.sfc",
+   "bytes": 1572864,
+   "grootte_identiek": true,
+   "sha256": "d7c283af12d1bae4ca616237a75e800f63f4cf467293d408ebcafdc74190f0e9",
+   "verschilbytes": 2697,
+   "aantal_reeksen": 76,
+   "reeksen_in_tegelbank": 0,
+   "reeksen_in_blobruimte": 76,
+   "reeksen_over_grens": 0,
+   "blob_tabel_intact": true,
+   "eerste_reeksen": [
+    [
+     "0x166e98",
+     "0x166eb0",
+     24
+    ],
+    [
+     "0x166eb1",
+     "0x166ec5",
+     20
+    ],
+    [
+     "0x166ec6",
+     "0x166ed5",
+     15
+    ],
+    [
+     "0x166ed7",
+     "0x166eea",
+     19
+    ]
+   ],
+   "code_0x000000-0x07FFFF_ongewijzigd": true
+  },
+  {
+   "naam": "mmpr-fighting-edition-usa-wissel.sfc",
+   "bytes": 1572864,
+   "grootte_identiek": true,
+   "sha256": "0d2130c08c46c8bc3d65975690ec236d36206eb596de21a273f20e76699f58e9",
+   "verschilbytes": 270,
+   "aantal_reeksen": 37,
+   "reeksen_in_tegelbank": 37,
+   "reeksen_in_blobruimte": 0,
+   "reeksen_over_grens": 0,
+   "blob_tabel_intact": true,
+   "eerste_reeksen": [
+    [
+     "0x87103",
+     "0x87110",
+     13
+    ],
+    [
+     "0x87116",
+     "0x87119",
+     3
+    ],
+    [
+     "0x8711a",
+     "0x8711b",
+     1
+    ],
+    [
+     "0x8711c",
+     "0x8711d",
+     1
+    ]
+   ],
+   "code_0x000000-0x07FFFF_ongewijzigd": true
+  }
+ ]
+}

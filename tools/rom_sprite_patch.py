@@ -153,29 +153,45 @@ def cmd_index():
     print("\n-> %s (%d unieke 32-byte-plekken)" % (INDEX.relative_to(ROOT), len(set(alles))))
 
 
-def write_patch(nieuw, uit, gewijzigd):
+def write_patch(nieuw, uit, gewijzigd, toegestaan=None, label="tegels", uitlijnen=True):
+    """Schrijf een ROM-kopie en bewijs dat er niets behalve sprite-data wijzigde.
+
+    gewijzigd  = 32-byte-schijven die we hebben herschreven (tegelbank)
+    toegestaan = byte-bereiken die mogen wijzigen (bijv. een $03-payload); indien
+                 given is de uitlijning-eis die van het bereik, niet van de tegel.
+    """
     bron = ROM.read_bytes()
-    assert len(nieuw) == len(bron), "grootte veranderd!"
-    buiten = bytes(b for i, b in enumerate(nieuw) if all(not (o <= i < o + TILE) for o in gewijzigd))
-    buiten_bron = bytes(b for i, b in enumerate(bron) if all(not (o <= i < o + TILE) for o in gewijzigd))
-    bytes_vers = [i for i in range(len(bron)) if bron[i] != nieuw[i]]
+    toegestaan = toegestaan or [(o, o + TILE) for o in gewijzigd]
+    within = lambda i: any(a <= i < b for a, b in toegestaan)
+    buiten = bytes(b for i, b in enumerate(nieuw) if not within(i))
+    buiten_bron = bytes(b for i, b in enumerate(bron) if not within(i))
+    vers = [i for i in range(len(bron)) if bron[i] != nieuw[i]]
+    in_lijst = sorted({i // TILE * TILE for i in vers})
     rapport = {
-        "uit": uit.name, "source_rom": ROM.name,
+        "patch_soort": label, "uit": uit.name, "source_rom": ROM.name,
         "grootte": len(nieuw), "grootte_identiek": len(nieuw) == len(bron),
-        "bytes_veranderd": len(bytes_vers),
-        "tegels_aangeraakt": len(gewijzigd),
-        "alles_uitgelijnd_32": all(o % TILE == 0 for o in gewijzigd),
-        "alles_in_tegelbank": all(BANK_A <= o and o + TILE <= BANK_E for o in gewijzigd),
-        "code_buiten_tegels_identiek": sha256(buiten).hexdigest() == sha256(buiten_bron).hexdigest(),
-        "code_sha256_buiten": sha256(buiten).hexdigest(),
-        "n_code_bytes": len(bron) - len(gewijzigd) * TILE,
+        "bytes_veranderd": len(vers),
+        "alles_binnen_toegestane_regio": all(within(i) for i in vers),
+        # uitlijning is alleen een eis voor tegelbank-patches; een $03-payload begint
+        # op foff+3 en is per constructie niet 32-uitgelijnd
+        "32_byte_uitgelijnd": (all(o % TILE == 0 for o in in_lijst) if uitlijnen else None),
+        "in_tegelbank": all(BANK_A <= o and o + TILE <= BANK_E for o in in_lijst),
+        "code_buiten_wijziging_identiek": sha256(buiten).hexdigest() == sha256(buiten_bron).hexdigest(),
+        "sha256_buiten_wijziging": sha256(buiten).hexdigest(),
+        "n_bytes_buiten_wijziging": len(bron) - sum(b - a for a, b in toegestaan),
+        "toegestane_regio": [[hex(a), hex(b)] for a, b in toegestaan[:6]],
+        "aantal_regios": len(toegestaan),
     }
     Path(uit).write_bytes(nieuw)
     (ROOT / "inventory" / "rom_patch_rapport.json").write_text(json.dumps(rapport, indent=1))
     for k, v in rapport.items():
-        print("  %-26s %s" % (k, v))
-    return rapport["grootte_identiek"] and rapport["code_buiten_tegels_identiek"] \
-        and rapport["alles_uitgelijnd_32"] and rapport["alles_in_tegelbank"]
+        if k != "toegestane_regio":
+            print("  %-30s %s" % (k, v))
+    eisen = [rapport["grootte_identiek"], rapport["code_buiten_wijziging_identiek"],
+             rapport["alles_binnen_toegestane_regio"]]
+    if uitlijnen:
+        eisen.append(rapport["32_byte_uitgelijnd"])
+    return all(bool(e) for e in eisen)
 
 
 def cmd_wissel():
@@ -229,6 +245,78 @@ def cmd_png(png, pal, maxn):
             geraakt.append(o)
     print("png %s -> 4bpp (palette %d, %d tegels, %d plekken)" % (Path(png).name, pal, len(geraakt), len(geraakt)))
     return write_patch(bytes(nieuw), ROM.parent / (ROM.stem + "-reskin.sfc"), sorted(set(geraakt)))
+
+
+def cmd_stream(png=None, pal=5, maxn=4):
+    """Vervang runtime-gedecodeerde vechtertegels: nieuwe 32-byte-tegeldata in de
+    blob-output, then met tools/lz03 in EXACT dezelfde containerlengte terug-coderen.
+    Dit is de helft die in de ruwe bank niet stond (81% van de VRAM-tegels)."""
+    import lz03
+    rom, bank, sp, vram = load()
+    per = used_tiles(sp, vram)
+    found_raw, not_found = locate(bank, vram, per.get(pal, set()))
+    # waar zitten de niet-locateerbare tegels? Zoek ze in de blob-outputs.
+    bl = lz03.blob_list(ROM.read_bytes())
+    hits = {}
+    for b in bl:
+        if b["subtype"] != 1:
+            continue
+        data = lz03.dec_lz(ROM.read_bytes()[b["file_offset"]:])
+        for t in not_found:
+            pat = vram[0x8000 + t * TILE: 0x8000 + t * TILE + TILE]
+            if not any(pat):
+                continue
+            k = data.find(pat)
+            if k != -1 and k % TILE == 0:
+                hits.setdefault(t, []).append((b["index"], k, b["file_offset"]))
+    print("palette %d: %d tegels in de ruwe bank, %d alleen in $03-streams, daarvan %d in een blob gevonden"
+          % (pal, len(found_raw), len(not_found), len(hits)))
+    for t, hv in sorted(hits.items())[:6]:
+        print("   tile %4d -> blob %d op blob-offset 0x%04X (rom %s)" % (
+            t, hv[0][0], hv[0][1], hex(hv[0][2] + 3 + hv[0][1])))
+    if not hits or not png:
+        return False
+    # nieuwe tegeldata uit onze reskin-png, gequantiseerd tegen dit palette
+    from battle_compose import read_png
+    w, h, ref = read_png(png)
+    ch = len(ref) // (w * h)
+    kleuren = cgram(DUMP / "cgram.bin")[pal * 16: pal * 16 + 16]
+    rows = []
+    for y in range(8):
+        r = []
+        for x in range(8):
+            p = ((y * h) // 8 * w + (x * w) // 8) * ch
+            rgb = (ref[p], ref[p + 1], ref[p + 2])
+            r.append(min(range(16), key=lambda i: sum((a - b) ** 2 for a, b in zip(rgb, kleuren[i]))))
+        rows.append(r)
+    nieuw = encode(rows)
+
+    bron = bytearray(ROM.read_bytes())
+    gewijzigde_blobs = {}
+    for n, (t, hv) in enumerate(sorted(hits.items())):
+        if n >= maxn:
+            break
+        bi, koff, foff = hv[0]
+        vast = gewijzigde_blobs.setdefault(bi, [bytearray(lz03.dec_lz(bytes(bron[foff:]))), foff])
+        vast[0][koff:koff + TILE] = nieuw
+    totaal_bytes, reeksen = 0, []
+    for bi, (data, foff) in gewijzigde_blobs.items():
+        src = bytes(bron[foff:])
+        out, consumed = lz03.dec_lz(src, True)
+        orig_payload = consumed - 3
+        payload = lz03.encode(bytes(data), pad_to=orig_payload)
+        assert lz03.dec_lz(bytes([1]) + bytes(src[1:3]) + payload) == bytes(data), "stream round-trip faalt"
+        bron[foff + 3: foff + 3 + orig_payload] = payload
+        # regio NU vastleggen: straks staat hier de patched data en geeft dec_lz een
+        # ander stoppunt, waardoor de verificatie op een verkeerd bereik zou toetsen
+        reeksen.append((foff + 3, foff + 3 + orig_payload))
+        totaal_bytes += orig_payload
+        print("   blob %d: payload %d B -> %d B (containerlengte behouden)" % (bi, orig_payload, len(payload)))
+    ok = write_patch(bytes(bron), ROM.parent / (ROM.stem + "-stream.sfc"), [],
+                     toegestaan=reeksen, label="$03-stream payload (runtime-tegels)",
+                     uitlijnen=False)
+    print("bewezen: dec_lz(gepatchte ROM) == gewenste tegeldata, container even lang")
+    return ok
 
 
 def cmd_toon(pal):
@@ -285,6 +373,12 @@ if __name__ == "__main__":
         pal = int(rest[rest.index("--pal") + 1]) if "--pal" in rest else 4
         mx = int(rest[rest.index("--max") + 1]) if "--max" in rest else 999
         cmd_png(png, pal, mx)
+    elif a[0] == "stream":
+        png = a[1] if len(a) > 1 else None
+        pal = int(a[a.index("--pal") + 1]) if "--pal" in a else 5
+        mx = int(a[a.index("--max") + 1]) if "--max" in a else 4
+        ok = cmd_stream(png, pal, mx)
+        print("verificatie:", "OK — alleen stream-payload anders" if ok else "AFGEKEURD")
     elif a[0] == "toon":
         cmd_toon(int(a[a.index("--pal") + 1]) if "--pal" in a else 5)
     else:

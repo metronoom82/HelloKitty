@@ -1,13 +1,21 @@
 {
- "uit": "mmpr-fighting-edition-usa-reskin.sfc",
+ "patch_soort": "$03-stream payload (runtime-tegels)",
+ "uit": "mmpr-fighting-edition-usa-stream.sfc",
  "source_rom": "mmpr-fighting-edition-usa.sfc",
  "grootte": 1572864,
  "grootte_identiek": true,
- "bytes_veranderd": 192,
- "tegels_aangeraakt": 6,
- "alles_uitgelijnd_32": true,
- "alles_in_tegelbank": true,
- "code_buiten_tegels_identiek": true,
- "code_sha256_buiten": "df67b79c08d46010c0a0dfdbcb36c02b080b2c8ce34121f47b1866896b55490e",
- "n_code_bytes": 1572672
+ "bytes_veranderd": 2697,
+ "alles_binnen_toegestane_regio": true,
+ "32_byte_uitgelijnd": null,
+ "in_tegelbank": false,
+ "code_buiten_wijziging_identiek": true,
+ "sha256_buiten_wijziging": "552a46fa7274c29fb6080e7ab7efd1939757f1cc4ae67c53ef8a303a84af55f9",
+ "n_bytes_buiten_wijziging": 1570034,
+ "toegestane_regio": [
+  [
+   "0x166e98",
+   "0x1679a6"
+  ]
+ ],
+ "aantal_regios": 1
 }
