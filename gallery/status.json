@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T00:17:21Z",
+ "generated": "2026-12-25T00:33:30Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -101,7 +101,7 @@
    "id": "replace",
    "title": "Sprites vervangen (einddoel)",
    "state": "active",
-   "evidence": "extracted/assets/gen/contact_sheet.png,extracted/assets/gen/"
+   "evidence": "extracted/assets/gen/contact_sheet.png"
   },
   {
    "id": "title4",
@@ -2504,6 +2504,10 @@
   {
    "ts": "2026-12-25",
    "msg": "Fase B ronde1:10 vechter-sprites gegenereerd (kat5 poses + schaduw5 poses), allemaal gebruiker-gekozen. Les: referentie-afbeelding meesturen in images-param houdt character identiek; zonder referentie hallucineert het model. Contact-sheet gecheckt: consistent."
+  },
+  {
+   "ts": "2026-12-25",
+   "msg": "Fase B ronde2: ontbrekende poses (KO + verdediging) voor beide characters. Set compleet:14 sprites (kat7 + schaduw7), alle gebruiker-gekozen."
   }
  ],
  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen."
