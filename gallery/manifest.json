@@ -14988,91 +14988,99 @@
   },
   {
    "id": "BG-CAT-STORY-WIN-CHEER",
-   "file": "../extracted/assets/battle/hk_ready/k2vc_00_ready.png",
+   "file": "../extracted/assets/battle/hk_ready/k3vc_00_ready.png",
    "stage": "READY-PIXEL",
    "type": "READY",
-   "notes": "WIN-CHEER",
+   "notes": "WIN-CHEER (groter in cel, vulmaat 42%)",
    "team": "kat",
    "role": "story",
    "slot": 0,
-   "added_at": "2026-12-26"
+   "added_at": "2026-12-26",
+   "updated_at": "2026-12-26"
   },
   {
    "id": "BG-CAT-STORY-WIN-HIPS",
-   "file": "../extracted/assets/battle/hk_ready/k2vc_01_ready.png",
+   "file": "../extracted/assets/battle/hk_ready/k3vc_01_ready.png",
    "stage": "READY-PIXEL",
    "type": "READY",
-   "notes": "WIN-HIPS",
+   "notes": "WIN-HIPS (groter in cel, vulmaat 42%)",
    "team": "kat",
    "role": "story",
    "slot": 1,
-   "added_at": "2026-12-26"
+   "added_at": "2026-12-26",
+   "updated_at": "2026-12-26"
   },
   {
    "id": "BG-CAT-STORY-LOSE-SIT",
-   "file": "../extracted/assets/battle/hk_ready/k2vc_02_ready.png",
+   "file": "../extracted/assets/battle/hk_ready/k3vc_02_ready.png",
    "stage": "READY-PIXEL",
    "type": "READY",
-   "notes": "LOSE-SIT",
+   "notes": "LOSE-SIT (groter in cel, vulmaat 42%)",
    "team": "kat",
    "role": "story",
    "slot": 2,
-   "added_at": "2026-12-26"
+   "added_at": "2026-12-26",
+   "updated_at": "2026-12-26"
   },
   {
    "id": "BG-CAT-STORY-LOSE-CRY",
-   "file": "../extracted/assets/battle/hk_ready/k2vc_03_ready.png",
+   "file": "../extracted/assets/battle/hk_ready/k3vc_03_ready.png",
    "stage": "READY-PIXEL",
    "type": "READY",
-   "notes": "LOSE-CRY",
+   "notes": "LOSE-CRY (groter in cel, vulmaat 42%)",
    "team": "kat",
    "role": "story",
    "slot": 3,
-   "added_at": "2026-12-26"
+   "added_at": "2026-12-26",
+   "updated_at": "2026-12-26"
   },
   {
    "id": "BG-CAT-STORY-INTRO-BOW",
-   "file": "../extracted/assets/battle/hk_ready/k2vc_04_ready.png",
+   "file": "../extracted/assets/battle/hk_ready/k3vc_04_ready.png",
    "stage": "READY-PIXEL",
    "type": "READY",
-   "notes": "INTRO-BOW",
+   "notes": "INTRO-BOW (groter in cel, vulmaat 42%)",
    "team": "kat",
    "role": "story",
    "slot": 4,
-   "added_at": "2026-12-26"
+   "added_at": "2026-12-26",
+   "updated_at": "2026-12-26"
   },
   {
    "id": "BG-CAT-STORY-INTRO-POINT",
-   "file": "../extracted/assets/battle/hk_ready/k2vc_05_ready.png",
+   "file": "../extracted/assets/battle/hk_ready/k3vc_05_ready.png",
    "stage": "READY-PIXEL",
    "type": "READY",
-   "notes": "INTRO-POINT",
+   "notes": "INTRO-POINT (groter in cel, vulmaat 42%)",
    "team": "kat",
    "role": "story",
    "slot": 5,
-   "added_at": "2026-12-26"
+   "added_at": "2026-12-26",
+   "updated_at": "2026-12-26"
   },
   {
    "id": "BG-CAT-STORY-HAPPY-HOP",
-   "file": "../extracted/assets/battle/hk_ready/k2vc_06_ready.png",
+   "file": "../extracted/assets/battle/hk_ready/k3vc_06_ready.png",
    "stage": "READY-PIXEL",
    "type": "READY",
-   "notes": "HAPPY-HOP",
+   "notes": "HAPPY-HOP (groter in cel, vulmaat 42%)",
    "team": "kat",
    "role": "story",
    "slot": 6,
-   "added_at": "2026-12-26"
+   "added_at": "2026-12-26",
+   "updated_at": "2026-12-26"
   },
   {
    "id": "BG-CAT-STORY-SLEEP",
-   "file": "../extracted/assets/battle/hk_ready/k2vc_07_ready.png",
+   "file": "../extracted/assets/battle/hk_ready/k3vc_07_ready.png",
    "stage": "READY-PIXEL",
    "type": "READY",
-   "notes": "SLEEP",
+   "notes": "SLEEP (groter in cel, vulmaat 42%)",
    "team": "kat",
    "role": "story",
    "slot": 7,
-   "added_at": "2026-12-26"
+   "added_at": "2026-12-26",
+   "updated_at": "2026-12-26"
   },
   {
    "id": "BG-CAT-GROUND-KO-BACK",
@@ -17888,6 +17896,16 @@
    "team": "schaduw",
    "role": "move3",
    "slot": 7,
+   "added_at": "2026-12-26"
+  },
+  {
+   "id": "BG-STAGE-CANDY-ZAAL",
+   "file": "../extracted/assets/battle/hk_sheets/stage_candy.png",
+   "stage": "STAGE",
+   "type": "STAGE",
+   "notes": "Podium-achtergrond voor de battle-demo",
+   "team": "stage",
+   "role": "stage",
    "added_at": "2026-12-26"
   }
  ]
