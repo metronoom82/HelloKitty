@@ -37,8 +37,8 @@ Twee patches, beide op een kopie (`rom/*` staat in `.gitignore`, dus niet in de 
 
 | Patch | Tegels | Bytes veranderd | Grootte | Uitgelijnd | In bank | Code buiten tegels |
 |---|---|---|---|---|---|---|
-| `wissel` (links↔rechts-romp, echte game-data) | 11 | 270 | 1 572 864 B ✓ | ✓ | ✓ | **sha256 identical** |
-| `png` (onze reskin-tegel, palette 5) | 6 | 192 = 6 × 32 | 1 572 864 B ✓ | ✓ | ✓ | **sha256 identical** |
+| `wissel` (links↔rechts-romp, echte game-data) | 11 | 270 | 1 572 864 B ✓ | ✓ | ✓ | **sha256 gelijk** |
+| `png` (onze reskin-tegel, palette 5) | 6 | 192 = 6 × 32 | 1 572 864 B ✓ | ✓ | ✓ | **sha256 gelijk** |
 
 Rapport: `inventory/rom_patch_rapport.json`. De 4bpp-codec is omkeerbaar bewezen:
 `encode(decode(raw)) == raw` op **11/11** echte vechter-tegels.
@@ -54,8 +54,8 @@ python3 tools/rom_sprite_patch.py png <png> --pal 5     # eigen reskin-art -> 4b
 python3 tools/rom_sprite_patch.py toon --pal 5          # originele vs patched tegels als PNG
 ```
 
-Elke schrijfactie print: omvang identical, aantal tegels/bytes, 32-alignement, ligging in de
-bank, en de sha256 van álle bytes buiten de aangepaste tegels (moet equal zijn aan de bron-ROM).
+Elke schrijfactie print: omvang gelijk, aantal tegels/bytes, 32-alignement, ligging in de
+bank, en de sha256 van álle bytes buiten de aangepaste tegels (moet gelijk zijn aan de bron-ROM).
 
 ## Second stream: `$03`-LZ recompressie op identieke lengte
 
@@ -64,31 +64,41 @@ gecomprimeerde `$03`-stream (subtype-1-blobs uit de tabel op `$AF:8000`). Die
 tegels zijn alleen te vervangen door de stream te decoderen, te patchen en
 weer te comprimeren. Dat is gelukt met een eigen round-trip-encoder:
 
-`tools/lz03.py` — same decoder as `extract_sprites.dec_lz` plus an optimal
-(LZSS-style) packer over the same format: flagbyte every ≤16 items,
-literal = 1 B, backref = 2 B `[off:11 | len-3:5]`, max afstand `0x7FF`,
-max lengte **34** (5 bits), minimum lengte 3.
+`tools/lz03.py` — bevat dezelfde decoder als `tools/extract_sprites.py::dec_lz` plus
+een optimale packer (LZSS-achtig) voor hetzelfde formaat: vlagwoord per ≤16 items,
+literal = 1 B, backref = 2 B `[off:11 | len-3:5]`, max afstand `0x7FF`
+(afstand = veld + 1, dus 1..2048), max lengte **34** (5 bits), minimum lengte 3.
 
 Gemeten met `python3 tools/lz03.py zelftest` (199 echte subtype-1-blobs van de
-VS-ROM, 29,5 s):
+VS-ROM, 32,4 s):
 
-| fase | past in de originele containerlengte | tekort mediaan | tekort max |
-|---|---|---|---|
-| greedy | 23 / 199 | 5 B | 84 B |
-| DP, zoekdiepte 24 | 78 / 199 | 2 B | 40 B |
-| **DP, zoekdiepte 256** | **197 / 199** | — | blob 254: 9 B, blob 261: 2 B |
+| fase | past in de originele containerlengte | opmerking |
+|---|---|---|
+| greedy | 23 / 199 | tekort mediaan 5 B, max 84 B |
+| DP, kandidatendiepte 24 | 78 / 199 | tekort mediaan 2 B, max 40 B |
+| DP, kandidatendiepte 256 | 197 / 199 | blob 254 tekort 9 B, blob 261 tekort 2 B |
+| **DP, kandidatendiepte 1024** | **199 / 199** | 0 tekorten, 0 niet-byte-exact |
 
-* **0 van de 199** blobs leest niet byte-exact terug (`dec_lz(encode(x)) == x`).
-* Dekking: 754.560 B output in 353.289 B payload gemiddeld (0,47 B/B).
+* **Alle 199** blobs lezen byte-exact terug (`dec_lz(encode(x)) == x`) en passen in de
+  oorspronkelijke lengte.
+* De twee eerdere tekorten waren géén formaatkwestie maar een afkapping in mijn eigen
+  zoekloop: per trigram werden alleen de laatste 256 kandidaten bekeken. Exact
+  gemeten op blob 254/261 — bij diepte 256 heeft mijn parse 640 items waar het
+  origineel 630 heeft (10 gemiste matches); bij 1024 daalt blob 254 naar 991 B
+  (12 B onder budget) en blob 261 naar precies 394 B. Dieper dan 1024 (getest: 4096
+  en ongelimiteerd) levert niets meer op, dus 1024 is de constante in `tools/lz03.py`.
+* Optionele versnelling: de window-limiet mag een `break` zijn in plaats van een
+  `continue`, want de kandidatenlijst staat oplopend.
+* Vrije marge over alle 199 blobs: **4344 B** totaal, gemiddeld 21,8 B, mediaan 7 B,
+  minimum 0 B (blob 24 t/m 28 zitten precies vol). Dit is de headroom die een
+  reskin-tegel mag opslokken zonder dat de container groeit.
+* Dekking: 762.752 B output in 354.686 B payload (0,47 B/B).
 * Het kostenmodel telt de vlagwoordkosten exact (2 B voor elke nieuwe groep van
-  ≤16 items); datalone, greedy en lazy matchen verliezen het van de originele
-  encoder — alleen de DP over `(positie, vulling van de 16-groep)` haalt 197.
+  ≤16 items); greedy en lazy matchen verliezen het van de originele encoder —
+  alleen de DP over `(positie, vulling van de 16-groep)` haalt 199.
 * Restvulling: `encode(data, pad_to=n)` vult op tot de oorspronkelijke lengte met
   nullen; de decoder stopt zodra `len(out) >= size`, dus die bytes worden nooit
   gelezen.
-* Twee uitzonderingen (blob 254 tekort 9 B, blob 261 tekort 2 B) zijn gemeten en
-  staan in de zelftest; geen van beide bevat een van de gebruikte vechter-tegels.
-
 ### Patch via de stream (`stream`-opdracht)
 
 ```bash
@@ -101,7 +111,8 @@ de decoded output, recommprimeert op dezelfde containerlengte en toetst
 Resultaat (`rom/mmpr-fighting-edition-usa-stream.sfc`):
 
 * blob 8 payload **2830 B → 2830 B** (containerlengte behouden)
-* 2697 bytes veranderd, allemaal binnen die ene payload-regio
+* 2742 bytes veranderd, allemaal binnen die ene payload-regio (de tokenlayout
+  is anders dan bij zoekdiepte 256, de container blijft 2830 B)
 * sha256 van alle bytes buiten de regio **identiek** aan de bron: `552a46fa7274c29f…`
 * gevonden tegels: 384 → blob 8 offset `0x0000` (rom `0x166e98`),
   386 → blob 8 offset `0x0040` (rom `0x166ed8`)
@@ -110,13 +121,13 @@ Resultaat (`rom/mmpr-fighting-edition-usa-stream.sfc`):
 
 In deze sandbox is **geen SNES-emulator beschikbaar**: geen `snes9x`/`bsnes`/`mame`
 binary, `pysnes` e.d. bestaan niet op pypi, en het npm-paket `emulators` (8.5.3)
-bundelt alleen DOSBox — de RetroArch-cores worden from een CDN gestreamd dat hier
+bundelt alleen DOSBox — de RetroArch-cores komen uit een CDN dat hier
 buiten de toegestane hosts valt. De emulator-snapshot is daarmee **niet** gedraaid;
 zie `tools/rom_controlelijst.py` voor het manifest waarmee een run elders
 vergelijkbaar wordt.
 
-In de plaats daarvan bewijst `tools/rom_ppu_snapshot.py` de wijziging via de
-**data-pad van het spel zelf** (ROM → `$03`-decode / tegelbank → VRAM →
+In plaats daarvan bewijst `tools/rom_ppu_snapshot.py` de wijziging via de
+**data-route van het spel zelf** (ROM → `$03`-decode / tegelbank → VRAM →
 OBJ-composiet, met dezelfde decoders die in de extractie gebruikt worden):
 
 | ROM | bank / stream | tiles gewijzigd | OBJ-pixels anders | bbox | buiten de bbox |
@@ -130,9 +141,9 @@ Belangrijke nuance die het-meet ook laat zien: de twee stream-tegels van `-strea
 (`0x0180`, `0x0182`) worden in dit frame door **zes** OBJ-slots gedeeld — vier
 schaduw-/laag-tegels van palette 4 (linkervechter, `y=169/170`) en één 32-px-sprite
 op `x=160 y=224` met palette 1 die **buiten dit beeld** valt. De patch raakt dus
-alle zes de referenties (tegels zijn gedeeld, dat is hoe de PPU werkt); in dit
+alle zes de referenties (tegels zijn gedeeld, dat is hoe de PPU werkt; in dit
 snapshot levert alleen de palette-4-rij zichtbare pixels op. Dit is het soort
-bij-effect dat alleen door een emulatorrun op meerdere frames uitgesloten wordt,
+bij-effect dat alleen door een emulatorrun over meerdere frames uitgesloten wordt,
 en staat hier expliciet als open punt.
 
 Bijkomende correcties die dit werk nodig maakte: `MAX_LEN` is **34** niet 37

@@ -147,9 +147,9 @@
   },
   {
    "id": "lz03-roundtrip-identieke-lengte",
-   "title": "$03-LZ round-trip-encoder met identieke containerlengte; stream-patch op de echte ROM; PPU-datapad-verificatie in de plaats van een emulator",
+   "title": "$03-LZ round-trip: 199/199 blobs passen in de identieke containerlengte; stream-patch op de echte ROM; PPU-data-route-verificatie",
    "state": "done",
-   "evidence": "python3 tools/lz03.py zelftest: 197/199 blobs past in de originele lengte, 0 niet byte-exact teruggelezen, uitzonderingen blob 254 (9 B) en 261 (2 B). python3 tools/rom_sprite_patch.py stream ... --pal 4 --max 6 -> rom/mmpr-fighting-edition-usa-stream.sfc: blob 8 2830 B -> 2830 B, 2697 bytes anders, alles binnen één payload-regio, sha256 erbuiten identiek 552a46fa7274c29f. python3 tools/rom_ppu_snapshot.py: -stream 2 tiles/252 OBJ-pixels, -reskin 4 tiles/215 pixels, buiten de bbox 0 veranderingen."
+   "evidence": "python3 tools/lz03.py zelftest (deze beurt, 32,4 s): 199/199 subtype-1 blobs past in de originele containerlengte, 0 niet-byte-exact teruggelezen, 0 te lang. Vrije marge 4344 B totaal (gem. 21,8 B, mediaan 7 B, min 0 B in blob 24-28). Dekking 762.752 B output in 354.686 B payload (0,47 B/B). Oorzaak van de eerdere 2 tekorten was de kandidaten-afkapping (KETEN 256) in mijn eigen zoekloop, niet het formaat: blob 254 had 640 items vs 630 in het origineel; bij KETEN 1024 -> 991 B (12 B onder budget) en blob 261 -> exact 394 B; dieper (4096, ongelimiteerd) levert niets extra. Patch-routes herbegonnen na de wijziging: wissel 270 B / hash 31c65767a7f94603, png 192 B / df67b79c08d46010, stream 2742 B / 552a46fa7274c29f, alle code_buiten_wijziging_identiek True, stream blob 8 container 2830 B behouden. rom_ppu_snapshot: -stream 252 OBJ-pixels, -reskin 215, buiten de bbox 0."
   },
   {
    "id": "emulator-snapshot-headless",
@@ -298,6 +298,10 @@
   {
    "ts": "2026-12-26",
    "msg": "$03 round-trip 197/199 binnen identieke lengte; stream-patch geverifieerd (code erbuiten sha256-identiek); PPU-datapad-snapshot toegevoegd; emulatorrun blijft open en is gemarkeerd als todo."
+  },
+  {
+   "ts": "2026-12-26",
+   "msg": "Open punt gesloten: de 2 te lange blobs (254, 261) pasten door de kandidaten-afkapping KETEN 256 -> 1024. Zelftest nu 199/199 met 4344 B vrije marge; alle patch-routes en de PPU-snapshot herbegonnen, hashes onveranderd."
   }
  ]
 }

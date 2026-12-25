@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """rom_ppu_snapshot.py — headless verificatie van een gepatchte ROM via de eigen
-data-pad van de game: ROM -> $03-decode / tegelbank -> VRAM -> OBJ-composiet.
+data-route van de game: ROM -> $03-decode / tegelbank -> VRAM -> OBJ-composiet.
 
 WAT HET WEL bewijst: de bytes die we in de ROM schrijven, komen door de
 dezelfde decodeer- en uploadstap die tools/extract_sprites.py en

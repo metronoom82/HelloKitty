@@ -23,7 +23,7 @@ er verder niets is gewijzigd.
 
 Elke schrijfactie eindigt met een verificatie: bestandsgrootte gelijk, alle
 veranderde bytes 32-uitgelijnd binnen 0x080000-0x140000, en sha256 van alle
-bytes BUTEN de aangepaste tegels identical aan de bron-ROM.
+bytes buiten de aangepaste tegels gelijk aan de bron-ROM.
 
 rom/* staat in .gitignore, dus patches blijven in de sandbox; alleen deze tool
 en het index-rapport gaan naar de branch.

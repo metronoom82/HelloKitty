@@ -7,7 +7,7 @@ is). Damit iemand met snes9x/bsnes alsnoe kan verifiëren dat een patch werkelij
 alleen sprite-data raakt, legt dit bestand de naakte feesten vast:
 
   * sha256 van de bron-ROM en van elke patch
-  * omvang (moet identical zijn)
+  * omvang (moet gelijk zijn)
   * de exacte byte-bereiken die verschilden, gegroepeerd
   * of de 32-byte-header van elke blob (subtype + size) onaangeroerd bleef
   * of het tegelbank-gebied het enige is buiten de code dat wijzigde

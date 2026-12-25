@@ -33,7 +33,10 @@ ROM_PATH = ROOT / "rom" / "mmpr-fighting-edition-usa.sfc"
 BLOB_TABLE = (0xAF, 0x8000)
 # 5 bits voor (len-3) -> max 31+3 = 34, en 11 bits offset -> max 2047
 MAX_OFF, MAX_LEN, MIN_LEN = 0x7FF, 34, 3
-KETEN = 256                      # kandidaten per trigram (cost: tijd, geen correctheid)
+# Kandidaten per trigram. Gemeten: 256 kapt te vroeg af en kost 10-11 items op de
+# repetitiefste blobs (254/261 -> tekort 9 B en 2 B); 1024 lost dat op en meer dan
+# 1024 levert niets extra's (gemeten gelijk op 4096 en ongelimiteerd).
+KETEN = 1024
 
 
 def lorom_off(bank_expanded, addr):
@@ -84,7 +87,7 @@ def _matches(index, data, i):
     limit = max(0, i - MAX_OFF - 1)
     for j in reversed(index.get(key, ())[-KETEN:]):
         if j < limit:
-            continue
+            break                     # index staat oplopend: verder is allen ouder
         L = MIN_LEN
         maxL = min(MAX_LEN, len(data) - i)
         while L < maxL and data[j + L] == data[i + L]:
@@ -121,7 +124,7 @@ def optimize(data):
         BL, BO = 0, 0
         for j in reversed(index.get(key, ())[-KETEN:]):
             if j < lim:
-                continue
+                break                 # idem: ouder dan de window-limiet, geen nut
             L = _matchlen(data, j, i, min(MAX_LEN, n - i))
             if L > BL:
                 BL, BO = L, i - j - 1
@@ -162,9 +165,11 @@ def tokenize(data):
     return optimize(data)
 
 
-def encode(data, pad_to=None):
-    """payload-bytes (zonder de 3-byte header). Optioneel opgevuld tot pad_to."""
-    items = tokenize(data)
+def encode(data, pad_to=None, items=None):
+    """payload-bytes (zonder de 3-byte header). Optioneel opgevuld tot pad_to.
+
+    `items` mag vooraf berekend worden doorgeven (tokenize is het dure deel)."""
+    items = tokenize(data) if items is None else items
     out = bytearray()
     pos = 0
     while pos < len(items):
@@ -217,15 +222,17 @@ def blob_list(rom):
 
 
 def zelftest(rom, bl):
-    ok, te_lang, slecht = [], [], []
+    ok, te_lang, slecht, marge = [], [], [], []
     for b in bl:
         if b["subtype"] != 1:
             continue
         src = rom[b["file_offset"]:]
         out, consumed = dec_lz(src, True)
         orig = consumed - 3
+        it = tokenize(out)
+        marge.append((orig - len(encode(out, items=it)), b["index"], orig))
         try:
-            new = encode(out, pad_to=orig)
+            new = encode(out, pad_to=orig, items=it)
         except ValueError as e:
             nodig, besk, tekort = (int(x) for x in re.findall(r"\d+", str(e)))
             te_lang.append((b["index"], tekort, nodig, besk))
@@ -243,6 +250,12 @@ def zelftest(rom, bl):
         tek = [t[1] for t in te_lang]
         print("   tekorten (bytes)   : max %d, mediaan %d, voorbeelden %s"
               % (max(tek), sorted(tek)[len(tek) // 2], te_lang[:4]))
+    m = [x[0] for x in marge]
+    if m:
+        print("vrije marge      : totaal %d B in %d blobs, gem. %.1f B, mediaan %d B, min %d B"
+              % (sum(m), len(m), sum(m) / len(m), sorted(m)[len(m) // 2], min(m)))
+        kn = sorted(marge)
+        print("   krapste 5 blobs   : %s" % [(i, mm, "budget %d" % o) for mm, i, o in kn[:5]])
     if ok:
         out = sum(o[1] for o in ok); pay = sum(o[2] for o in ok)
         print("dekking: %d B output in %d B payload (gem. %.2f B/B), origineel %d B" %

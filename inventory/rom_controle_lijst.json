@@ -44,11 +44,11 @@
    "naam": "mmpr-fighting-edition-usa-stream.sfc",
    "bytes": 1572864,
    "grootte_identiek": true,
-   "sha256": "d7c283af12d1bae4ca616237a75e800f63f4cf467293d408ebcafdc74190f0e9",
-   "verschilbytes": 2697,
-   "aantal_reeksen": 76,
+   "sha256": "7dbd3446d8ad575572540600d19003111c0c4ff2e8efd800b7a7954ff9e02b7d",
+   "verschilbytes": 2742,
+   "aantal_reeksen": 78,
    "reeksen_in_tegelbank": 0,
-   "reeksen_in_blobruimte": 76,
+   "reeksen_in_blobruimte": 78,
    "reeksen_over_grens": 0,
    "blob_tabel_intact": true,
    "eerste_reeksen": [
@@ -59,18 +59,18 @@
     ],
     [
      "0x166eb1",
-     "0x166ec5",
-     20
-    ],
-    [
-     "0x166ec6",
      "0x166ed5",
-     15
+     36
     ],
     [
-     "0x166ed7",
-     "0x166eea",
-     19
+     "0x166ed6",
+     "0x166f0e",
+     56
+    ],
+    [
+     "0x166f0f",
+     "0x166f41",
+     50
     ]
    ],
    "code_0x000000-0x07FFFF_ongewijzigd": true
