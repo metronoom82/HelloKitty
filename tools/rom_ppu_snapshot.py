@@ -171,6 +171,48 @@ def _verschil(A, B):
     return {"verschil": n, "bbox": [x0, y0, x1, y1] if n else None, "buiten": buiten}
 
 
+def bewijs(rows):
+    """bewijsbeeld: origineel vs gepatcht per ROM, bbox geel omkaderd. Requires PIL;
+    zonder PIL wordt het overgeslagen (de PNG's per ROM zijn er dan alsnog)."""
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        print("PIL niet beschikbaar — samengevoegd bewijsbeeld overgeslagen")
+        return
+    cellen = []
+    for r in rows:
+        st = r["rom"]
+        try:
+            a = Image.open(str(UIT / ("snapshot_%s_orig.png" % st))).convert("RGB")
+            b = Image.open(str(UIT / ("snapshot_%s_patch.png" % st))).convert("RGB")
+        except OSError:
+            continue
+        F = 3
+        a, b = a.resize((a.width * F, a.height * F), Image.NEAREST), b.resize((b.width * F, b.height * F), Image.NEAREST)
+        strip = Image.new("RGB", (a.width * 2 + 12, a.height + 38), (18, 18, 24))
+        strip.paste(a, (0, 30)); strip.paste(b, (a.width + 12, 30))
+        d = ImageDraw.Draw(strip)
+        bb = r["bbox_van_de_verandering"]
+        if bb:
+            for x0 in (0, a.width + 12):
+                d.rectangle([x0 + bb[0] * F, 30 + bb[1] * F, x0 + bb[2] * F, 30 + bb[3] * F],
+                            outline=(255, 210, 50), width=2)
+        d.text((4, 6), "%-40s %d tegels gewijzigd | %d OBJ-pixels | buiten de bbox %d"
+               % (st, r["tiles_wijzigden"], r["obj_pixels_veranderd"], r["buiten_de_bbox_ongewijzigd"]),
+               fill=(255, 255, 255))
+        d.text((4, a.height + 18), "originele ROM", fill=(255, 140, 140))
+        d.text((a.width + 16, a.height + 18), "gepatchte ROM", fill=(99, 230, 165))
+        cellen.append(strip)
+    if not cellen:
+        return
+    B = max(c.width for c in cellen), sum(c.height + 12 for c in cellen)
+    out = Image.new("RGB", B, (10, 10, 14)); y = 0
+    for c in cellen:
+        out.paste(c, (0, y)); y += c.height + 12
+    out.save(str(UIT / "rom_ppu_bewijs.png"))
+    print("-> extracted/assets/battle/rom_ppu_bewijs.png  (%dx%d)" % B)
+
+
 if __name__ == "__main__":
     dump = load_dump(DUMP)
     basis = ROM.read_bytes()
@@ -185,3 +227,4 @@ if __name__ == "__main__":
         rows.append(vergelijk(p.stem, p.read_bytes(), dump, basis))
     (ROOT / "inventory" / "rom_ppu_snapshot.json").write_text(json.dumps(rows, indent=1))
     print("\n-> inventory/rom_ppu_snapshot.json")
+    bewijs(rows)

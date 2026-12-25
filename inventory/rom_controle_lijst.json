@@ -9,32 +9,22 @@
    "naam": "mmpr-fighting-edition-usa-reskin.sfc",
    "bytes": 1572864,
    "grootte_identiek": true,
-   "sha256": "89691a8542186ccacc4a2ffc5130f363a40b2ba72cf1633eef9cbe5f2085a9f6",
-   "verschilbytes": 192,
-   "aantal_reeksen": 6,
-   "reeksen_in_tegelbank": 6,
+   "sha256": "f6aa5bbb35da837025788863d65bdce12d0390dc0abecb8b3c75b77e80cd19d9",
+   "verschilbytes": 160,
+   "aantal_reeksen": 2,
+   "reeksen_in_tegelbank": 2,
    "reeksen_in_blobruimte": 0,
    "reeksen_over_grens": 0,
    "blob_tabel_intact": true,
    "eerste_reeksen": [
     [
-     "0xa0900",
+     "0xa08a0",
      "0xa0920",
-     32
+     128
     ],
     [
-     "0xa0980",
-     "0xa09a0",
-     32
-    ],
-    [
-     "0xa09c0",
-     "0xa09e0",
-     32
-    ],
-    [
-     "0xa1000",
-     "0xa1020",
+     "0xa3180",
+     "0xa31a0",
      32
     ]
    ],
@@ -44,33 +34,33 @@
    "naam": "mmpr-fighting-edition-usa-stream.sfc",
    "bytes": 1572864,
    "grootte_identiek": true,
-   "sha256": "7dbd3446d8ad575572540600d19003111c0c4ff2e8efd800b7a7954ff9e02b7d",
-   "verschilbytes": 2742,
-   "aantal_reeksen": 78,
+   "sha256": "03be7d0b278deeb2937cffa60e60c80aeb4d7c2c5ca34592b80fceb6d2b85b1a",
+   "verschilbytes": 7088,
+   "aantal_reeksen": 210,
    "reeksen_in_tegelbank": 0,
-   "reeksen_in_blobruimte": 78,
+   "reeksen_in_blobruimte": 210,
    "reeksen_over_grens": 0,
    "blob_tabel_intact": true,
    "eerste_reeksen": [
     [
      "0x166e98",
-     "0x166eb0",
-     24
+     "0x166eb9",
+     33
     ],
     [
-     "0x166eb1",
+     "0x166ec3",
+     "0x166ec7",
+     4
+    ],
+    [
      "0x166ed5",
-     36
-    ],
-    [
      "0x166ed6",
-     "0x166f0e",
-     56
+     1
     ],
     [
-     "0x166f0f",
-     "0x166f41",
-     50
+     "0x166ed7",
+     "0x166ed8",
+     1
     ]
    ],
    "code_0x000000-0x07FFFF_ongewijzigd": true
@@ -79,32 +69,32 @@
    "naam": "mmpr-fighting-edition-usa-wissel.sfc",
    "bytes": 1572864,
    "grootte_identiek": true,
-   "sha256": "0d2130c08c46c8bc3d65975690ec236d36206eb596de21a273f20e76699f58e9",
-   "verschilbytes": 270,
-   "aantal_reeksen": 37,
-   "reeksen_in_tegelbank": 37,
+   "sha256": "58c33c079c69c2358e84d94ac770862d733b0e1dd850f40ec16ee11174894be5",
+   "verschilbytes": 2256,
+   "aantal_reeksen": 185,
+   "reeksen_in_tegelbank": 185,
    "reeksen_in_blobruimte": 0,
    "reeksen_over_grens": 0,
    "blob_tabel_intact": true,
    "eerste_reeksen": [
     [
-     "0x87103",
-     "0x87110",
-     13
+     "0x870a6",
+     "0x870b0",
+     10
     ],
     [
-     "0x87116",
-     "0x87119",
+     "0x870b8",
+     "0x870d1",
+     25
+    ],
+    [
+     "0x870d2",
+     "0x870d5",
      3
     ],
     [
-     "0x8711a",
-     "0x8711b",
-     1
-    ],
-    [
-     "0x8711c",
-     "0x8711d",
+     "0x870d6",
+     "0x870d7",
      1
     ]
    ],

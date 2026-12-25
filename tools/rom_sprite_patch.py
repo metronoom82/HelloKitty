@@ -105,7 +105,13 @@ def used_tiles(sp, vram, palette=None):
         t = s.get("tile")
         if not isinstance(t, int):
             continue
-        per.setdefault(s.get("palette"), set()).add(t)
+        m = (s.get("size") or {}).get("w") or 8
+        n = max(1, m // 8)
+        # een OBJ van 16/32/64 px is een rooster van n x n tegels met stride 16 —
+        # alleen het basisnummer tellen (zoiets deed ik hier eerst) onderschat de
+        # werkelijk gebruikte tegels fors, want render() gebruikt wél het rooster.
+        per.setdefault(s.get("palette"), set()).update(
+            t + tx + ty * 16 for ty in range(n) for tx in range(n))
     return per
 
 
@@ -247,73 +253,229 @@ def cmd_png(png, pal, maxn):
     return write_patch(bytes(nieuw), ROM.parent / (ROM.stem + "-reskin.sfc"), sorted(set(geraakt)))
 
 
-def cmd_stream(png=None, pal=5, maxn=4):
+def cmd_stream(png=None, pal=5, maxn=8, blob=None, dumps=None, elke_offset=False):
     """Vervang runtime-gedecodeerde vechtertegels: nieuwe 32-byte-tegeldata in de
-    blob-output, then met tools/lz03 in EXACT dezelfde containerlengte terug-coderen.
-    Dit is de helft die in de ruwe bank niet stond (81% van de VRAM-tegels)."""
+    blob-output, daarna met tools/lz03 in EXACT dezelfde containerlengte terug-coderen.
+    Gemeten voor de twee vechters (5 frame-dumps, rooster-correct): 12 van de 214
+    gebruikte tegels zitten alléén in een $03-stream, alle 12 in blob 8. Over het hele
+    scherm (BG/HUD meegerekend) is dat 70% van de 1815 VRAM-tegels, maar voor de
+    vechters is de bank de voornaamste bron.
+
+    `pal` mag een getal, een komma-gelijst meervoud ("4,5") of "both" zijn. De bron-PNG
+    wordt als raster van 8x8-tegels gelezen, dus elke vervangen tegel krijgt andere art
+    (in de vorige versie kreeg elke tegel dezelfde 8x8-sampling). Als een blob na een
+    toewijzing niet meer in zijn containerlengte past, wordt de laatste tegel van die
+    blob weer teruggenomen en opnieuw geprobeerd; elke teruggave wordt geprint.
+    """
     import lz03
+    from battle_swap import load_dump
     rom, bank, sp, vram = load()
-    per = used_tiles(sp, vram)
-    found_raw, not_found = locate(bank, vram, per.get(pal, set()))
-    # waar zitten de niet-locateerbare tegels? Zoek ze in de blob-outputs.
-    bl = lz03.blob_list(ROM.read_bytes())
-    hits = {}
-    for b in bl:
+    VRAM_BASIS = 0x8000 // TILE          # vram.bin-index -> OBJ-tegelindex (bank $8000)
+    pals = [4, 5] if str(pal) in ("both", "all") else [int(x) for x in str(pal).split(",")]
+    # meerdere frames combineren: een tegel die alleen in dump3 in beeld is, zit evengoed
+    # in de stream en kan dus gewoon mee in dezelfde blob-patch
+    frames = [DUMP if x in ("1", "") else (DUMP.parent / ("dump%s" % x if not x.isdigit() else ("dump" if x == "1" else "dump%s" % x)))
+              for x in (dumps or ["1"])]
+    per, sp_alle, patronen = {}, [], {}
+    for fp in frames:
+        dd = load_dump(fp)
+        sp_alle += dd["sprites"]
+        for pp, ts in used_tiles(dd["sprites"], dd["vram"]).items():
+            if pp not in pals:
+                continue
+            for t in ts:
+                pat = bytes(dd["vram"][0x8000 + t * TILE: 0x8000 + t * TILE + TILE])
+                if any(pat):
+                    # een VRAM-tegelindex bevat per frame OTHER art (het spel herlaadt
+                    # de tegels), dus sleutel op content, niet op tegelindex alleen
+                    patronen.setdefault(t, set()).add(pat)
+                    per.setdefault(pp, set()).add(t)
+    sp, vram = sp_alle, bytearray(vram)
+    print("frames %s -> %d tegelindexen, %d verschillende 32-byte-contenten"
+          % (",".join(f.name for f in frames), len(patronen),
+             sum(len(v) for v in patronen.values())))
+    bron = bytearray(ROM.read_bytes())
+    dec_cache, foff_van = {}, {}
+
+    def blob_data(bi, foff):
+        if bi not in dec_cache:
+            dec_cache[bi] = bytearray(lz03.dec_lz(bytes(bron[fooff:] if False else bron[foff:])))
+            foff_van[bi] = foff
+        return dec_cache[bi]
+
+    bank_tegels, niet, eigenaar = set(), set(), {}
+    for pp in pals:
+        for t in per.get(pp, ()):
+            eigenaar.setdefault(t, pp)
+            for pat in patronen.get(t, ()):
+                i = bank.find(pat)
+                if i != -1 and i % TILE == 0:
+                    bank_tegels.add(t)
+                else:
+                    niet.add((t, pat))
+    kandidaten = {}
+    for b in lz03.blob_list(bytes(bron)):
         if b["subtype"] != 1:
             continue
-        data = lz03.dec_lz(ROM.read_bytes()[b["file_offset"]:])
-        for t in not_found:
-            pat = vram[0x8000 + t * TILE: 0x8000 + t * TILE + TILE]
-            if not any(pat):
-                continue
-            k = data.find(pat)
-            if k != -1 and k % TILE == 0:
-                hits.setdefault(t, []).append((b["index"], k, b["file_offset"]))
-    print("palette %d: %d tegels in de ruwe bank, %d alleen in $03-streams, daarvan %d in een blob gevonden"
-          % (pal, len(found_raw), len(not_found), len(hits)))
-    for t, hv in sorted(hits.items())[:6]:
-        print("   tile %4d -> blob %d op blob-offset 0x%04X (rom %s)" % (
-            t, hv[0][0], hv[0][1], hex(hv[0][2] + 3 + hv[0][1])))
-    if not hits or not png:
+        data = bytes(blob_data(b["index"], b["file_offset"]))
+        for tp in niet:
+            k = data.find(tp[1])
+            if k != -1:
+                # een 32-byte-exacte match is geen toeval; uitgelijnde treffers gaan voor,
+                # want die vallen op het tegelrooster van de blob-upload
+                kandidaten.setdefault(tp, []).append((0 if k % TILE == 0 else 1, b["index"], k, b["file_offset"]))
+    hits = {}
+    for tp, k in kandidaten.items():
+        k.sort()
+        if k[0][0] == 0 or elke_offset:
+            for voorkeur, bi, koff, foff in k:
+                if voorkeur == 0 or elke_offset:
+                    hits[tp] = [(bi, koff, foff)]
+                    break
+    print("palette %s: %d tegels in de ruwe bank, %d contenten niet in de bank, daarvan %d in een $03-blob gelokaliseerd"
+          % (",".join(str(x) for x in pals), len(bank_tegels), len(niet), len(hits)))
+    if (not hits and blob is None) or not png:
         return False
-    # nieuwe tegeldata uit onze reskin-png, gequantiseerd tegen dit palette
+
     from battle_compose import read_png
     w, h, ref = read_png(png)
     ch = len(ref) // (w * h)
-    kleuren = cgram(DUMP / "cgram.bin")[pal * 16: pal * 16 + 16]
-    rows = []
-    for y in range(8):
-        r = []
-        for x in range(8):
-            p = ((y * h) // 8 * w + (x * w) // 8) * ch
-            rgb = (ref[p], ref[p + 1], ref[p + 2])
-            r.append(min(range(16), key=lambda i: sum((a - b) ** 2 for a, b in zip(rgb, kleuren[i]))))
-        rows.append(r)
-    nieuw = encode(rows)
+    tx, ty = max(1, w // 8), max(1, h // 8)
+    beschikbaar = tx * ty
+    palet_kleuren = {}
+    for pp in pals:
+        palet_kleuren[pp] = cgram(DUMP / "cgram.bin")[pp * 16: pp * 16 + 16]
 
-    bron = bytearray(ROM.read_bytes())
-    gewijzigde_blobs = {}
-    for n, (t, hv) in enumerate(sorted(hits.items())):
-        if n >= maxn:
+    def art(pp, n):
+        kleuren = palet_kleuren[pp]
+        k = n % beschikbaar
+        ox = min((k % tx) * 8, max(0, w - 8))
+        oy = min((k // tx) * 8, max(0, h - 8))
+        rows = []
+        for y in range(8):
+            r = []
+            for x in range(8):
+                q = ((oy + y) * w + (ox + x)) * ch
+                rgb = (ref[q], ref[q + 1], ref[q + 2])
+                r.append(min(range(16), key=lambda i: sum(
+                    (a - b) ** 2 for a, b in zip(rgb, kleuren[i]))))
+            rows.append(r)
+        return encode(rows)
+
+    def delers(t):
+        if not isinstance(t, int):
+            return 0
+        n = 0
+        for s in sp:
+            if not s.get("tile") or not (s.get("size") or {}).get("w"):
+                continue
+            m = s["size"]["w"] // 8
+            if t in {s["tile"] + a + bb * 16 for bb in range(m) for a in range(m)}:
+                n += 1
+        return n
+
+    plan = []
+    if blob is not None:
+        # BREDERE MODUS: heel blob N is een aaneengesloten OBJ-tegelblok. Bewijs uit de
+        # dump: blok k van de blob heeft dezelfde content als VRAM-tegel (basis + k),
+        # dus het spel uploadt de blob als één blok op tegelindex `basis`.
+        bi = int(blob)
+        bb = [x for x in lz03.blob_list(bytes(bron)) if x["index"] == bi][0]
+        foff = bb["file_offset"]
+        data = bytes(blob_data(bi, foff))
+        basis = None
+        for k in range(0, min(len(data), TILE * 4), TILE):
+            pat = data[k:k + TILE]
+            if not any(pat):
+                continue
+            i = vram.find(pat)
+            if i != -1 and i % TILE == 0:
+                basis = i // TILE - VRAM_BASIS - k // TILE
+                break
+        print("blob %d: %d B output = %d tegels, VRAM-basis tegel %s -> OBJ-tegel %d..%d (rom %s)"
+              % (bi, len(data), len(data) // TILE, hex((basis + VRAM_BASIS) * TILE) if basis is not None else "?",
+                 (basis or 0), (basis or 0) + len(data) // TILE - 1, hex(foff + 3)))
+        for n, k in enumerate(range(0, len(data), TILE)):
+            if len(plan) >= maxn:
+                break
+            if not any(data[k:k + TILE]):
+                continue                      # lege tegel: niets te vervangen
+            pp = pals[0]
+            t = (basis + k // TILE) if basis is not None else None
+            plan.append((t, bi, k, foff, pp, art(pp, n)))
+        if not hits:
+            print("geen runtime-tegels uit de dump nodig: de hele blob wordt via de offset bereikt")
+    else:
+        for n, ((t, _pat), hv) in enumerate(sorted(hits.items(), key=lambda kv: (kv[0][0], kv[0][1][:4]))):
+            if len(plan) >= maxn:
+                break
+            pp = eigenaar.get(t, pals[0])
+            plan.append((t, hv[0][0], hv[0][1], hv[0][2], pp, art(pp, n)))
+
+    gedropt, poging = [], 0
+    while True:
+        poging += 1
+        werk = {}
+        for (t, bi, koff, foff, pp, a) in plan:
+            werk.setdefault(bi, bytearray(dec_cache[bi]))[koff:koff + TILE] = a
+        past, marges = True, {}
+        for bi, data in werk.items():
+            foff = foff_van[bi]
+            src = bytes(bron[foff:])
+            _, consumed = lz03.dec_lz(src, True)
+            budget = consumed - 3
+            nodig = len(lz03.encode(bytes(data)))
+            marges[bi] = (nodig, budget)
+            if nodig > budget:
+                past = False
+                break
+        if past or not plan:
             break
-        bi, koff, foff = hv[0]
-        vast = gewijzigde_blobs.setdefault(bi, [bytearray(lz03.dec_lz(bytes(bron[foff:]))), foff])
-        vast[0][koff:koff + TILE] = nieuw
-    totaal_bytes, reeksen = 0, []
-    for bi, (data, foff) in gewijzigde_blobs.items():
+        overtollig = [bi for bi, (nodig, budget) in marges.items() if nodig > budget][0]
+        for i in range(len(plan) - 1, -1, -1):
+            if plan[i][1] == overtollig:
+                gedropt.append((plan[i][0], overtollig, marges[overtollig][0], marges[overtollig][1]))
+                plan.pop(i)
+                break
+        else:
+            break
+
+    for t, bi, nodig, budget in gedropt:
+        print("   teruggenomen: tegel %d uit blob %d (%d B nodig vs %d B budget)" % (t, bi, nodig, budget))
+    if not plan:
+        print("geen enkele tegel past in de containerlengte — niets geschreven")
+        return False
+
+    werk = {}
+    for (t, bi, koff, foff, pp, a) in plan:
+        werk.setdefault(bi, bytearray(dec_cache[bi]))[koff:koff + TILE] = a
+    print(" %d tegels vervangen via %d blob(s), per-tegel art uit %s (%d x %d px = %d tegels):"
+          % (len(plan), len(werk), Path(png).name, w, h, beschikbaar))
+    for (t, bi, koff, foff, pp, a) in plan:
+        print("   tegel %s (pal %d) -> blob %3d offset 0x%04X (rom %s), %d OBJ-delers in dit frame"
+              % (("%4d" % t) if isinstance(t, int) else "  ?", pp, bi, koff,
+                 hex(foff + 3 + koff), delers(t)))
+
+    reeksen, totaal_bytes = [], 0
+    for bi, data in werk.items():
+        foff = foff_van[bi]
         src = bytes(bron[foff:])
         out, consumed = lz03.dec_lz(src, True)
-        orig_payload = consumed - 3
-        payload = lz03.encode(bytes(data), pad_to=orig_payload)
-        assert lz03.dec_lz(bytes([1]) + bytes(src[1:3]) + payload) == bytes(data), "stream round-trip faalt"
-        bron[foff + 3: foff + 3 + orig_payload] = payload
+        budget = consumed - 3
+        payload = lz03.encode(bytes(data), pad_to=budget)
+        assert lz03.dec_lz(bytes([1]) + src[1:3] + payload) == bytes(data), "stream round-trip faalt"
+        bron[foff + 3: foff + 3 + budget] = payload
         # regio NU vastleggen: straks staat hier de patched data en geeft dec_lz een
         # ander stoppunt, waardoor de verificatie op een verkeerd bereik zou toetsen
-        reeksen.append((foff + 3, foff + 3 + orig_payload))
-        totaal_bytes += orig_payload
-        print("   blob %d: payload %d B -> %d B (containerlengte behouden)" % (bi, orig_payload, len(payload)))
+        reeksen.append((foff + 3, foff + 3 + budget))
+        totaal_bytes += budget
+        nodig = len(lz03.encode(bytes(data)))
+        print("   blob %d: container %d B (behouden), vrije marge %d B, output %d B"
+              % (bi, budget, budget - nodig, len(out)))
     ok = write_patch(bytes(bron), ROM.parent / (ROM.stem + "-stream.sfc"), [],
-                     toegestaan=reeksen, label="$03-stream payload (runtime-tegels)",
+                     toegestaan=reeksen,
+                     label="$03-stream payload (%d runtime-tegels, palette %s)"
+                           % (len(plan), ",".join(str(x) for x in pals)),
                      uitlijnen=False)
     print("bewezen: dec_lz(gepatchte ROM) == gewenste tegeldata, container even lang")
     return ok
@@ -375,9 +537,12 @@ if __name__ == "__main__":
         cmd_png(png, pal, mx)
     elif a[0] == "stream":
         png = a[1] if len(a) > 1 else None
-        pal = int(a[a.index("--pal") + 1]) if "--pal" in a else 5
-        mx = int(a[a.index("--max") + 1]) if "--max" in a else 4
-        ok = cmd_stream(png, pal, mx)
+        pal = a[a.index("--pal") + 1] if "--pal" in a else 5
+        mx = int(a[a.index("--max") + 1]) if "--max" in a else 8
+        bb = a[a.index("--blob") + 1] if "--blob" in a else None
+        ds = a[a.index("--dump") + 1].split(",") if "--dump" in a else ["1"]
+        ek = "--elke-offset" in a
+        ok = cmd_stream(png, pal, mx, bb, ds, ek)
         print("verificatie:", "OK — alleen stream-payload anders" if ok else "AFGEKEURD")
     elif a[0] == "toon":
         cmd_toon(int(a[a.index("--pal") + 1]) if "--pal" in a else 5)

@@ -1,41 +1,29 @@
 {
- "patch_soort": "tegels",
- "uit": "mmpr-fighting-edition-usa-reskin.sfc",
+ "patch_soort": "$03-stream payload (12 runtime-tegels, palette 4,5)",
+ "uit": "mmpr-fighting-edition-usa-stream.sfc",
  "source_rom": "mmpr-fighting-edition-usa.sfc",
  "grootte": 1572864,
  "grootte_identiek": true,
- "bytes_veranderd": 192,
+ "bytes_veranderd": 7088,
  "alles_binnen_toegestane_regio": true,
- "32_byte_uitgelijnd": true,
- "in_tegelbank": true,
+ "32_byte_uitgelijnd": null,
+ "in_tegelbank": false,
  "code_buiten_wijziging_identiek": true,
- "sha256_buiten_wijziging": "df67b79c08d46010c0a0dfdbcb36c02b080b2c8ce34121f47b1866896b55490e",
- "n_bytes_buiten_wijziging": 1572672,
+ "sha256_buiten_wijziging": "ff3d9e0dee071ff9c64450223ad530981b9822dc6fa25bd29f6bc7742dd5ae36",
+ "n_bytes_buiten_wijziging": 1565402,
  "toegestane_regio": [
   [
-   "0xa0900",
-   "0xa0920"
+   "0x16a8c4",
+   "0x16b234"
   ],
   [
-   "0xa0980",
-   "0xa09a0"
+   "0x16bbaa",
+   "0x16c452"
   ],
   [
-   "0xa09c0",
-   "0xa09e0"
-  ],
-  [
-   "0xa1000",
-   "0xa1020"
-  ],
-  [
-   "0xa3180",
-   "0xa31a0"
-  ],
-  [
-   "0xa3c00",
-   "0xa3c20"
+   "0x166e98",
+   "0x1679a6"
   ]
  ],
- "aantal_regios": 6
+ "aantal_regios": 3
 }

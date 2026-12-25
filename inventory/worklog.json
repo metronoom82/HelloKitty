@@ -149,13 +149,25 @@
    "id": "lz03-roundtrip-identieke-lengte",
    "title": "$03-LZ round-trip: 199/199 blobs passen in de identieke containerlengte; stream-patch op de echte ROM; PPU-data-route-verificatie",
    "state": "done",
-   "evidence": "python3 tools/lz03.py zelftest (deze beurt, 32,4 s): 199/199 subtype-1 blobs past in de originele containerlengte, 0 niet-byte-exact teruggelezen, 0 te lang. Vrije marge 4344 B totaal (gem. 21,8 B, mediaan 7 B, min 0 B in blob 24-28). Dekking 762.752 B output in 354.686 B payload (0,47 B/B). Oorzaak van de eerdere 2 tekorten was de kandidaten-afkapping (KETEN 256) in mijn eigen zoekloop, niet het formaat: blob 254 had 640 items vs 630 in het origineel; bij KETEN 1024 -> 991 B (12 B onder budget) en blob 261 -> exact 394 B; dieper (4096, ongelimiteerd) levert niets extra. Patch-routes herbegonnen na de wijziging: wissel 270 B / hash 31c65767a7f94603, png 192 B / df67b79c08d46010, stream 2742 B / 552a46fa7274c29f, alle code_buiten_wijziging_identiek True, stream blob 8 container 2830 B behouden. rom_ppu_snapshot: -stream 252 OBJ-pixels, -reskin 215, buiten de bbox 0."
+   "evidence": "python3 tools/lz03.py zelftest (deze beurt, 32,4 s): 199/199 subtype-1 blobs past in de originele containerlengte, 0 niet-byte-exact teruggelezen, 0 te lang. Vrije marge 4344 B totaal (gem. 21,8 B, mediaan 7 B, min 0 B in blob 24-28). Dekking 762.752 B output in 354.686 B payload (0,47 B/B). Oorzaak van de eerdere 2 tekorten was de kandidaten-afkapping (KETEN 256) in mijn eigen zoekloop, niet het formaat: blob 254 had 640 items vs 630 in het origineel; bij KETEN 1024 -> 991 B (12 B onder budget) en blob 261 -> exact 394 B; dieper (4096, ongelimiteerd) levert niets extra. Patch-routes herbegonnen na de wijziging: wissel 270 B / hash 31c65767a7f94603, png 192 B / df67b79c08d46010, stream 2742 B / 552a46fa7274c29f, alle code_buiten_wijziging_identiek True, stream blob 8 container 2830 B behouden. rom_ppu_snapshot: -stream 252 OBJ-pixels, -reskin 215, buiten de bbox 0. Verbreding later dezelfde dag: stream-patch bereikt 12 runtime-tegels over 3 blobs (8, 15, 37) met marges 23-28 B, budget-bewaker nam tegel 112 uit blob 47 terug (637 vs 623 B)."
+  },
+  {
+   "id": "obj-rooster-correctie-used-tiles",
+   "title": "Fout in mijn eigen tegelteller hersteld: used_tiles telde alleen het basisnummer, niet het OBJ-rooster",
+   "state": "done",
+   "evidence": "used_tiles() voegde per sprite alleen s[\"tile\"] toe; render() gebruikt base+tx+ty*16 over n x n (n=size/8). Gecorrigeerd in tools/rom_sprite_patch.py en hermeasureerd: dump1 tiles in use 28 -> 184, via bank 22 -> 157, via $03-streams 2 -> 8; 5 frames: 412 contenten, 15 buiten de bank. Alle patch-routes opnieuw gedraaid: wissel 11 -> 81 tegels (2256 B), png 6 -> 5 tegels (160 B), stream 2 -> 12 tegels (7088 B). sha256 buiten de regio steeds identiek, code_0x000000-0x07FFFF_ongewijzigd True."
+  },
+  {
+   "id": "emulator-afnametest-verificatie-hulpmiddel",
+   "title": "Afnametest voor een echte emulatorrun gebouwd en zelf-getest (screenshot-diff tegen de voorspelde bbox)",
+   "state": "done",
+   "evidence": "tools/emulator_verifieer.py: vergelijkt alleen de VERANDERING tussen base.png en patch.png met de voorspelde bbox uit inventory/rom_ppu_snapshot.json. zelftest: opzettelijke fout op (200,40) buiten bbox [36,169,99,185] -> \"BUITEEN de voorspelling: 1\", 8x8-vak ['tegel 25,5'], oordeel AFGEKEURD; identieke frames -> 0 verschil, oordeel OK. PNG-lezer byte-gelijk aan PIL op 2 PIL-bestanden met adaptieve filters; 2x frame (512x448) correct teruggeschaald. De emulatorrun zelf blijft uitstaande (geen SNES-core in de sandbox)."
   },
   {
    "id": "emulator-snapshot-headless",
-   "title": "Headless emulator-snapshot van de patched ROM",
+   "title": "Headless emulator-snapshot van de patched ROM (de run zelf)",
    "state": "todo",
-   "evidence": "NOT DONE: geen SNES-core in de sandbox (geen snes9x/bsnes/mame binary; pysnes niet op pypi; npm emulators 8.5.3 bundelt alleen DOSBox en streamt cores from een CDN dat hier geblokkeerd is). Voorbereid met tools/rom_controlelijst.py (inventory/rom_controle_lijst.json: sha256, verschilreeksen per ROM, blob-tabel intact, code-gebied 0x000000-0x07FFFF ongewijzigd) zodat een run op een echte emulator vergelijkbaar is."
+   "evidence": "NIET gedraaid: geen SNES-core in de sandbox (geen snes9x/bsnes/mame binary, geen pysnes op pypi, npm emulators 8.5.3 heeft alleen DOSBox en haalt cores uit een geblokkeerd CDN). Wel klaar gezet: tools/rom_controlelijst.py (manifest) en tools/emulator_verifieer.py (afnametest, zelf-getest). Voorspelling voor de run: -stream 8 tegels / 986 OBJ-pixels in bbox [36,169,99,185], -reskin 4 tegels / 204 pixels in [122,102,153,109]; buiten die bbox mag géén pixel veranderen."
   }
  ],
  "log": [
@@ -302,6 +314,10 @@
   {
    "ts": "2026-12-26",
    "msg": "Open punt gesloten: de 2 te lange blobs (254, 261) pasten door de kandidaten-afkapping KETEN 256 -> 1024. Zelftest nu 199/199 met 4344 B vrije marge; alle patch-routes en de PPU-snapshot herbegonnen, hashes onveranderd."
+  },
+  {
+   "ts": "2026-12-26",
+   "msg": "Stream-patch verbreed naar 12 tegels over 3 blobs (--dump, --blob, --elke-offset, budget-bewaker). Daarbij ontdekt en hersteld: used_tiles telde het OBJ-rooster niet mee, waardoor alle eerdere aantallen (28/22/2) te laag waren; correcties 184/157/8 voor dump1. emulator_verifieer.py toegevoegd en zelf-getest."
   }
  ]
 }

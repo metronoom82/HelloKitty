@@ -1,17 +1,17 @@
 [
  {
   "rom": "mmpr-fighting-edition-usa-stream",
-  "vechter_tiles_in_use": 28,
-  "via_tegelbank": 22,
-  "via_$03_stream": 2,
-  "tiles_wijzigden": 2,
-  "tiles_pixel_identiek": 22,
-  "obj_pixels_veranderd": 252,
+  "vechter_tiles_in_use": 184,
+  "via_tegelbank": 157,
+  "via_$03_stream": 8,
+  "tiles_wijzigden": 8,
+  "tiles_pixel_identiek": 157,
+  "obj_pixels_veranderd": 986,
   "bbox_van_de_verandering": [
    36,
    169,
    99,
-   177
+   185
   ],
   "buiten_de_bbox_ongewijzigd": 0,
   "OBJ-sprites_getekend": "29 -> 29",
@@ -38,6 +38,27 @@
     "grootte": 16
    },
    {
+    "tile": "0x0181",
+    "x": 160,
+    "y": 224,
+    "pal": 1,
+    "grootte": 32
+   },
+   {
+    "tile": "0x0181",
+    "x": 84,
+    "y": 169,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
+    "tile": "0x0181",
+    "x": 36,
+    "y": 170,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
     "tile": "0x0182",
     "x": 160,
     "y": 224,
@@ -57,53 +78,158 @@
     "y": 170,
     "pal": 4,
     "grootte": 16
+   },
+   {
+    "tile": "0x0183",
+    "x": 160,
+    "y": 224,
+    "pal": 1,
+    "grootte": 32
+   },
+   {
+    "tile": "0x0183",
+    "x": 68,
+    "y": 169,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
+    "tile": "0x0183",
+    "x": 52,
+    "y": 170,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
+    "tile": "0x0190",
+    "x": 160,
+    "y": 224,
+    "pal": 1,
+    "grootte": 32
+   },
+   {
+    "tile": "0x0190",
+    "x": 84,
+    "y": 169,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
+    "tile": "0x0190",
+    "x": 36,
+    "y": 170,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
+    "tile": "0x0191",
+    "x": 160,
+    "y": 224,
+    "pal": 1,
+    "grootte": 32
+   },
+   {
+    "tile": "0x0191",
+    "x": 84,
+    "y": 169,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
+    "tile": "0x0191",
+    "x": 36,
+    "y": 170,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
+    "tile": "0x0192",
+    "x": 160,
+    "y": 224,
+    "pal": 1,
+    "grootte": 32
+   },
+   {
+    "tile": "0x0192",
+    "x": 68,
+    "y": 169,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
+    "tile": "0x0192",
+    "x": 52,
+    "y": 170,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
+    "tile": "0x0193",
+    "x": 160,
+    "y": 224,
+    "pal": 1,
+    "grootte": 32
+   },
+   {
+    "tile": "0x0193",
+    "x": 68,
+    "y": 169,
+    "pal": 4,
+    "grootte": 16
+   },
+   {
+    "tile": "0x0193",
+    "x": 52,
+    "y": 170,
+    "pal": 4,
+    "grootte": 16
    }
   ]
  },
  {
   "rom": "mmpr-fighting-edition-usa-reskin",
-  "vechter_tiles_in_use": 28,
-  "via_tegelbank": 22,
-  "via_$03_stream": 2,
+  "vechter_tiles_in_use": 184,
+  "via_tegelbank": 157,
+  "via_$03_stream": 8,
   "tiles_wijzigden": 4,
-  "tiles_pixel_identiek": 20,
-  "obj_pixels_veranderd": 215,
+  "tiles_pixel_identiek": 161,
+  "obj_pixels_veranderd": 204,
   "bbox_van_de_verandering": [
-   90,
+   122,
    102,
-   169,
-   157
+   153,
+   109
   ],
   "buiten_de_bbox_ongewijzigd": 0,
   "OBJ-sprites_getekend": "29 -> 29",
   "delers_van_de_gewijzigde_tiles": [
+   {
+    "tile": "0x00C1",
+    "x": 130,
+    "y": 102,
+    "pal": 5,
+    "grootte": 32
+   },
+   {
+    "tile": "0x00C2",
+    "x": 130,
+    "y": 102,
+    "pal": 5,
+    "grootte": 32
+   },
+   {
+    "tile": "0x00C3",
+    "x": 130,
+    "y": 102,
+    "pal": 5,
+    "grootte": 32
+   },
    {
     "tile": "0x00C4",
     "x": 98,
     "y": 102,
     "pal": 5,
     "grootte": 32
-   },
-   {
-    "tile": "0x00C8",
-    "x": 82,
-    "y": 115,
-    "pal": 5,
-    "grootte": 16
-   },
-   {
-    "tile": "0x00CA",
-    "x": 122,
-    "y": 134,
-    "pal": 5,
-    "grootte": 16
-   },
-   {
-    "tile": "0x00CC",
-    "x": 154,
-    "y": 150,
-    "pal": 5,
-    "grootte": 16
    }
   ]
  }

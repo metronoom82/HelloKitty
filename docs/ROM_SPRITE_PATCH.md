@@ -52,6 +52,8 @@ python3 tools/rom_sprite_patch.py index                 # tile -> ROM-offset, pe
 python3 tools/rom_sprite_patch.py wissel                # ROM-kopie, vechters ruilen romp-tegels
 python3 tools/rom_sprite_patch.py png <png> --pal 5     # eigen reskin-art -> 4bpp -> ROM
 python3 tools/rom_sprite_patch.py toon --pal 5          # originele vs patched tegels als PNG
+python3 tools/rom_sprite_patch.py stream <png> --pal both --max 16 --dump 1,2,3,4,5 --elke-offset
+python3 tools/rom_sprite_patch.py stream <png> --blob 8 --max 126   # hele blob als art-raster
 ```
 
 Elke schrijfactie print: omvang gelijk, aantal tegels/bytes, 32-alignement, ligging in de
@@ -110,12 +112,42 @@ de decoded output, recommprimeert op dezelfde containerlengte en toetst
 `dec_lz(gepatchte_payload) == gewenste_data` vóór het schrijven.
 Resultaat (`rom/mmpr-fighting-edition-usa-stream.sfc`):
 
-* blob 8 payload **2830 B → 2830 B** (containerlengte behouden)
-* 2742 bytes veranderd, allemaal binnen die ene payload-regio (de tokenlayout
-  is anders dan bij zoekdiepte 256, de container blijft 2830 B)
-* sha256 van alle bytes buiten de regio **identiek** aan de bron: `552a46fa7274c29f…`
-* gevonden tegels: 384 → blob 8 offset `0x0000` (rom `0x166e98`),
-  386 → blob 8 offset `0x0040` (rom `0x166ed8`)
+Breedste variant (meerdere frames en blobs, gemeten):
+
+```bash
+python3 tools/rom_sprite_patch.py stream extracted/assets/battle/hk_ready/cat_special_1_ready.png \
+    --pal both --max 16 --dump 1,2,3,4,5 --elke-offset
+```
+
+* 210 tegelindexen, **412 verschillende 32-byte-contenten** over 5 frame-dumps
+* 201 tegels in de ruwe bank, **15 contenten niet in de bank**, daarvan
+  **13 in een `$03`-blob gelokaliseerd**, **12 daadwerkelijk vervangen**
+* 3 blobs aangepast, elke container behouden: blob 8 (2830 B, marge 23 B),
+  blob 15 (2416 B, marge 28 B), blob 37 (2216 B, marge 25 B)
+* 7088 bytes veranderd, **alle binnen die 3 payload-regios**
+  (`alles_binnen_toegestane_regio True`), sha256 van alle bytes erbuiten
+  **identiek** aan de bron: `552a46fa7274c29f…`
+* de budget-bewaker greep één keer in, gemeten en geprint:
+  `teruggenomen: tegel 112 uit blob 47 (637 B nodig vs 623 B budget)`
+* Resteert: 2 contenten vond ik in geen enkele `$03`-blob (één davon in een
+  subtype-2 RLE-blob op een mis-uitgelijnde offset, één in het geheel niet)
+
+### Correctie op eerdere tellingen: OBJ-roosters
+
+Eerder stond hier "22 tegels in de bank, 2 in streams". Dat was een **fout in mijn
+eigen teller**: `used_tiles()` voegde alleen het basis-tegelnummer van een sprite
+toe, niet het hele `n x n`-rooster (stride 16) dat `render()` wél gebruikt. Een
+16-px-sprite beslaat 4 tegels, een 32-px-sprite 16. Gecorrigeerd en hermeet:
+
+| teller | voor de fix | na de fix |
+|---|---|---|
+| tiles in use, dump1 | 28 | **184** |
+| via de ruwe bank | 22 | **157** |
+| via `$03`-streams | 2 | **8** |
+| contenten buiten de bank (5 frames) | — | **15** |
+
+Gevolg voor de andere opdrachten: `wissel` patcht nu 81 tegels (2256 B) in plaats
+van 11, en `png` 5 tegels (160 B) in plaats van 6.
 
 ## Headless verificatie zonder emulator
 
@@ -132,19 +164,40 @@ OBJ-composiet, met dezelfde decoders die in de extractie gebruikt worden):
 
 | ROM | bank / stream | tiles gewijzigd | OBJ-pixels anders | bbox | buiten de bbox |
 |---|---|---|---|---|---|
-| `-stream` | 22 / 2 | 2 | 252 | `[36,169,99,177]` | **0** |
-| `-reskin` | 22 / 2 | 4 | 215 | `[90,102,169,157]` | **0** |
+| `-stream` | 157 / 8 | **8** | **986** | `[36,169,99,185]` | **0** |
+| `-reskin` | 157 / 8 | 4 | 204 | `[122,102,153,109]` | **0** |
 
 Beeld: `extracted/assets/battle/rom_ppu_bewijs.png` (bron vs patched, bbox geel).
 
-Belangrijke nuance die het-meet ook laat zien: de twee stream-tegels van `-stream`
-(`0x0180`, `0x0182`) worden in dit frame door **zes** OBJ-slots gedeeld — vier
-schaduw-/laag-tegels van palette 4 (linkervechter, `y=169/170`) en één 32-px-sprite
-op `x=160 y=224` met palette 1 die **buiten dit beeld** valt. De patch raakt dus
-alle zes de referenties (tegels zijn gedeeld, dat is hoe de PPU werkt; in dit
-snapshot levert alleen de palette-4-rij zichtbare pixels op. Dit is het soort
-bij-effect dat alleen door een emulatorrun over meerdere frames uitgesloten wordt,
-en staat hier expliciet als open punt.
+Belangrijke nuance die het-meet ook laat zien: de acht stream-tegels van `-stream`
+(`0x0180`-`0x0183`, `0x0190`-`0x0193`) worden in dit frame door **24** OBJ-slots
+gedeeld — de laagste rij tegels van de linkervechter (palette 4, `y=169/170`) en
+een 32-px-sprite op `x=160 y=224` met palette 1 die **buiten dit beeld** valt.
+Tegels zijn gedeeld, dat is hoe de PPU werkt. Dit is het soort bij-effect dat
+alleen door een emulatorrun over meerdere frames uitgesloten wordt, en staat hier
+expliciet als open punt.
+
+## Afnametest voor een echte emulator: `tools/emulator_verifieer.py`
+
+Een emulator heb ik hier niet (zie hierboven), maar de afname-test wel gebouwd en
+getest. principe: ik vergelijk géén kleuren (mijn render is de OBJ-laag, een
+emulatorframe bevat ook BG en HUD) maar alleen de **verandering**:
+
+> elk pixel dat tussen `base.png` en `patch.png` verandert, moet binnen de
+> voorspelde bbox van de aangepaste sprite-tegels vallen.
+
+```bash
+python3 tools/emulator_verifieer.py verwacht            # voorspelde bbox'en
+python3 tools/emulator_verifieer.py scherm base.png patch.png
+python3 tools/emulator_verifieer.py zelftest            # toets is niet-stub
+```
+
+Gemeten met `zelftest`: een opzettelijk ingebrachte wijziging op `(200,40)` —
+buiten de voorspelde bbox `[36,169,99,185]` — wordt gerapporteerd als
+`BUITEEN de voorspelling: 1`, `8x8-vakjes erbuiten: ['tegel 25,5']` en het oordeel
+`AFGEKEURD`; twee identieke frames geven `0` pixels verschil en `OK`. De PNG-lezer
+is byte-gelijk aan PIL op twee PIL-geschreven bestanden (adaptieve filters) en een
+2x opgeschaald frame (512x448) wordt correct teruggebracht naar 256x224.
 
 Bijkomende correcties die dit werk nodig maakte: `MAX_LEN` is **34** niet 37
 (5 bits voor `len-3`; de `3..37`-omschrijving in `tools/extract_sprites.py` is onjuist),
