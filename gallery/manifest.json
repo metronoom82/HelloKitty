@@ -14353,6 +14353,326 @@
    "team": "schaduw",
    "role": "special",
    "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-CAT-JUMP",
+   "file": "../extracted/assets/battle/hk_ready/kact_00_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "JUMP",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-CAT-CROUCH",
+   "file": "../extracted/assets/battle/hk_ready/kact_01_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "CROUCH",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-CAT-UPPERCUT",
+   "file": "../extracted/assets/battle/hk_ready/kact_02_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "UPPERCUT",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-CAT-SWEEP",
+   "file": "../extracted/assets/battle/hk_ready/kact_03_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SWEEP",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-CAT-GRAB",
+   "file": "../extracted/assets/battle/hk_ready/kact_04_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "GRAB",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-CAT-THROW",
+   "file": "../extracted/assets/battle/hk_ready/kact_05_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "THROW",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-CAT-TAUNT",
+   "file": "../extracted/assets/battle/hk_ready/kact_06_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "TAUNT",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-CAT-VICTORY",
+   "file": "../extracted/assets/battle/hk_ready/kact_07_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "VICTORY",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-CAT-JAB",
+   "file": "../extracted/assets/battle/hk_ready/kcmb_00_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "JAB",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-CAT-CROSS",
+   "file": "../extracted/assets/battle/hk_ready/kcmb_01_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "CROSS",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-CAT-HOOK",
+   "file": "../extracted/assets/battle/hk_ready/kcmb_02_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "HOOK",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-CAT-FRONT-KICK",
+   "file": "../extracted/assets/battle/hk_ready/kcmb_03_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "FRONT-KICK",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-CAT-SIDE-KICK",
+   "file": "../extracted/assets/battle/hk_ready/kcmb_04_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SIDE-KICK",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-CAT-SPIN-KICK",
+   "file": "../extracted/assets/battle/hk_ready/kcmb_05_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SPIN-KICK",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-CAT-AIR-KICK",
+   "file": "../extracted/assets/battle/hk_ready/kcmb_06_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "AIR-KICK",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-CAT-SLIDE",
+   "file": "../extracted/assets/battle/hk_ready/kcmb_07_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SLIDE",
+   "team": "kat",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-SHADOW-JUMP",
+   "file": "../extracted/assets/battle/hk_ready/sact_00_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "JUMP",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-SHADOW-CROUCH",
+   "file": "../extracted/assets/battle/hk_ready/sact_01_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "CROUCH",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-SHADOW-UPPERCUT",
+   "file": "../extracted/assets/battle/hk_ready/sact_02_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "UPPERCUT",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-SHADOW-SWEEP",
+   "file": "../extracted/assets/battle/hk_ready/sact_03_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SWEEP",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-SHADOW-GRAB",
+   "file": "../extracted/assets/battle/hk_ready/sact_04_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "GRAB",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-SHADOW-THROW",
+   "file": "../extracted/assets/battle/hk_ready/sact_05_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "THROW",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-SHADOW-TAUNT",
+   "file": "../extracted/assets/battle/hk_ready/sact_06_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "TAUNT",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-ACT-SHADOW-VICTORY",
+   "file": "../extracted/assets/battle/hk_ready/sact_07_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "VICTORY",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-SHADOW-JAB",
+   "file": "../extracted/assets/battle/hk_ready/scmb_00_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "JAB",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-SHADOW-CROSS",
+   "file": "../extracted/assets/battle/hk_ready/scmb_01_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "CROSS",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-SHADOW-HOOK",
+   "file": "../extracted/assets/battle/hk_ready/scmb_02_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "HOOK",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-SHADOW-FRONT-KICK",
+   "file": "../extracted/assets/battle/hk_ready/scmb_03_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "FRONT-KICK",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-SHADOW-SIDE-KICK",
+   "file": "../extracted/assets/battle/hk_ready/scmb_04_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SIDE-KICK",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-SHADOW-SPIN-KICK",
+   "file": "../extracted/assets/battle/hk_ready/scmb_05_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SPIN-KICK",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-SHADOW-AIR-KICK",
+   "file": "../extracted/assets/battle/hk_ready/scmb_06_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "AIR-KICK",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
+  },
+  {
+   "id": "BG-COMB-SHADOW-SLIDE",
+   "file": "../extracted/assets/battle/hk_ready/scmb_07_ready.png",
+   "stage": "READY-PIXEL",
+   "type": "READY",
+   "notes": "SLIDE",
+   "team": "schaduw",
+   "role": "act",
+   "added_at": "2026-12-25"
   }
  ]
 }
