@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T00:36:10Z",
+ "generated": "2026-12-26T00:36:25Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -187,12 +187,14 @@
    "bevindingen": [
     "'1 content in het geheel niet gevonden' was ONJUIST: alle contenten zijn lokaliseerbaar; de oorzaak was dat locate() alleen 32-uitgelijnde banktreffers toestond.",
     "'bank-index == VRAM-index' was ONJUIST: 0 van 210 vechterindexen staat op t*32 in de bank; de lading is chunk-gewijs en per animatiefase anders.",
-    "Daarom had de -reskin-patch 0 gewijzigde tegels in dump3/4/5: één kopie per content is niet genoeg, een content heeft tot 26 bank-kopieen."
+    "Daarom had de -reskin-patch 0 gewijzigde tegels in dump3/4/5: één kopie per content is niet genoeg, een content heeft tot 26 bank-kopieen.",
+    "Niet-determinisme in de patchbouw: sorted(set, key=lambda tp: tp[0]) loste gelijke indexen op via hash-volgorde. Tie-break is nu de volledige content; PYTHONHASHSEED=0/1/7 geeft identieke sha256."
    ],
    "resultaat": {
-    "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc, 409 contenten over 540 regio's (539 bank-kopieen + 1 blob-payload), 18306 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 ac4d134c",
-    "verificatie": "15 metingen over 5 frames, buiten_de_voorspelde_obj_vakken = 0 in elk frame; -bundel 138-162 tegels/frame, -stream 8, -reskin 4/4/0/0/0",
-    "meters": "lz02 65/65, lz03 199/199, controlelijst 4 ROMs groen, emulator_verifieer zelftest OK"
+    "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc, 409 contenten over 540 regio's (539 bank-kopieen + 1 blob-payload), 18374 bytes, code 0x000000-0x07FFFF onewijzigd, sha256 39db47385840932d549d280de769fb0ae4ad754930d16ff81731df98024c6b61",
+    "verificatie": "15 metingen over 5 frames, buiten_de_voorspelde_obj_vakken = 0 in elk frame; -bundel 138-162 tegels en 6971-8732 OBJ-pixels per frame, -stream 8, -reskin 4/4/0/0/0",
+    "meters": "lz02 65/65, lz03 199/199, controlelijst 4 ROMs groen, emulator_verifieer zelftest OK",
+    "roer": "--roer getest: 550 regio's, 18489 bytes, standaard uit"
    },
    "tooling": [
     "tools/rom_sprite_patch.py: cmd_bundel, alle_kopieen, _art_raster, --roer",

@@ -186,7 +186,7 @@
     "Niet-determinisme in de patchbouw: sorted(set, key=lambda tp: tp[0]) loste gelijke indexen op via hash-volgorde. Tie-break is nu de volledige content; PYTHONHASHSEED=0/1/7 geeft identieke sha256."
    ],
    "resultaat": {
-    "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc, 409 contenten over 540 regio's (539 bank-kopieen + 1 blob-payload), 18374 bytes, code 0x000000-0x07FFFF onewijzigd, sha256 39db47385840932d549d280de769fb0ae4ad754930d16ff81731df98024c6b61",
+    "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc, 409 contenten over 540 regio's (539 bank-kopieen + 1 blob-payload), 18374 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 39db47385840932d549d280de769fb0ae4ad754930d16ff81731df98024c6b61",
     "verificatie": "15 metingen over 5 frames, buiten_de_voorspelde_obj_vakken = 0 in elk frame; -bundel 138-162 tegels en 6971-8732 OBJ-pixels per frame, -stream 8, -reskin 4/4/0/0/0",
     "meters": "lz02 65/65, lz03 199/199, controlelijst 4 ROMs groen, emulator_verifieer zelftest OK",
     "roer": "--roer getest: 550 regio's, 18489 bytes, standaard uit"
