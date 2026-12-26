@@ -168,6 +168,12 @@
    "title": "Headless emulator-snapshot van de patched ROM (de run zelf)",
    "state": "todo",
    "evidence": "NIET gedraaid: geen SNES-core in de sandbox (geen snes9x/bsnes/mame binary, geen pysnes op pypi, npm emulators 8.5.3 heeft alleen DOSBox en haalt cores uit een geblokkeerd CDN). Wel klaar gezet: tools/rom_controlelijst.py (manifest) en tools/emulator_verifieer.py (afnametest, zelf-getest). Voorspelling voor de run: -stream 8 tegels / 986 OBJ-pixels in bbox [36,169,99,185], -reskin 4 tegels / 204 pixels in [122,102,153,109]; buiten die bbox mag géén pixel veranderen. Kruisframe-voorspellingen (gemeten): dump1 8 tegels/986 px in [36,169,99,185]; dump3 9/733 in [0,150,46,166]; dump4 9/781 in [0,80,128,166]; overal buiten_de_bbox_ongewijzigd 0. Let op: in dump3/dump4 ligt de verandering aan de linkerrand, dus niet alle 12 tegels zijn de linkervechter."
+  },
+  {
+   "id": "rle-route-lz02-en-structuur-bewaker",
+   "title": "RLE-round-trip (tools/lz02.py) gebouwd, en de stream-patch teruggezet naar alleen bewezen tegel-arrays",
+   "state": "done",
+   "evidence": "lz02 zelftest (deze beurt, 1,15 s): 65/65 subtype-2 blobs exact teruggelezen binnen dezelfde containerlengte, 0 niet-byte-exact, 0 te lang; vrije marge 13 B totaal, mediaan 0 B; dekking 175.104 B output in 34.433 B payload (5,09 B/B). Structuurmeting (fractie 32-blokken die een echte VRAM-tegel is): blob 8 = 126/126 (100%), blob 148 (RLE) = 128/128, blob 16 (RLE) = 48/64, blob 37 = 1/127, blob 15 = 0/126, blob 47 = 0/63 (78% woordherhaling), blob 38 (RLE) = 0/512 (84% woordherhaling). Daarom TEGELMIN=0.4 in tools/rom_sprite_patch.py en --elke-offset afgekeurd met WAARSCHUWING. De eerdere 12-tegel-patch (blobs 8+15+37, 7088 B) is INGETROKKEN: die schreef in kaartdata. Nieuwe canonieke -stream.sfc: 8 tegels in blob 8, container 2830 B behouden (marge 7 B), 2752 bytes, code buiten de regio identiek (552a46fa7274c29f), blob-tabel intact. RLE-verwijderpunten gemeten: blob 148 paste 1 tegel (container 1224 B, marge 3 B, 31 toewijzingen teruggenomen); blob 38 geweigerd (2512 B nodig vs 2482 B). snapshot -stream: 8 tegels / 996 OBJ-pixels / bbox [36,169,99,185] / buiten de bbox 0."
   }
  ],
  "log": [
@@ -322,6 +328,10 @@
   {
    "ts": "2026-12-26",
    "msg": "Kruisframe-snapshot (dump3/dump4) toegevoegd: 0 pixels buiten de bbox in elk frame, maar de bbox verschuift naar de linkerrand -> een deel van de 12 stream-tegels hoort bij een andere OBJ. In docs als open punt benoemd met een aanbevolen beperking tot de 8 bewezen vechtertegels."
+  },
+  {
+   "ts": "2026-12-26",
+   "msg": "RLE-route gebouwd (lz02: 65/65 round-trip) maar de uitkomst is negatief voor de reskin: RLE-blobs hebben 0 marge en de enige RLE-tegelhit is een toevalsbotsing in een tilemap. Daarmee ook mijn 12-tegel-patch van vorige beurt ingetrokken en vervangen door de veilige 8-tegel-patch in blob 8, inclusief structurele bewaker TEGELMIN."
   }
  ]
 }

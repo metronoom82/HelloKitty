@@ -52,8 +52,11 @@ python3 tools/rom_sprite_patch.py index                 # tile -> ROM-offset, pe
 python3 tools/rom_sprite_patch.py wissel                # ROM-kopie, vechters ruilen romp-tegels
 python3 tools/rom_sprite_patch.py png <png> --pal 5     # eigen reskin-art -> 4bpp -> ROM
 python3 tools/rom_sprite_patch.py toon --pal 5          # originele vs patched tegels als PNG
-python3 tools/rom_sprite_patch.py stream <png> --pal both --max 16 --dump 1,2,3,4,5 --elke-offset
+# alleen als je zeker weet dat de blob kaartdata is: --elke-offset (afval-route)
+python3 tools/rom_sprite_patch.py stream <png> --pal both --max 16 --dump 1,2,3,4,5
 python3 tools/rom_sprite_patch.py stream <png> --blob 8 --max 126   # hele blob als art-raster
+python3 tools/lz02.py zelftest              # round-trip over alle 65 subtype-2 (RLE) blobs
+python3 tools/lz02.py pas 148               # lengte-hoofdruim van één RLE-blob
 ```
 
 Elke schrijfactie print: omvang gelijk, aantal tegels/bytes, 32-alignement, ligging in de
@@ -120,17 +123,66 @@ python3 tools/rom_sprite_patch.py stream extracted/assets/battle/hk_ready/cat_sp
 ```
 
 * 210 tegelindexen, **412 verschillende 32-byte-contenten** over 5 frame-dumps
-* 201 tegels in de ruwe bank, **15 contenten niet in de bank**, daarvan
-  **13 in een `$03`-blob gelokaliseerd**, **12 daadwerkelijk vervangen**
-* 3 blobs aangepast, elke container behouden: blob 8 (2830 B, marge 23 B),
-  blob 15 (2416 B, marge 28 B), blob 37 (2216 B, marge 25 B)
-* 7088 bytes veranderd, **alle binnen die 3 payload-regios**
-  (`alles_binnen_toegestane_regio True`), sha256 van alle bytes erbuiten
-  **identiek** aan de bron: `552a46fa7274c29f…`
-* de budget-bewaker greep één keer in, gemeten en geprint:
-  `teruggenomen: tegel 112 uit blob 47 (637 B nodig vs 623 B budget)`
-* Resteert: 2 contenten vond ik in geen enkele `$03`-blob (één davon in een
-  subtype-2 RLE-blob op een mis-uitgelijnde offset, één in het geheel niet)
+* 201 tegels in de ruwe bank, **15 contenten niet in de bank**, daarvan 13 in een
+  `$03`-blob gelokaliseerd en 1 in een RLE-blob (zie hieronder)
+
+**Intrekking.** De 12-tegel-patch die hier eerst stond (blob 8 + 15 + 37, 7088 B) is
+**ongeldig als sprite-patch** en is teruggedraaid. Structuurmeting per blob —
+fractie van de 32-blokken die een échte VRAM-tegel is. Alleen dan is de blob een
+tegel-array:
+
+| blob | subtype | output | 32-blokken die VRAM-tegel zijn | dichtheid | oordeel |
+|---|---|---|---|---|---|
+| 8 | 1 (LZ) | 4096 B | 126 / 126 | **100 %** | tegel-array, VRAM-tegels 384..511 grotendeels opeenvolgend ✓ |
+| 37 | 1 | 4096 B | 1 / 127 | 1 % | géén array — alleen toevalsbotsingen ✗ |
+| 15 | 1 | 4096 B | 0 / 126 | 0 % | géén array ✗ |
+| 47 | 1 | 2048 B | 0 / 63 | 0 % | kaart/lijst (78 % woordherhaling) ✗ |
+| 0 | 1 | 2048 B | 0 / 64 | 0 % | kaart/lijst (67 % woordherhaling) ✗ |
+| 148 | 2 (RLE) | 4096 B | 128 / 128 | **100 %** | tegel-array, OBJ-tegels 512..639 ✓ |
+| 16 | 2 (RLE) | 2048 B | 48 / 64 | 75 % | tegel-array, VRAM-tegels 135..191 ✓ |
+| 38 | 2 (RLE) | 16384 B | 0 / 512 | 0 % | tilemap, 84 % woordherhaling ✗ |
+| 39, 49 | 2 | 8192 / 2048 B | 97 / 24 (allemaal dezelfde tegel 1684) | laag | palet/lijst ✗ |
+
+De `--elke-offset`-route schreef in blob 15 en 37 op mis-uitgelijnde offsets in
+niet-tegeldata: daar overschrijf je tegelNUMMERS of lijstdata, geen sprite-art. De
+tool weigert dat nu standaard via `TEGELMIN = 0.4` (`tools/rom_sprite_patch.py`), en
+print een waarschuwing als iemand het forceert. Veilige eindstand, gemeten:
+
+* **8 tegels** vervangen, uitsluitend in blob 8 (dichtheid 100 %), container 2830 B
+  **behouden** (marge 7 B), 2752 bytes veranderd, `alles_binnen_toegestane_regio True`,
+  sha256 erbuiten **identiek** aan de bron (`552a46fa7274c29f…`)
+* budget-bewaker greep in, geprint: `teruggenomen: tegel 112 uit blob 47 (637 B nodig
+  vs 623 B budget)`
+
+## RLE-route: `tools/lz02.py` (subtype 2)
+
+De overige contenten zaten in subtype-2-blobs, dus daar is een tweede round-trip voor
+gebouwd. Formaat: woord-georiënteerd, besturingsbyte `[mode:2 | n:6]` met vier modes —
+`%00` = n+1 literale woorden, `%01` = woord ×(n+2), `%10` = oplopende reeks, `%11` =
+aflopende reeks; één `odd`-byte vooraan de payload als `size` oneven is (die komt
+ónderaan de output); het laatste token mag doorschieten want de decoder truncteert.
+
+`python3 tools/lz02.py zelftest` — gemeten, 1,15 s over alle 65 subtype-2-blobs:
+
+| | resultaat |
+|---|---|
+| exact teruggelezen | **65 / 65** in dezelfde containerlengte |
+| niet-byte-exact | 0 |
+| te lang | 0 |
+| vrije marge | **13 B totaal**, gem. 0,2 B, mediaan **0 B** |
+| dekking | 175.104 B output in 34.433 B payload (5,09 B/B) |
+
+Conclusie, en die is negatief: de RLE-route **verbreedt de reskin niet**. De RLE-blobs
+zitten tot op de byte vol (mediaan 0 B marge), en de twee echte tegelarrays zijn
+te krap voor onze art — blob 148 (4096 B output in slechts 1224 B container) liet
+**1 tegel** toe voordat de bewaker 31 toewijzingen terugnam, en blob 38 (de tilemap
+met de enige RLE-botsing van de vechters) paste niet: `2512 B nodig vs 2482 B budget`.
+Voor eigen art is de LZ-route (blob 8, 0,69 B/B) de enige bruikbare; de RLE-route is
+wel de reden dat ik die blobs nu als niet-sprite kan aanwijzen.
+
+Substantieel restpunt: van de 15 niet-bank-contenten zijn er **6** alleen op
+mis-uitgelijnde offsets in kaartdata terug te vinden en **1** in het geheel niet.
+Die zijn niet bereikbaar zonder kaartdata te wijzigen, dus buiten "alleen sprites".
 
 ### Correctie op eerdere tellingen: OBJ-roosters
 

@@ -39,6 +39,7 @@ DUMP = ROOT / "extracted" / "assets" / "battle" / "dump"
 BANK_A, BANK_E = 0x080000, 0x140000
 TILE = 32
 INDEX = ROOT / "inventory" / "rom_tegel_index.json"
+TEGELMIN = 0.4            # min. fractie 32-blokken die een echte VRAM-tegel is
 
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -267,9 +268,11 @@ def cmd_stream(png=None, pal=5, maxn=8, blob=None, dumps=None, elke_offset=False
     toewijzing niet meer in zijn containerlengte past, wordt de laatste tegel van die
     blob weer teruggenomen en opnieuw geprobeerd; elke teruggave wordt geprint.
     """
+    import lz02
     import lz03
     from battle_swap import load_dump
     rom, bank, sp, vram = load()
+    MODS = {1: lz03, 2: lz02}            # subtype -> round-trip-encoder
     VRAM_BASIS = 0x8000 // TILE          # vram.bin-index -> OBJ-tegelindex (bank $8000)
     pals = [4, 5] if str(pal) in ("both", "all") else [int(x) for x in str(pal).split(",")]
     # meerdere frames combineren: een tegel die alleen in dump3 in beeld is, zit evengoed
@@ -295,13 +298,39 @@ def cmd_stream(png=None, pal=5, maxn=8, blob=None, dumps=None, elke_offset=False
           % (",".join(f.name for f in frames), len(patronen),
              sum(len(v) for v in patronen.values())))
     bron = bytearray(ROM.read_bytes())
-    dec_cache, foff_van = {}, {}
+    dec_cache, foff_van, sub_van, dich_cache = {}, {}, {}, {}
+    # alle VRAM-tegelcontenten (niet alleen de vechters) als referentie voor de bewaker
+    vram_tegels = set()
+    for fp in frames:
+        vv = load_dump(fp)["vram"]
+        for i in range(0, len(vv) - TILE + 1, TILE):
+            tb = bytes(vv[i:i + TILE])
+            if any(tb):
+                vram_tegels.add(tb)
 
-    def blob_data(bi, foff):
+    def blob_data(bi, foff, sub=1):
         if bi not in dec_cache:
-            dec_cache[bi] = bytearray(lz03.dec_lz(bytes(bron[fooff:] if False else bron[foff:])))
+            mod = MODS[sub]
+            dec = mod.dec_lz if sub == 1 else mod.dec_rle
+            dec_cache[bi] = bytearray(dec(bytes(bron[foff:])))
             foff_van[bi] = foff
+            sub_van[bi] = sub
         return dec_cache[bi]
+
+    def tegeldichtheid(bi):
+        """Fractie van de niet-lege 32-blokken van deze blob die een echte VRAM-tegel is.
+
+        Gemeten: blob 8 = 126/128 (een tegel-array, VRAM-tegels 384..511 grotendeels
+        opeenvolgend), blob 38 = 0/512 met 84% woordherhaling (een tilemap), blob 16 =
+        48/64 en blob 148 = 128/128 (beide RLE-blobs met echte tegelarrays). Een
+        toevalsbotsing op een mis-uitgelijnde offset in een kaart overschrijft
+        tegelNUMMERS in plaats van tegel-art, dus zo'n blob wijzen we af."""
+        if bi not in dich_cache:
+            data = bytes(dec_cache[bi])
+            blokken = [k for k in range(0, len(data) - TILE + 1, TILE) if any(data[k:k + TILE])]
+            hit = sum(1 for k in blokken if data[k:k + TILE] in vram_tegels)
+            dich_cache[bi] = (hit / len(blokken)) if blokken else 0.0
+        return dich_cache[bi]
 
     bank_tegels, niet, eigenaar = set(), set(), {}
     for pp in pals:
@@ -315,9 +344,11 @@ def cmd_stream(png=None, pal=5, maxn=8, blob=None, dumps=None, elke_offset=False
                     niet.add((t, pat))
     kandidaten = {}
     for b in lz03.blob_list(bytes(bron)):
-        if b["subtype"] != 1:
+        if b["subtype"] not in MODS:
             continue
-        data = bytes(blob_data(b["index"], b["file_offset"]))
+        data = bytes(blob_data(b["index"], b["file_offset"], b["subtype"]))
+        if tegeldichtheid(b["index"]) < TEGELMIN and not elke_offset:
+            continue          # geen tegel-array: hier schrijven raakt kaart-/lijstdata
         for tp in niet:
             k = data.find(tp[1])
             if k != -1:
@@ -382,7 +413,7 @@ def cmd_stream(png=None, pal=5, maxn=8, blob=None, dumps=None, elke_offset=False
         bi = int(blob)
         bb = [x for x in lz03.blob_list(bytes(bron)) if x["index"] == bi][0]
         foff = bb["file_offset"]
-        data = bytes(blob_data(bi, foff))
+        data = bytes(blob_data(bi, foff, bb["subtype"]))
         basis = None
         for k in range(0, min(len(data), TILE * 4), TILE):
             pat = data[k:k + TILE]
@@ -420,11 +451,11 @@ def cmd_stream(png=None, pal=5, maxn=8, blob=None, dumps=None, elke_offset=False
             werk.setdefault(bi, bytearray(dec_cache[bi]))[koff:koff + TILE] = a
         past, marges = True, {}
         for bi, data in werk.items():
-            foff = foff_van[bi]
-            src = bytes(bron[foff:])
-            _, consumed = lz03.dec_lz(src, True)
+            md = MODS[sub_van[bi]]
+            src = bytes(bron[foff_van[bi]:])
+            _, consumed = (md.dec_lz if sub_van[bi] == 1 else md.dec_rle)(src, True)
             budget = consumed - 3
-            nodig = len(lz03.encode(bytes(data)))
+            nodig = len(md.encode(bytes(data)))
             marges[bi] = (nodig, budget)
             if nodig > budget:
                 past = False
@@ -440,8 +471,11 @@ def cmd_stream(png=None, pal=5, maxn=8, blob=None, dumps=None, elke_offset=False
         else:
             break
 
-    for t, bi, nodig, budget in gedropt:
-        print("   teruggenomen: tegel %d uit blob %d (%d B nodig vs %d B budget)" % (t, bi, nodig, budget))
+    for t, bi, nodig, budget in gedropt[:5]:
+        print("   teruggenomen: tegel %s uit blob %d (%d B nodig vs %d B budget)" % (t, bi, nodig, budget))
+    if len(gedropt) > 5:
+        print("   ... en %d teruggenomen toewijzingen meer (de container is te krap voor deze art)"
+              % (len(gedropt) - 5))
     if not plan:
         print("geen enkele tegel past in de containerlengte — niets geschreven")
         return False
@@ -449,6 +483,11 @@ def cmd_stream(png=None, pal=5, maxn=8, blob=None, dumps=None, elke_offset=False
     werk = {}
     for (t, bi, koff, foff, pp, a) in plan:
         werk.setdefault(bi, bytearray(dec_cache[bi]))[koff:koff + TILE] = a
+    for bi in werk:
+        if tegeldichtheid(bi) < TEGELMIN:
+            print("   WAARSCHUWING: blob %d is geen tegel-array (dichtheid %.0f%%) — hier schrijven"
+                  " raakt mogelijk kaart-/lijstdata in plaats van tegel-art"
+                  % (bi, 100 * tegeldichtheid(bi)))
     print(" %d tegels vervangen via %d blob(s), per-tegel art uit %s (%d x %d px = %d tegels):"
           % (len(plan), len(werk), Path(png).name, w, h, beschikbaar))
     for (t, bi, koff, foff, pp, a) in plan:
@@ -458,26 +497,29 @@ def cmd_stream(png=None, pal=5, maxn=8, blob=None, dumps=None, elke_offset=False
 
     reeksen, totaal_bytes = [], 0
     for bi, data in werk.items():
-        foff = foff_van[bi]
+        foff, sub = foff_van[bi], sub_van[bi]
+        md = MODS[sub]
+        dec = md.dec_lz if sub == 1 else md.dec_rle
         src = bytes(bron[foff:])
-        out, consumed = lz03.dec_lz(src, True)
+        out, consumed = dec(src, True)
         budget = consumed - 3
-        payload = lz03.encode(bytes(data), pad_to=budget)
-        assert lz03.dec_lz(bytes([1]) + src[1:3] + payload) == bytes(data), "stream round-trip faalt"
+        payload = md.encode(bytes(data), pad_to=budget)
+        assert dec(bytes([sub]) + src[1:3] + payload) == bytes(data), "stream round-trip faalt"
         bron[foff + 3: foff + 3 + budget] = payload
         # regio NU vastleggen: straks staat hier de patched data en geeft dec_lz een
         # ander stoppunt, waardoor de verificatie op een verkeerd bereik zou toetsen
         reeksen.append((foff + 3, foff + 3 + budget))
         totaal_bytes += budget
-        nodig = len(lz03.encode(bytes(data)))
-        print("   blob %d: container %d B (behouden), vrije marge %d B, output %d B"
-              % (bi, budget, budget - nodig, len(out)))
+        nodig = len(md.encode(bytes(data)))
+        print("   blob %d (subtype %d): container %d B (behouden), marge %d B, output %d B, tegeldichtheid %.0f%%"
+              % (bi, sub, budget, budget - nodig, len(out), 100 * tegeldichtheid(bi)))
     ok = write_patch(bytes(bron), ROM.parent / (ROM.stem + "-stream.sfc"), [],
                      toegestaan=reeksen,
-                     label="$03-stream payload (%d runtime-tegels, palette %s)"
+                     label="stream payload LZ+RLE (%d runtime-tegels, palette %s)"
                            % (len(plan), ",".join(str(x) for x in pals)),
                      uitlijnen=False)
-    print("bewezen: dec_lz(gepatchte ROM) == gewenste tegeldata, container even lang")
+    print("bewezen: %s(gepatchte ROM) == gewenste tegeldata, container even lang"
+          % "/".join("dec_lz" if sub_van[bi] == 1 else "dec_rle" for bi in sorted(werk)))
     return ok
 
 
