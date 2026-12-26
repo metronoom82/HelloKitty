@@ -524,12 +524,35 @@ def cmd_stream(png=None, pal=5, maxn=8, blob=None, dumps=None, elke_offset=False
 
 
 def _art_raster(png, paletten):
-    """Bron-PNG als raster van 8x8-tegels; maakt per (palette, tegelnummer) 32 bytes."""
-    from battle_compose import read_png
-    w, h, ref = read_png(png)
-    ch = len(ref) // (w * h)
+    """Bron-PNG als raster van 8x8-tegels; maakt per (palette, tegelnummer) 32 bytes.
+
+    Leest RGBA (via PIL, met read_png als fallback) want alpha is hier de kern: op de
+    SNES is OBJ-palette-entry 0 transparant, dus een leeg bronpixel móet index 0 worden.
+    Eerder werd zwart naar de donkerste palette-kleur (index 1) gemapt, en dat gaf zwarte
+    blokken rond de sprite in plaats van lucht — zichtbaar in rom_ppu_bewijs.png.
+    """
+    try:
+        from PIL import Image
+        im = Image.open(png).convert("RGBA")
+        w, h = im.size
+        px = im.tobytes()
+        ref, alpha = px, px[3::4]
+        ch = 4
+    except Exception:
+        from battle_compose import read_png
+        w, h, ref = read_png(png)
+        ch = len(ref) // (w * h)
+        alpha = None
     tx, ty = max(1, w // 8), max(1, h // 8)
     n_tegels = tx * ty
+
+    def indeks(idx, kleuren):
+        """Palette-index voor bronpixel `idx`: leeg (alpha < 128) = 0 = transparant."""
+        if alpha is not None and alpha[idx] < 128:
+            return 0
+        q = idx * ch
+        rgb = (ref[q], ref[q + 1], ref[q + 2])
+        return min(range(16), key=lambda i: sum((a - b) ** 2 for a, b in zip(rgb, kleuren[i])))
 
     def maak(pp, n):
         kleuren = paletten[pp]
@@ -540,10 +563,7 @@ def _art_raster(png, paletten):
         for y in range(8):
             r = []
             for x in range(8):
-                q = ((oy + y) * w + (ox + x)) * ch
-                rgb = (ref[q], ref[q + 1], ref[q + 2])
-                r.append(min(range(16), key=lambda i: sum(
-                    (a - b) ** 2 for a, b in zip(rgb, kleuren[i]))))
+                r.append(indeks((oy + y) * w + (ox + x), kleuren))
             rows.append(r)
         return encode(rows)
     def maak_xy(pp, dx, dy, bw, bh):
@@ -558,10 +578,7 @@ def _art_raster(png, paletten):
             for xx in range(8):
                 sx = min(w - 1, int((dx + xx + 0.5) * w / bw))
                 sy = min(h - 1, int((dy + yy + 0.5) * h / bh))
-                q = (sy * w + sx) * ch
-                rgb = (ref[q], ref[q + 1], ref[q + 2])
-                r.append(min(range(16), key=lambda i: sum(
-                    (a - b) ** 2 for a, b in zip(rgb, kleuren[i]))))
+                r.append(indeks(sy * w + sx, kleuren))
             rows.append(r)
         return encode(rows)
     return maak, (w, h, n_tegels), maak_xy
@@ -617,18 +634,23 @@ def _figuren(sloten, spel=8):
     return groep
 
 
-def sprite_posities(frames, pals, figuur=None, alle_frames=True):
-    """(tegel, content) -> (dx, dy): de plek van die tegel binnen onze figuur, in scherm-px.
+def sprite_posities(frames, pals, figuur=None, alle_frames=True, canvas=None):
+    """(tegel, content) -> (dx, dy): de plek van die tegel binnen onze figuur, in canvas-px.
 
     De PPU tekent een OBJ-slot op (x, y) met maat n*8 de tegels t+tx+ty*16 op
     (x+tx*8, y+ty*8). Een reskin heeft díe positie nodig: art op tegelindex toewijzen
     (zoals cmd_png deed) geeft ruitjes, geen vorm.
 
+    canvas=(CW, CH) verankert op grondlijn en centrumlijn van de figuur, want de bbox
+    verspringt per pose (gemeten: pal 4 is 86x144 px in dump1 maar 80x48 in dump4). Op de
+    bbox normaliseren rekde dezelfde art per frame uiteen; op de grondlijn verankerd
+    blijft de tekening in élke pose op het lichaam zitten.
+
     figuur=None neemt alle clusters van de gekozen palettes — gemeten is palette 4 de
     linkervechter en palette 5 de rechtse, dus het palette scheidt de figuren al.
     Contenten die óók door een andere slot (andere figuur, projectiel, HUD) worden
     getekend, krijgen géén positie en blijven dus onaangeroerd; tegels zijn gedeeld,
-    en daardoor is "alleen onze kat vervangen" anders nietVol te houden.
+    en daardoor is "alleen onze kat vervangen" anders niet Vol te houden.
     Flips (h/v) blijven buiten beschouwing: bekende, expliciete beperking.
     """
     from battle_swap import load_dump
@@ -653,9 +675,14 @@ def sprite_posities(frames, pals, figuur=None, alle_frames=True):
         x1 = max(alle[i][0] + alle[i][2] - 1 for i in voor)
         y1 = max(alle[i][1] + alle[i][2] - 1 for i in voor)
         bw, bh = max(8, x1 - x0 + 1), max(8, y1 - y0 + 1)
-        # max, niet gemiddelde: elk frame moet binnen het referentievak passen, anders
-        # vallen tegels buiten de bron-PNG en worden ze willekeurig afgekapt
-        maten = (bw, bh) if maten is None else (max(maten[0], bw), max(maten[1], bh))
+        if canvas:
+            cw, ch = canvas          # veranker op grondlijn/centrumlijn, vaste canvasmaat
+        else:
+            # max, niet gemiddelde: elk frame moet binnen het referentievak passen, anders
+            # vallen tegels buiten de bron-PNG en worden ze willekeurig afgekapt
+            maten = (bw, bh) if maten is None else (max(maten[0], bw), max(maten[1], bh))
+            cw, ch = maten
+        cx, grond = (x0 + x1 + 1) / 2.0, float(y1)
 
         def contenten(i):
             x, y, m, t, pp = alle[i]
@@ -674,12 +701,51 @@ def sprite_posities(frames, pals, figuur=None, alle_frames=True):
                 if k in deel:
                     voorbij[k] = True
                     continue
+                ax = sx - cx + cw / 2.0 if canvas else float(sx - x0)
+                ay = sy - grond + ch - 8 if canvas else float(sy - y0)
                 a, c = som.get(k, (0.0, 0.0))
-                som[k] = (a + (sx - x0), c + (sy - y0))
+                som[k] = (a + ax, c + ay)
                 tel[k] = tel.get(k, 0) + 1
         delen |= set(voorbij)
     out = {k: (som[k][0] / tel[k], som[k][1] / tel[k]) for k in som if k not in delen}
-    return out, n_fig, len(delen), maten
+    return out, n_fig, len(delen), (canvas or maten)
+
+
+def vacht_lut(kleuren, doel=None):
+    """16-entry kleur-LUT: maak van de originele palette-kleuren een kat.
+
+    Positiewijziging per tegel faalt over poses heen — één content is in elke animatiefase
+    dezelfde bytes maar zit op een ander lichaamsdeel, dus "de kat op die plek" bestaat
+    niet. Recolor is wél pose-onafhankelijk: de vorm (de index-maskering van elke tegel)
+    blijft het origineel, alleen de kleuren gaan door een transformatie:
+    helder -> witte vacht, roodachtig -> strik/accenten, donker -> konturen.
+    """
+    if doel is None:
+        doel = {"wit": (255, 255, 255), "licht": (232, 226, 232), "rood": (180, 40, 64),
+                "donker": (24, 16, 24)}
+    lut = []
+    for (r, g, b) in kleuren[:16]:
+        lu = (r * 3 + g * 6 + b) / 2550.0
+        rood = r - max(g, b) > 24
+        if lu > 0.72:
+            t = doel["wit"]
+        elif lu > 0.42:
+            t = doel["licht"]
+        elif rood:
+            t = doel["rood"]
+        else:
+            t = doel["donker"]
+        # nearest palette-entry voor de getransformeerde kleur, index 0 laten (transparant)
+        beste = min(range(1, 16), key=lambda i: sum((a - b) ** 2 for a, b in zip(t, kleuren[i])))
+        lut.append(beste)
+    lut[0] = 0
+    return lut
+
+
+def recolour(pat, lut):
+    """Tegelcontent (32 B) door de LUT: zelfde indexstructuur, nieuwe kleuren."""
+    rows = decode(pat)
+    return encode([[lut[c] for c in r] for r in rows])
 
 
 def alle_kopieen(regionaal_bytes, pat, bank_a, uitgelijnd_only=True):
@@ -696,7 +762,8 @@ def alle_kopieen(regionaal_bytes, pat, bank_a, uitgelijnd_only=True):
     return offs
 
 
-def cmd_bundel(png=None, pal=5, maxn=64, dumps=None, roer=False, mapping="positie", vechter=0):
+def cmd_bundel(png=None, pal=5, maxn=64, dumps=None, roer=True, mapping="recolor", vechter=0,
+               canvas=None):
     """Eén ROM met ALLE sprite-wijzigingen in één pas: tegelbank-kopieën + $03-streams.
 
     Dit lost de echte tekortkoming van de losse routes op: `png` schreef alleen
@@ -790,9 +857,17 @@ def cmd_bundel(png=None, pal=5, maxn=64, dumps=None, roer=False, mapping="positi
     # 4) art-toewijzing: elke content krijgt zijn eigen tegel uit het raster
     paletten = {pp: cgram(DUMP / "cgram.bin")[pp * 16: pp * 16 + 16] for pp in pals}
     maak, (w, h, n_tegels), maak_xy = _art_raster(png, paletten)
-    pos, n_fig, n_gedeeld, maten = (sprite_posities(frames, pals, figuur=vechter)
-                                    if mapping == "positie" else ({}, 0, 0, (64, 48)))
-    maten = maten or (64, 48)
+    if canvas == "bbox":
+        # géén vast canvas: per frame op diens eigen figuur-bbox, zodat het hele vel in
+        # élke pose zichtbaar is (verankering op de grondlijn sneed de kop af bij een
+        # hurkende pose — gemeten: pal 5 is 120x80 px in dump1 maar 69x103 in dump5)
+        canvas = None
+    elif not canvas:
+        from battle_compose import read_png
+        canvas = read_png(png)[:2]     # canvas = bronmaat: sampling is dan 1:1 in canvas-px
+    pos, n_fig, n_gedeeld, maten = (sprite_posities(frames, pals, figuur=vechter, canvas=canvas)
+                                    if mapping == "positie" else ({}, 0, 0, canvas))
+    maten = maten or canvas
     if mapping == "positie":
         # beperk de patch tot wat in dit frame bij de gekozen figuur hoort
         bank_hits = {k: v for k, v in bank_hits.items() if k in pos}
@@ -805,13 +880,20 @@ def cmd_bundel(png=None, pal=5, maxn=64, dumps=None, roer=False, mapping="positi
                       # Volledige tie-break: een set van (int, bytes) heeft een hash-volgorde die per proces
                       # anders is (PYTHONHASHSEED), dus sorteren op alleen tp[0] maakt de patch niet-reproduceerbaar.
                       key=lambda tp: (tp[0], tp[1]))[:maxn]  # volledige content als tie-break: sorting moet per-proces-stabiel zijn
+    luts = {pp: vacht_lut(paletten[pp]) for pp in pals}
     art_van = {}
     for n, tp in enumerate(sleutels):
         pp = eigenaar.get(tp[0], pals[0])
-        art_van[tp] = maak_xy(pp, pos[tp][0], pos[tp][1], *maten) if pos.get(tp) else maak(pp, n)
+        if mapping == "recolor":
+            art_van[tp] = recolour(tp[1], luts[pp])
+        else:
+            art_van[tp] = maak_xy(pp, pos[tp][0], pos[tp][1], *maten) if pos.get(tp) else maak(pp, n)
     print(" art-toewijzing: %s — %d van %d contenten op schermpositie, %d op index"
           % (mapping, sum(1 for tp in sleutels if pos.get(tp)), len(sleutels),
              sum(1 for tp in sleutels if not pos.get(tp))))
+    if mapping == "recolor":
+        print(" vacht-LUT per palette (index -> nieuwe index): %s"
+              % {pp: vacht_lut(paletten[pp]) for pp in pals})
     print(" %d contenten geselecteerd (max %d), art uit %s (%dx%d = %d tegels); %d contenten "
           "buiten beschouwing omdat ze alleen mis-uitgelijnd in de bank staan%s"
           % (len(sleutels), maxn, Path(png).name, w, h, n_tegels,
@@ -966,9 +1048,16 @@ if __name__ == "__main__":
         pal = a[a.index("--pal") + 1] if "--pal" in a else "both"
         mx = int(a[a.index("--max") + 1]) if "--max" in a else 64
         ds = a[a.index("--dump") + 1].split(",") if "--dump" in a else ["1"]
-        mp = a[a.index("--mapping") + 1] if "--mapping" in a else "positie"
+        mp = a[a.index("--mapping") + 1] if "--mapping" in a else "recolor"
         fv = int(a[a.index("--figuur") + 1]) if "--figuur" in a else 0
-        ok = cmd_bundel(png, pal, mx, ds, "--roer" in a, mp, fv)
+        cv = None
+        if "--canvas" in a:
+            r = a[a.index("--canvas") + 1]
+            cv = "bbox" if r in ("bbox", "none", "0") else tuple(int(x) for x in r.split("x"))
+        # --roer is standaard AAN (gemeten: 10 extra bank-kopieen, nog steeds 0 pixels
+        # buiten de OBJ-vakken in alle vijf de frames); --stevig zet het uit.
+        roer = "--stevig" not in a
+        ok = cmd_bundel(png, pal, mx, ds, roer, mp, fv, cv)
         print("verificatie:", "OK — bundel is een sprite-only patch" if ok else "AFGEKEURD")
     elif a[0] == "toon":
         cmd_toon(int(a[a.index("--pal") + 1]) if "--pal" in a else 5)

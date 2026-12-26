@@ -1,0 +1,4226 @@
+[
+ {
+  "slot": 0,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 1,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 2,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 3,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 4,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 5,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 6,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 7,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 8,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 9,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 10,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 11,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 12,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 13,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 14,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 15,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 16,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 17,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 18,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 19,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 20,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 21,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 22,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 23,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 24,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 25,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 26,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 27,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 28,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 29,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 30,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 31,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 32,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 33,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 34,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 35,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 36,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 37,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 38,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 39,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 40,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 41,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 42,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 43,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 44,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 45,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 46,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 47,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 48,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 49,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 50,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 51,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 52,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 53,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 54,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 55,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 56,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 57,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 58,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 59,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 60,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 61,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 62,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 63,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 64,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 65,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 66,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 67,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 68,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 69,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 70,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 71,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 72,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 73,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 74,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 75,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 76,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 77,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 78,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 79,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 80,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 81,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 82,
+  "x": 0,
+  "y": 224,
+  "tile": 0,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 0,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 0,
+   "byte1": 224,
+   "byte2": 0,
+   "byte3": 0,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 83,
+  "x": 128,
+  "y": 224,
+  "tile": 392,
+  "palette": 1,
+  "cgramPaletteBase": 144,
+  "cgramPaletteRange": [
+   144,
+   159
+  ],
+  "priority": 3,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0xb100",
+  "tileVramByte": 45312,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 128,
+   "byte1": 224,
+   "byte2": 136,
+   "byte3": 51,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 84,
+  "x": 12,
+  "y": 224,
+  "tile": 388,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": true,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0xb080",
+  "tileVramByte": 45184,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 12,
+   "byte1": 224,
+   "byte2": 132,
+   "byte3": 161,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 85,
+  "x": 96,
+  "y": 224,
+  "tile": 318,
+  "palette": 7,
+  "cgramPaletteBase": 240,
+  "cgramPaletteRange": [
+   240,
+   255
+  ],
+  "priority": 3,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0xa7c0",
+  "tileVramByte": 42944,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 96,
+   "byte1": 224,
+   "byte2": 62,
+   "byte3": 63,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 86,
+  "x": 20,
+  "y": 224,
+  "tile": 238,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x9dc0",
+  "tileVramByte": 40384,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 20,
+   "byte1": 224,
+   "byte2": 238,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 87,
+  "x": 20,
+  "y": 224,
+  "tile": 206,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x99c0",
+  "tileVramByte": 39360,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 20,
+   "byte1": 224,
+   "byte2": 206,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 88,
+  "x": 36,
+  "y": 224,
+  "tile": 196,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x9880",
+  "tileVramByte": 39040,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 36,
+   "byte1": 224,
+   "byte2": 196,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 89,
+  "x": 68,
+  "y": 224,
+  "tile": 192,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x9800",
+  "tileVramByte": 38912,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 68,
+   "byte1": 224,
+   "byte2": 192,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 90,
+  "x": 20,
+  "y": 224,
+  "tile": 238,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x9dc0",
+  "tileVramByte": 40384,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 20,
+   "byte1": 224,
+   "byte2": 238,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 91,
+  "x": 20,
+  "y": 224,
+  "tile": 206,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x99c0",
+  "tileVramByte": 39360,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 20,
+   "byte1": 224,
+   "byte2": 206,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 92,
+  "x": 20,
+  "y": 224,
+  "tile": 238,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x9dc0",
+  "tileVramByte": 40384,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 20,
+   "byte1": 224,
+   "byte2": 238,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 93,
+  "x": 20,
+  "y": 224,
+  "tile": 206,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x99c0",
+  "tileVramByte": 39360,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 20,
+   "byte1": 224,
+   "byte2": 206,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 94,
+  "x": 239,
+  "y": 224,
+  "tile": 480,
+  "palette": 2,
+  "cgramPaletteBase": 160,
+  "cgramPaletteRange": [
+   160,
+   175
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0xbc00",
+  "tileVramByte": 48128,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 239,
+   "byte1": 224,
+   "byte2": 224,
+   "byte3": 101,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 95,
+  "x": 7,
+  "y": 224,
+  "tile": 480,
+  "palette": 2,
+  "cgramPaletteBase": 160,
+  "cgramPaletteRange": [
+   160,
+   175
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0xbc00",
+  "tileVramByte": 48128,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 7,
+   "byte1": 224,
+   "byte2": 224,
+   "byte3": 101,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 96,
+  "x": 9,
+  "y": 224,
+  "tile": 418,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0xb440",
+  "tileVramByte": 46144,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 9,
+   "byte1": 224,
+   "byte2": 162,
+   "byte3": 33,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 97,
+  "x": 9,
+  "y": 224,
+  "tile": 418,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": true,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0xb440",
+  "tileVramByte": 46144,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 9,
+   "byte1": 224,
+   "byte2": 162,
+   "byte3": 161,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 98,
+  "x": 49,
+  "y": 224,
+  "tile": 418,
+  "palette": 0,
+  "cgramPaletteBase": 128,
+  "cgramPaletteRange": [
+   128,
+   143
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": true,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0xb440",
+  "tileVramByte": 46144,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 49,
+   "byte1": 224,
+   "byte2": 162,
+   "byte3": 225,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 99,
+  "x": 121,
+  "y": 224,
+  "tile": 196,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x9880",
+  "tileVramByte": 39040,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 121,
+   "byte1": 224,
+   "byte2": 196,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 100,
+  "x": 153,
+  "y": 224,
+  "tile": 192,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x9800",
+  "tileVramByte": 38912,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 153,
+   "byte1": 224,
+   "byte2": 192,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 101,
+  "x": 121,
+  "y": 224,
+  "tile": 234,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "parked off-screen-top (Y\u22650xE0, the common hide convention)",
+  "tileVramAddr": "0x9d40",
+  "tileVramByte": 40256,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 121,
+   "byte1": 224,
+   "byte2": 234,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 102,
+  "x": 121,
+  "y": 64,
+  "tile": 196,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x9880",
+  "tileVramByte": 39040,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 121,
+   "byte1": 64,
+   "byte2": 196,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 103,
+  "x": 153,
+  "y": 64,
+  "tile": 192,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x9800",
+  "tileVramByte": 38912,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 153,
+   "byte1": 64,
+   "byte2": 192,
+   "byte3": 106,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 104,
+  "x": 121,
+  "y": 96,
+  "tile": 234,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x9d40",
+  "tileVramByte": 40256,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 121,
+   "byte1": 96,
+   "byte2": 234,
+   "byte3": 106,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 105,
+  "x": 137,
+  "y": 96,
+  "tile": 232,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x9d00",
+  "tileVramByte": 40192,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 137,
+   "byte1": 96,
+   "byte2": 232,
+   "byte3": 106,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 106,
+  "x": 153,
+  "y": 96,
+  "tile": 202,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x9940",
+  "tileVramByte": 39232,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 153,
+   "byte1": 96,
+   "byte2": 202,
+   "byte3": 106,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 107,
+  "x": 169,
+  "y": 96,
+  "tile": 200,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x9900",
+  "tileVramByte": 39168,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 169,
+   "byte1": 96,
+   "byte2": 200,
+   "byte3": 106,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 108,
+  "x": 126,
+  "y": 112,
+  "tile": 236,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x9d80",
+  "tileVramByte": 40320,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 126,
+   "byte1": 112,
+   "byte2": 236,
+   "byte3": 106,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 109,
+  "x": 142,
+  "y": 112,
+  "tile": 206,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x99c0",
+  "tileVramByte": 39360,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 142,
+   "byte1": 112,
+   "byte2": 206,
+   "byte3": 106,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 110,
+  "x": 158,
+  "y": 112,
+  "tile": 204,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x9980",
+  "tileVramByte": 39296,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 158,
+   "byte1": 112,
+   "byte2": 204,
+   "byte3": 106,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 111,
+  "x": 116,
+  "y": 128,
+  "tile": 260,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0xa080",
+  "tileVramByte": 41088,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 116,
+   "byte1": 128,
+   "byte2": 4,
+   "byte3": 107,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 112,
+  "x": 153,
+  "y": 128,
+  "tile": 256,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0xa000",
+  "tileVramByte": 40960,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 153,
+   "byte1": 128,
+   "byte2": 0,
+   "byte3": 107,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 113,
+  "x": -29,
+  "y": 123,
+  "tile": 0,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "off left edge",
+  "tileVramAddr": "0x8000",
+  "tileVramByte": 32768,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 227,
+   "byte1": 123,
+   "byte2": 0,
+   "byte3": 40,
+   "hiBits": 1
+  }
+ },
+ {
+  "slot": 114,
+  "x": -29,
+  "y": 155,
+  "tile": 34,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "off left edge",
+  "tileVramAddr": "0x8440",
+  "tileVramByte": 33856,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 227,
+   "byte1": 155,
+   "byte2": 34,
+   "byte3": 40,
+   "hiBits": 1
+  }
+ },
+ {
+  "slot": 115,
+  "x": -29,
+  "y": 139,
+  "tile": 2,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": false,
+  "renderable": false,
+  "hiddenReason": "off left edge",
+  "tileVramAddr": "0x8040",
+  "tileVramByte": 32832,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 227,
+   "byte1": 139,
+   "byte2": 2,
+   "byte3": 40,
+   "hiBits": 1
+  }
+ },
+ {
+  "slot": 116,
+  "x": 51,
+  "y": 131,
+  "tile": 64,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x8800",
+  "tileVramByte": 34816,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 51,
+   "byte1": 131,
+   "byte2": 64,
+   "byte3": 40,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 117,
+  "x": 51,
+  "y": 147,
+  "tile": 96,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x8c00",
+  "tileVramByte": 35840,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 51,
+   "byte1": 147,
+   "byte2": 96,
+   "byte3": 40,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 118,
+  "x": 19,
+  "y": 155,
+  "tile": 98,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x8c40",
+  "tileVramByte": 35904,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 19,
+   "byte1": 155,
+   "byte2": 98,
+   "byte3": 40,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 119,
+  "x": 35,
+  "y": 155,
+  "tile": 66,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x8840",
+  "tileVramByte": 34880,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 35,
+   "byte1": 155,
+   "byte2": 66,
+   "byte3": 40,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 120,
+  "x": 3,
+  "y": 155,
+  "tile": 14,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x81c0",
+  "tileVramByte": 33216,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 3,
+   "byte1": 155,
+   "byte2": 14,
+   "byte3": 40,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 121,
+  "x": -13,
+  "y": 155,
+  "tile": 12,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x8180",
+  "tileVramByte": 33152,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 243,
+   "byte1": 155,
+   "byte2": 12,
+   "byte3": 40,
+   "hiBits": 1
+  }
+ },
+ {
+  "slot": 122,
+  "x": 19,
+  "y": 123,
+  "tile": 8,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x8100",
+  "tileVramByte": 33024,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 19,
+   "byte1": 123,
+   "byte2": 8,
+   "byte3": 40,
+   "hiBits": 2
+  }
+ },
+ {
+  "slot": 123,
+  "x": -13,
+  "y": 123,
+  "tile": 4,
+  "palette": 4,
+  "cgramPaletteBase": 192,
+  "cgramPaletteRange": [
+   192,
+   207
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 32,
+   "h": 32
+  },
+  "sizeIsLarge": true,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0x8080",
+  "tileVramByte": 32896,
+  "nameTable": 0,
+  "raw": {
+   "byte0": 243,
+   "byte1": 123,
+   "byte2": 4,
+   "byte3": 40,
+   "hiBits": 3
+  }
+ },
+ {
+  "slot": 124,
+  "x": 117,
+  "y": 150,
+  "tile": 384,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": false,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0xb000",
+  "tileVramByte": 45056,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 117,
+   "byte1": 150,
+   "byte2": 128,
+   "byte3": 43,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 125,
+  "x": 165,
+  "y": 151,
+  "tile": 384,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0xb000",
+  "tileVramByte": 45056,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 165,
+   "byte1": 151,
+   "byte2": 128,
+   "byte3": 107,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 126,
+  "x": 133,
+  "y": 150,
+  "tile": 386,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0xb040",
+  "tileVramByte": 45120,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 133,
+   "byte1": 150,
+   "byte2": 130,
+   "byte3": 107,
+   "hiBits": 0
+  }
+ },
+ {
+  "slot": 127,
+  "x": 149,
+  "y": 151,
+  "tile": 386,
+  "palette": 5,
+  "cgramPaletteBase": 208,
+  "cgramPaletteRange": [
+   208,
+   223
+  ],
+  "priority": 2,
+  "flipH": true,
+  "flipV": false,
+  "size": {
+   "w": 16,
+   "h": 16
+  },
+  "sizeIsLarge": false,
+  "visible": true,
+  "renderable": true,
+  "hiddenReason": null,
+  "tileVramAddr": "0xb040",
+  "tileVramByte": 45120,
+  "nameTable": 1,
+  "raw": {
+   "byte0": 149,
+   "byte1": 151,
+   "byte2": 130,
+   "byte3": 107,
+   "hiBits": 0
+  }
+ }
+]

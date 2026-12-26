@@ -1,41 +1,41 @@
 {
- "patch_soort": "bundel: 205 contenten (257 bank-kopieen + 1 blobs)",
+ "patch_soort": "bundel: 213 contenten (292 bank-kopieen + 1 blobs)",
  "uit": "mmpr-fighting-edition-usa-bundel.sfc",
  "source_rom": "mmpr-fighting-edition-usa.sfc",
  "grootte": 1572864,
  "grootte_identiek": true,
- "bytes_veranderd": 10558,
+ "bytes_veranderd": 7780,
  "alles_binnen_toegestane_regio": true,
  "32_byte_uitgelijnd": null,
  "in_tegelbank": false,
  "code_buiten_wijziging_identiek": true,
- "sha256_buiten_wijziging": "ba68e24cb626bd0e805bc403ef95c588537672a4e8fbf3b089004d430610e9de",
- "n_bytes_buiten_wijziging": 1561810,
+ "sha256_buiten_wijziging": "5a863cc9f2877f70771dbad0e9515a0b6642e6f6eca7cfe37a34e4d0b41866ca",
+ "n_bytes_buiten_wijziging": 1560690,
  "toegestane_regio": [
   [
-   "0x84180",
-   "0x841a0"
+   "0x808a0",
+   "0x808c0"
   ],
   [
-   "0x841a0",
-   "0x841c0"
+   "0x808c0",
+   "0x808e0"
   ],
   [
-   "0x841c0",
-   "0x841e0"
+   "0x808e0",
+   "0x80900"
   ],
   [
-   "0x841e0",
-   "0x84200"
+   "0x80900",
+   "0x80920"
   ],
   [
-   "0x84580",
-   "0x845a0"
+   "0x80920",
+   "0x80940"
   ],
   [
-   "0x845a0",
-   "0x845c0"
+   "0x80940",
+   "0x80960"
   ]
  ],
- "aantal_regios": 258
+ "aantal_regios": 293
 }

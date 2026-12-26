@@ -241,15 +241,18 @@ enkele ROM beide soorten zaten. Meten bracht bovendien twee onjuiste aannames aa
    origineel in frame 3 — precies wat de `-reskin`-patch vertoonde (0 gewijzigde tegels in
    dump3, dump4 en dump5).
 
-`cmd_bundel` schrijft daarom **elle vindplaats** van een content: elke 32-uitgelijnde
+`cmd_bundel` schrijft daarom **alle vindplaatsen** van een content: elke 32-uitgelijnde
 bankkopie, plus de blob 8-tegels via recompressie op behouden containerlengte.
 
 ```bash
-# linkervechter (palette 4) — de aanbevolen reskin, tegenstander blijft origineel
-python3 tools/rom_sprite_patch.py bundel extracted/assets/battle/hk_ready/cat_special_1_ready.png \
-    --pal 4 --max 512 --dump 1,2,3,4,5
-# beide vechters: --pal both ; andere figuur binnen een palette: --figuur 1
-# art-wijzing terug naar tegelindex (ruitjes, voor vergelijkend werk): --mapping index
+# canonieke reskin: recolor van de rechtervechter (palette 5 heeft wit én rood)
+python3 tools/rom_sprite_patch.py bundel extracted/assets/battle/hk_ready/cat_fighter_128x144_ready.png \
+    --pal 5 --max 512 --dump 1,2,3,4,5
+python3 tools/rom_patch_ips.py maak && python3 tools/rom_patch_ips.py zelftest
+# linkervechter: --pal 4 (let op: die palette heeft géén rood) ; beide vechters: --pal both
+# op schermpositie in plaats van recolor: --mapping positie [--canvas 128x144|bbox]
+# oude indexkaart (ruitjes, alleen voor vergelijkend werk): --mapping index
+# geen mis-uitgelijnde bankkopieen: --stevig
 ```
 
 Twee aanvullende metingen bepaalden de uiteindelijke vorm van deze opdracht:
@@ -265,22 +268,26 @@ Twee aanvullende metingen bepaalden de uiteindelijke vorm van deze opdracht:
    (`x+tx*8, y+ty*8`), normaliseert dat op de omvang van de figuur (gemeten 117×96 px in
    dump1) en monsterde daar de bron-PNG.
 
-Gemeten (`rom/mmpr-fighting-edition-usa-bundel.sfc`, `--pal 4`):
+De **canonieke build** is `--pal 5 --mapping recolor` (recolor en `--roer` zijn inmiddels de
+standaard van de opdracht). gemeten:
 
 | | waarde |
 |---|---|
-| contenten van de linkervechter (5 frames, pal 4) | 207 geplaatst, 0 geblokkeerd als gedeeld |
-| weggeschreven | **205 contenten** over **258 regio's** (257 bank-kopieen + 1 blob-payload) |
-| kopieen per content | 180×1, 17×2–5, 2×>5 (chunk-lading per fase, zie punt 2 hierboven) |
-| blob 8 | container 2830 B behouden, marge 9 B, 2 toewijzingen teruggenomen (tegel 402/403) |
-| bytes veranderd | **10 558** van 1 572 864 |
+| contenten van de rechtervechter (5 frames) | 213 geplaatst, 0 geblokkeerd als door-shared art |
+| weggeschreven | **213 contenten** over **293 regio's** (292 bank-kopieen + 1 blob-payload) |
+| kopieen per content | 173×1, 29×2–5, 3×>5 (chunk-lading per animatiefase) |
+| blob 8 | container 2830 B **behouden**, marge 28 B, geen enkele toewijzing teruggenomen |
+| bytes veranderd | **7 780** van 1 572 864 (patch: 10 144 B, 79 records) |
 | groter geworden | nee (`grootte_identiek True`, blob-tabel intact) |
 | code `0x000000-0x07FFFF` | **ongewijzigd** |
 | PPU-verificatie 5 frames | **0 pixels buiten de voorspelde OBJ-vakken** |
-| sha256 bundel | `4ebb10e98f05a824…` (volledig: `inventory/rom_controle_lijst.json`) |
+| sha256 bundel | `adecdc7af9432257183e31214c778f4a20d8d4929ca801a8af594493c7d08b9b` |
 | sha256 bron-ROM | `1b85c0690aa156a255c7f79e133e453345452698fa98abf8df744c262d0cf865` |
 
 Met `--pal both` (beide vechters) werd 412 contenten over 540 regio's, 18 374 bytes.
+Met `--pal 4` (linkervechter) 205 contenten, 258 regio's, 10 558 bytes — maar let op:
+**palette 4 bevat geen rood** (dichtstbijzijnde is paars `#5A2073`), dus een rode strik kan
+daar niet in; palette 5 heeft wél `#FFFFFF` én `#830831`. vandaar `--pal 5` als canoniek.
 
 `--roer` opent bovendien de mis-uitgelijnde bankkopieen (geen recompressie, dus geen
 lengterisico), maar raakt dan offsets die ook door niet-sprite-data gebruikt kunnen worden;
@@ -313,11 +320,11 @@ Volledige matrix — `python3 tools/rom_ppu_snapshot.py --dump dump,dump2,dump3,
 
 | frame | `-stream` | `-reskin` | `-bundel` |
 |---|---|---|---|
-| dump1 | 8 t / 996 px / **0** erbuiten (5 vakken) | 4 t / 204 px / **0** (2) | **87 t / 4487 px / 0** (18) |
-| dump2 | 8 t / 970 px / **0** (5) | 4 t / 204 px / **0** (2) | **87 t / 4480 px / 0** (16) |
-| dump3 | 8 t / 711 px / **0** (4) | 0 t / 0 px / **0** (0) | **70 t / 2587 px / 0** (10) |
-| dump4 | 8 t / 703 px / **0** (4) | 0 t / 0 px / **0** (0) | **57 t / 2235 px / 0** (9) |
-| dump5 | 8 t / 975 px / **0** (4) | 0 t / 0 px / **0** (0) | **57 t / 3102 px / 0** (10) |
+| dump1 | 8 t / 996 px / **0** erbuiten (5 vakken) | 4 t / 204 px / **0** (2) | **82 t / 3259 px / 0** (16) |
+| dump2 | 8 t / 970 px / **0** (5) | 4 t / 204 px / **0** (2) | **82 t / 2865 px / 0** (14) |
+| dump3 | 8 t / 711 px / **0** (4) | 0 t / 0 px / **0** (0) | **93 t / 3603 px / 0** (17) |
+| dump4 | 8 t / 703 px / **0** (4) | 0 t / 0 px / **0** (0) | **89 t / 3617 px / 0** (17) |
+| dump5 | 8 t / 975 px / **0** (4) | 0 t / 0 px / **0** (0) | **93 t / 3563 px / 0** (18) |
 
 (t = tegels gewijzigd, px = OBJ-pixels anders, derde getal = pixels buiten de voorspelde
 OBJ-vakken.) Beeld: `extracted/assets/battle/rom_ppu_bewijs.png` — groen is het voorspelde
@@ -329,6 +336,28 @@ de HUD zijn in deze vijf frames ongemak. Twee: de `-reskin`-rijen van 0 zijn gé
 "regime"-verveling maar het bewijs dat één kopie per tegel niet genoeg is (zie hierboven).
 Drie: `-bundel` is de enige ROM die in álle vijf de frames anders uitziet (57–87 tegels
 per frame) én de enige die de tegenstander onaangeroerd laat (`--pal 4`).
+
+### Positiewijziging faalt over poses — recolor is daarom de canonieke kaart
+
+Een sheet van 128×144 px (16×18 tegels, 1:1 met de figuur) op schermpositie gemapt gaf in
+dump1 een witte massa met zwarte vlekken, geen kat. Twee oorzaken, beide gemeten:
+
+* **transparantie.** SNES-OBJ-palette-entry 0 is leeg; `read_png` gooit alpha weg, dus de
+  zwarte achtergrond van de sheet werd de donkerste palette-kleur (entry 1) → ondoorzichtige
+  blokken. `_art_raster` leest nu RGBA via PIL en zet lege bronpixels op index 0.
+* **pose-ambiguiteit.** Eén tegelcontent is in *álle* animatiefazen dezelfde 32 bytes, maar
+  zit in de ene pose op een knie en in de andere op een schouder (de getekende omvang van
+  palette 5 wisselt: 120×80 px in dump1, 69×103 in dump5). Er bestaat dus géén enkele
+  "juiste positie" voor die content — gemiddelde coördinaten geven in élke pose een fout.
+
+De kaart die wél pose-onafhankelijk is, is **recolor**: de indexstructuur van elke tegel
+blijft het origineel (dus silhouet en maskering kloppen exact), en de 16 palette-
+kleuren gaan door een vacht-transformatie `vacht_lut()` — helder → witte vacht, roodachtig
+→ accenten, donker → konturen. Gemeten LUT voor palette 5:
+`[0, 2, 2, 7, 7, 7, 7, 7, 15, 8, 8, 2, 2, 2, 2, 15]`, dus wit (15), kramoison (7) en
+licht lavendel (8). Bijproduct: de LZ-output van blob 8 wordt *kleiner* (marge 28 B in
+plaats van 5 B, geen enkele tegel wordt teruggenomen) en er veranderen 7 780 bytes in plaats
+van 10 558. `--mapping positie` en `--mapping index` blijven bestaan voor vergelijkend werk.
 
 **Beperking om eerlijk te benoemen.** Tegels vervangen verandert de *inhoud* van het
 tegelrooster, niet de *vorm*: welke 8×8-blokken waar staan, hoe groot een OBJ-slot is en
@@ -344,6 +373,69 @@ een 32-px-sprite op `x=160 y=224` met palette 1 die **buiten dit beeld** valt.
 Tegels zijn gedeeld, dat is hoe de PPU werkt. Dit is het soort bij-effect dat
 alleen door een emulatorrun over meerdere frames uitgesloten wordt, en staat hier
 expliciet als open punt.
+
+## Speelbare kit: `tools/rom_patch_ips.py`
+
+De ROM zelf is niet deelbaar (`rom/` staat in `.gitignore`), de **patch** wel. `maak`
+schrijft voor elke gebouwde ROM een IPS-bestand naar `patches/` plus een manifest met de
+sha256 van basis en doel:
+
+```bash
+python3 tools/rom_patch_ips.py zelftest          # 50 testgevallen + 4 echte ROMs
+python3 tools/rom_patch_ips.py maak              # patches/*.ips + patches/manifest.json
+python3 tools/rom_patch_ips.py lijst
+python3 tools/rom_patch_ips.py pas  <basis.sfc> patches/mmpr-fighting-edition-usa-bundel.ips uit.sfc
+python3 tools/rom_patch_ips.py controleer <basis.sfc> <patch.ips> <doel.sfc>
+```
+
+Gemeten (`patches/manifest.json`, sha256 van de basis `1b85c069…`):
+
+| patch | records | IPS-grootte | gewijzigde bytes | patch + basis == doel |
+|---|---|---|---|---|
+| `bundel` (canoniek, recolor pal 5) | 79 | 10 547 B | 10 144 | **JA** (`adecdc7a…`) |
+| `stream` (8 blob-tegels) | 1 | 2 842 B | 2 829 | **JA** (`92971747…`) |
+| `wissel` (rompen ruilen) | 19 | 2 679 B | 2 576 | **JA** (`58c33c07…`) |
+| `reskin` (4 tegels, pal 5) | 2 | 178 B | 160 | **JA** (`f6aa5bbb…`) |
+
+Bewijsvoering, geen vertrouwen: `controleer` past de patch toe op een **verse kopie** van de
+basis-ROM en vergelijkt sha256 met de ROM waarop de PPU-verificatie draaide. De `zelftest`
+dekt lege patchen, eerste/laatste byte, een record van exact 0xFFFF, gaten tot en voorbij
+16 B, groei voorbij het einde, en foreign RLE-records (adres 0xFFFFFF loopt door op het
+einde van het vorige record) — 50/50 byte-exact.
+
+### Meekleurende inputs: het verificatiekit staat in git
+
+`extracted/*` is genegeerd (het is bulkuitvoer van de extractie), maar zonder de
+**framedumps** en de **bronsheet** is geen enkel recept hier draibaar. Daarom zijn de
+benodigde bestanden expliciet getrackt (27 bestanden, 908 KB, `git add -f`):
+
+* `extracted/assets/battle/dump{,2,3,4,5}/{vram.bin,cgram.bin,sprites.json,frame.png}` —
+  de vijf PPU-states waarop `rom_ppu_snapshot.py` de 15 metingen doet (`load_dump` heeft
+  precies deze vier bestanden nodig);
+* `extracted/assets/battle/hk_ready/cat_fighter_128x144_ready.png` — de bronsheet
+  (128×144 = 16×18 tegels, RGBA) waarmee de bundel is gebouwd.
+
+Controle na een verse checkout: `python3 tools/rom_ppu_snapshot.py --dump dump,dump2,dump3,
+dump4,dump5` moet 15 metingen opleveren met `buiten_de_voorspelde_obj_vakken = 0`.
+
+### Toepassen in snes9x / bsnes
+
+```bash
+# 1. patchen (of via de frontend: "Apply IPS patch")
+python3 tools/rom_patch_ips.py pas mmpr-fighting-edition-usa.sfc \
+        patches/mmpr-fighting-edition-usa-bundel.ips HelloKitty.sfc
+# 2. HelloKitty.sfc laden in snes9x-rr / bsnes / RetroArch(snes9x-core)
+# 3. screenshots: één van de originele ROM, één van HelloKitty.sfc, in dezelfden pose
+#    (makkelijkst: savestate, of op een vast input-patroon)
+python3 tools/emulator_verifieer.py scherm base.png patch.png
+python3 tools/emulator_verifieer.py verwacht      # de 16-18 OBJ-vakken per frame
+```
+
+Waarop te letten bij het spelen: de rechtervechter draagt witte vacht met kramoison
+accenten in élke pose en in alle frames; de linkervechter, de HUD, de schaduwen en het
+terrein moeten er ongewijzigd uitzien; geen flikkering of rek in tussenframes; de specials
+(blob 8, runtime-gedecodeerd) moeten meekleuren — dat zijn de acht tegels die niet in de
+bank staan en alleen via de container van 2830 B bereikbaar zijn.
 
 ## Afnametest voor een echte emulator: `tools/emulator_verifieer.py`
 

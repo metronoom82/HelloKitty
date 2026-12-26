@@ -1,0 +1,52 @@
+{
+ "basis": {
+  "naam": "mmpr-fighting-edition-usa.sfc",
+  "bytes": 1572864,
+  "sha256": "1b85c0690aa156a255c7f79e133e453345452698fa98abf8df744c262d0cf865"
+ },
+ "indeling": "IPS: 'PATCH' + [adres3 grootte2 gegevens] + 'EOF', geen RLE",
+ "bewijs": "inventory/rom_ppu_snapshot.json (PPU-verificatie over 5 frames)",
+ "speel_test": "tools/emulator_verifieer.py scherm base.png patch.png",
+ "patches": {
+  "bundel": {
+   "ips": "patches/mmpr-fighting-edition-usa-bundel.ips",
+   "ips_bytes": 10547,
+   "records": 79,
+   "doel": "rom/mmpr-fighting-edition-usa-bundel.sfc",
+   "doel_bytes": 1572864,
+   "doel_sha256": "adecdc7af9432257183e31214c778f4a20d8d4929ca801a8af594493c7d08b9b",
+   "patch_basis_is_doel": true,
+   "gewijzigde_bytes": 10144
+  },
+  "stream": {
+   "ips": "patches/mmpr-fighting-edition-usa-stream.ips",
+   "ips_bytes": 2842,
+   "records": 1,
+   "doel": "rom/mmpr-fighting-edition-usa-stream.sfc",
+   "doel_bytes": 1572864,
+   "doel_sha256": "92971747f2b9c78f1d9c5430588f35327b42debf72834c7f9b027b4091c59893",
+   "patch_basis_is_doel": true,
+   "gewijzigde_bytes": 2829
+  },
+  "wissel": {
+   "ips": "patches/mmpr-fighting-edition-usa-wissel.ips",
+   "ips_bytes": 2679,
+   "records": 19,
+   "doel": "rom/mmpr-fighting-edition-usa-wissel.sfc",
+   "doel_bytes": 1572864,
+   "doel_sha256": "58c33c079c69c2358e84d94ac770862d733b0e1dd850f40ec16ee11174894be5",
+   "patch_basis_is_doel": true,
+   "gewijzigde_bytes": 2576
+  },
+  "reskin": {
+   "ips": "patches/mmpr-fighting-edition-usa-reskin.ips",
+   "ips_bytes": 178,
+   "records": 2,
+   "doel": "rom/mmpr-fighting-edition-usa-reskin.sfc",
+   "doel_bytes": 1572864,
+   "doel_sha256": "f6aa5bbb35da837025788863d65bdce12d0390dc0abecb8b3c75b77e80cd19d9",
+   "patch_basis_is_doel": true,
+   "gewijzigde_bytes": 160
+  }
+ }
+}

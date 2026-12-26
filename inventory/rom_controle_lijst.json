@@ -9,33 +9,33 @@
    "naam": "mmpr-fighting-edition-usa-bundel.sfc",
    "bytes": 1572864,
    "grootte_identiek": true,
-   "sha256": "4ebb10e98f05a82417e937a4ebaf190ab6b4bec57e5596e6720265ab5d3e10bf",
-   "verschilbytes": 10558,
-   "aantal_reeksen": 410,
-   "reeksen_in_tegelbank": 333,
-   "reeksen_in_blobruimte": 77,
+   "sha256": "adecdc7af9432257183e31214c778f4a20d8d4929ca801a8af594493c7d08b9b",
+   "verschilbytes": 7780,
+   "aantal_reeksen": 1256,
+   "reeksen_in_tegelbank": 1195,
+   "reeksen_in_blobruimte": 61,
    "reeksen_over_grens": 0,
    "blob_tabel_intact": true,
    "eerste_reeksen": [
     [
-     "0x84181",
-     "0x84182",
+     "0x808a0",
+     "0x808a9",
+     9
+    ],
+    [
+     "0x808aa",
+     "0x808ab",
      1
     ],
     [
-     "0x84183",
-     "0x841c9",
-     70
+     "0x808ac",
+     "0x808b8",
+     12
     ],
     [
-     "0x841ca",
-     "0x841d1",
-     7
-    ],
-    [
-     "0x841d2",
-     "0x841ea",
-     24
+     "0x808bc",
+     "0x808bd",
+     1
     ]
    ],
    "code_0x000000-0x07FFFF_ongewijzigd": true

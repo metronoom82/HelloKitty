@@ -217,6 +217,31 @@
    "tooling": [
     "tools/rom_sprite_patch.py: sprite_posities(), _figuren(), _boxes(pals=None), cmd_bundel(--figuur, --mapping), max-bbox i.p.v. gemiddelde maten"
    ]
+  },
+  {
+   "id": "ips-kit-recolor-en-restgaten",
+   "datum": "2026-12-26",
+   "samenvatting": "Deelbare IPS-patchset met bewijs, recolor als canonieke art-kaart, en de drie restgaten dicht.",
+   "bevindingen": [
+    "Positiewijziging kon niet: één tegelcontent is in elke pose dezelfde bytes maar zit op een ander lichaamsdeel (pal 5: 120x80 px in dump1, 69x103 in dump5). Gemiddelde coordinaten zijn in elke pose fout.",
+    "Transparantie ontbrak: read_png gooit alpha weg, dus de zwarte achtergrond werd opaque palette-index 1 -> zwarte blokken. _art_raster leest nu RGBA en zet lege pixels op index 0 (SNES-OBJ entry 0 = transparant).",
+    "recolor (vacht_lut) is pose-onafhankelijk: silhouet en maskering blijven exact, kleuren worden wit/kramoison/licht. Bijproduct: blob 8-marge groeit van 5 B naar 28 B, geen enkele tegel wordt teruggenomen, 7780 bytes in plaats van 10558.",
+    "palette 4 bevat geen rood (dichtstbijzijnde #5A2073 paars); palette 5 heeft #FFFFFF en #830831 -> canoniek is pal 5.",
+    "--roer (mis-uitgelijnde bankkopieen) is nu standaard: 10 extra kopieen, nog steeds 0 pixels buiten de OBJ-vakken in alle 5 frames.",
+    "IPS-RLE-records dragen geen eigen adres (lopen door op het einde van het vorige record); meerduidig, dus dit script schrijft geen RLE maar leest hem wel."
+   ],
+   "resultaat": {
+    "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc, 213 contenten, 293 regio's (292 bank + 1 blob), 7780 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 adecdc7af9432257183e31214c778f4a20d8d4929ca801a8af594493c7d08b9b",
+    "ips": "patches/mmpr-fighting-edition-usa-{bundel,stream,wissel,reskin}.ips + manifest; bundel 79 records, 10547 B, 10144 B gewijzigd",
+    "bewijs": "pas+controleer op een verse kopie van de basis-ROM: sha256 identiek aan de geverifieerde bundel; rom_patch_ips zelftest 50/50 (incl. groei, 0xFFFF-record, foreign RLE)",
+    "ppu": "82/82/93/89/93 tegels en 2865-3617 OBJ-pixels per frame, buiten_de_voorspelde_obj_vakken 0 in elk van de 15 metingen",
+    "structuur": "controlelijst: 4 ROMs, grootte identiek, blob-tabel intact, 0 grensoverschrijdingen, code ongewijzigd"
+   },
+   "tooling": [
+    "tools/rom_patch_ips.py (nieuw): differentie/maak_bytes/pas_toe/maak/pas/controleer/lijst/zelftest",
+    "tools/rom_sprite_patch.py: vacht_lut(), recolour(), --stevig, recolor+roer als standaard, alpha->index 0 in _art_raster",
+    "extracted/assets/battle/hk_ready/cat_fighter_128x144_ready.png (128x144, RGBA, 16x18 tegels)"
+   ]
   }
  ],
  "log": [
