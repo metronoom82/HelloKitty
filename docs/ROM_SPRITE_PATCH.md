@@ -52,10 +52,10 @@ python3 tools/rom_sprite_patch.py index                 # tile -> ROM-offset, pe
 python3 tools/rom_sprite_patch.py wissel                # ROM-kopie, vechters ruilen romp-tegels
 python3 tools/rom_sprite_patch.py png <png> --pal 5     # eigen reskin-art -> 4bpp -> ROM (1 kopie)
 # de echte reskin: alle vindplaatsen van elke tegel, bank + streams in één ROM
-python3 tools/rom_sprite_patch.py bundel <png> --pal both --max 512 --dump 1,2,3,4,5
+python3 tools/rom_sprite_patch.py bundel <png> --pal 4 --max 512 --dump 1,2,3,4,5
 python3 tools/rom_sprite_patch.py toon --pal 5          # originele vs patched tegels als PNG
 # mis-uitgelijnde ruwe bankkopieën meenemen (geen recompressie, dus geen lengterisico):
-python3 tools/rom_sprite_patch.py bundel <png> --pal both --max 512 --dump 1,2,3,4,5 --roer
+python3 tools/rom_sprite_patch.py bundel <png> --pal 4 --max 512 --dump 1,2,3,4,5 --roer
 # alleen als je zeker weet dat de blob kaartdata is: --elke-offset (afval-route)
 python3 tools/rom_sprite_patch.py stream <png> --pal both --max 16 --dump 1,2,3,4,5
 python3 tools/rom_sprite_patch.py stream <png> --blob 8 --max 126   # hele blob als art-raster
@@ -224,6 +224,9 @@ van 11, en `png` 5 tegels (160 B) in plaats van 6.
 
 ## De echte fix: één bundel-patch (`bundel`-opdracht)
 
+**Canonieke artifact is nu `rom/mmpr-fighting-edition-usa-bundel.sfc`** — `-reskin` en
+`-stream` blijven bestaan als kleine, gerichte demonstraties van beide routes.
+
 `png` en `stream` samen hebben nooit een bespeelbare reskin opgeleverd: `png` schreef
 bank-tegels naar `-reskin.sfc` en `stream` stream-tegels naar `-stream.sfc`, zodat in géén
 enkele ROM beide soorten zaten. Meten bracht bovendien twee onjuiste aannames aan het licht:
@@ -242,23 +245,42 @@ enkele ROM beide soorten zaten. Meten bracht bovendien twee onjuiste aannames aa
 bankkopie, plus de blob 8-tegels via recompressie op behouden containerlengte.
 
 ```bash
+# linkervechter (palette 4) — de aanbevolen reskin, tegenstander blijft origineel
 python3 tools/rom_sprite_patch.py bundel extracted/assets/battle/hk_ready/cat_special_1_ready.png \
-    --pal both --max 512 --dump 1,2,3,4,5
+    --pal 4 --max 512 --dump 1,2,3,4,5
+# beide vechters: --pal both ; andere figuur binnen een palette: --figuur 1
+# art-wijzing terug naar tegelindex (ruitjes, voor vergelijkend werk): --mapping index
 ```
 
-Gemeten (`rom/mmpr-fighting-edition-usa-bundel.sfc`):
+Twee aanvullende metingen bepaalden de uiteindelijke vorm van deze opdracht:
+
+3. **Het palette scheidt de vechters.** Per frame geteld: palette 4 tekent de linkervechter
+   (dump1 x 14..106), palette 5 de rechtse (x 82..201). `--pal 4` is dus "onze figuur",
+   en de tegenstander blijft byte voor byte origineel — gemeten 0 contenten die door beide
+   palettes worden getekend in deze frames.
+4. **Art moet op schermpositie toegewezen, niet op tegelindex.** `cmd_png` wees tegel *n*
+   van de bron-PNG toe aan de n-de content; het resultaat was een ruitjespatroon in de
+   kleuren van de kat (te zien in de -stream-rij van `rom_ppu_bewijs.png`). `sprite_posities()`
+   bepaalt daarom per content waar het OBJ-slot dat die tegel tekent op scherm staat
+   (`x+tx*8, y+ty*8`), normaliseert dat op de omvang van de figuur (gemeten 117×96 px in
+   dump1) en monsterde daar de bron-PNG.
+
+Gemeten (`rom/mmpr-fighting-edition-usa-bundel.sfc`, `--pal 4`):
 
 | | waarde |
 |---|---|
-| contenten uit 5 frames | 412 (404 uitgelijnd in de bank, 2 alléén mis-uitgelijnd, 8 in blobs) |
-| weggeschreven | **409 contenten** over **540 regio's** (539 bank-kopieen + 1 blob-payload) |
-| blob 8 | container 2830 B behouden, marge 10 B, 3 toewijzingen teruggenomen (tegel 401–403) |
-| bytes veranderd | 18 374 van 1 572 864 |
+| contenten van de linkervechter (5 frames, pal 4) | 207 geplaatst, 0 geblokkeerd als gedeeld |
+| weggeschreven | **205 contenten** over **258 regio's** (257 bank-kopieen + 1 blob-payload) |
+| kopieen per content | 180×1, 17×2–5, 2×>5 (chunk-lading per fase, zie punt 2 hierboven) |
+| blob 8 | container 2830 B behouden, marge 9 B, 2 toewijzingen teruggenomen (tegel 402/403) |
+| bytes veranderd | **10 558** van 1 572 864 |
 | groter geworden | nee (`grootte_identiek True`, blob-tabel intact) |
 | code `0x000000-0x07FFFF` | **ongewijzigd** |
 | PPU-verificatie 5 frames | **0 pixels buiten de voorspelde OBJ-vakken** |
-| sha256 bundel | `39db47385840932d549d280de769fb0ae4ad754930d16ff81731df98024c6b61` |
+| sha256 bundel | `4ebb10e98f05a824…` (volledig: `inventory/rom_controle_lijst.json`) |
 | sha256 bron-ROM | `1b85c0690aa156a255c7f79e133e453345452698fa98abf8df744c262d0cf865` |
+
+Met `--pal both` (beide vechters) werd 412 contenten over 540 regio's, 18 374 bytes.
 
 `--roer` opent bovendien de mis-uitgelijnde bankkopieen (geen recompressie, dus geen
 lengterisico), maar raakt dan offsets die ook door niet-sprite-data gebruikt kunnen worden;
@@ -269,7 +291,7 @@ standaard uit, en de 2 resterende contenten zijn vlakke gedeelde tegels. Gemeten
 (18 306 vs 18 316) omdat `sorted(set(...), key=lambda tp: tp[0])` gelijke tegelindexen
 oploste op **set-volgorde**, en die hangt aan `PYTHONHASHSEED`. De tie-break is nu de
 volledige content. Gemeten na de fix: `PYTHONHASHSEED=0/1/7` levert **identieke** sha256
-op (`39db4738…`, telkens 18 374 bytes).
+op (`4ebb10e98f05a824…`, telkens 10 558 bytes).
 
 ## Headless verificatie zonder emulator
 
@@ -291,11 +313,11 @@ Volledige matrix — `python3 tools/rom_ppu_snapshot.py --dump dump,dump2,dump3,
 
 | frame | `-stream` | `-reskin` | `-bundel` |
 |---|---|---|---|
-| dump1 | 8 t / 996 px / **0** erbuiten (5 vakken) | 4 t / 204 px / **0** (2) | **162 t / 8732 px / 0** (33) |
-| dump2 | 8 t / 970 px / **0** (5) | 4 t / 204 px / **0** (2) | **162 t / 8043 px / 0** (29) |
-| dump3 | 8 t / 711 px / **0** (4) | 0 t / 0 px / **0** (0) | **155 t / 7042 px / 0** (19) |
-| dump4 | 8 t / 703 px / **0** (4) | 0 t / 0 px / **0** (0) | **138 t / 6971 px / 0** (19) |
-| dump5 | 8 t / 975 px / **0** (4) | 0 t / 0 px / **0** (0) | **142 t / 7493 px / 0** (27) |
+| dump1 | 8 t / 996 px / **0** erbuiten (5 vakken) | 4 t / 204 px / **0** (2) | **87 t / 4487 px / 0** (18) |
+| dump2 | 8 t / 970 px / **0** (5) | 4 t / 204 px / **0** (2) | **87 t / 4480 px / 0** (16) |
+| dump3 | 8 t / 711 px / **0** (4) | 0 t / 0 px / **0** (0) | **70 t / 2587 px / 0** (10) |
+| dump4 | 8 t / 703 px / **0** (4) | 0 t / 0 px / **0** (0) | **57 t / 2235 px / 0** (9) |
+| dump5 | 8 t / 975 px / **0** (4) | 0 t / 0 px / **0** (0) | **57 t / 3102 px / 0** (10) |
 
 (t = tegels gewijzigd, px = OBJ-pixels anders, derde getal = pixels buiten de voorspelde
 OBJ-vakken.) Beeld: `extracted/assets/battle/rom_ppu_bewijs.png` — groen is het voorspelde
@@ -305,8 +327,15 @@ Drie conclusies. Eén: in élk frame is `buiten_de_voorspelde_obj_vakken` **0**,
 raakt geen enkele pixel buiten de sprite-slots die hij zelf wijzigt — ook de achtergrond en
 de HUD zijn in deze vijf frames ongemak. Twee: de `-reskin`-rijen van 0 zijn géén
 "regime"-verveling maar het bewijs dat één kopie per tegel niet genoeg is (zie hierboven).
-Drie: `-bundel` is daarmee de enige ROM die in alle vijf de frames daadwerkelijk anders
-uitziet, met 138–162 tegels per frame.
+Drie: `-bundel` is de enige ROM die in álle vijf de frames anders uitziet (57–87 tegels
+per frame) én de enige die de tegenstander onaangeroerd laat (`--pal 4`).
+
+**Beperking om eerlijk te benoemen.** Tegels vervangen verandert de *inhoud* van het
+tegelrooster, niet de *vorm*: welke 8×8-blokken waar staan, hoe groot een OBJ-slot is en
+welke flips gelden, staat in de OBJ-attributenlijst. Het resultaat is dus de kleuren en
+lokale kenmerken van de kat, gemapt op het silhouet van de bestaande vechter. Een kat met
+een eigen postuur vraagt om die attributenlijst te herschrijven — dat is méér dan
+"sprites vervangen" en staat hier daarom expliciet als grens.
 
 Belangrijke nuance die het-meet ook laat zien: de stream-tegels van `-stream`
 (`0x0180`-`0x0183`, `0x0190`-`0x0193`) worden in dit frame door **24** OBJ-slots

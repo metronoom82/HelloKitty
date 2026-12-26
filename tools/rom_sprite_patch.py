@@ -546,7 +546,140 @@ def _art_raster(png, paletten):
                     (a - b) ** 2 for a, b in zip(rgb, kleuren[i]))))
             rows.append(r)
         return encode(rows)
-    return maak, (w, h, n_tegels)
+    def maak_xy(pp, dx, dy, bw, bh):
+        """8x8-tegel van de bron-PNG op schermpositie (dx, dy) binnen een figuur van
+        (bw, bh) px. Elke doelpixel krijgt de dichstbijzijnde bronpixel: de art wordt
+        dus op de figuurmaat gemapt, niet op tegelindex — dat is wat een reskin nodig
+        heeft om als vorm (en niet als ruitjes) te eindigen."""
+        kleuren = paletten[pp]
+        rows = []
+        for yy in range(8):
+            r = []
+            for xx in range(8):
+                sx = min(w - 1, int((dx + xx + 0.5) * w / bw))
+                sy = min(h - 1, int((dy + yy + 0.5) * h / bh))
+                q = (sy * w + sx) * ch
+                rgb = (ref[q], ref[q + 1], ref[q + 2])
+                r.append(min(range(16), key=lambda i: sum(
+                    (a - b) ** 2 for a, b in zip(rgb, kleuren[i]))))
+            rows.append(r)
+        return encode(rows)
+    return maak, (w, h, n_tegels), maak_xy
+
+
+def _boxes(dd, pals=None):
+    """Kastjes van renderbare OBJ-slots in schermkoordinaten: (x, y, maat, tegel, palette).
+
+    pals=None neemt álle slots mee — nodig om te zien of een tegelcontent ook door een
+    andere figuur, een projectiel of de HUD getekend wordt; die laten we staan.
+    """
+    out = []
+    for s in dd["sprites"]:
+        if not s.get("renderable") or not s.get("visible"):
+            continue
+        if pals is not None and s.get("palette") not in pals:
+            continue
+        m = (s.get("size") or {}).get("w") or 8
+        y = s["y"] - 256 if s["y"] > 240 else s["y"]
+        out.append((s["x"], y, m, s["tile"], s.get("palette")))
+    return out
+
+
+def _figuren(sloten, spel=8):
+    """Samengroeien van OBJ-kastjes die mekaar raken tot figuren (union-find op boxen).
+
+    Clustering op x alleen faalt: twee vechters staan áán elkaar, dus hun x-bereik
+    overlapt. Wat wél scheidt is samenhang: de slots van één figuur vormen een aaneen-
+    sluitend pakket, en tussen de figuren zit lucht.
+    """
+    n = len(sloten)
+    pa = list(range(n))
+
+    def vind(i):
+        while pa[i] != i:
+            pa[i] = pa[pa[i]]
+            i = pa[i]
+        return i
+
+    def voeg(i, j):
+        a, b = vind(i), vind(j)
+        if a != b:
+            pa[b] = a
+    for i in range(n):
+        x, y, m = sloten[i][:3]
+        for j in range(i + 1, n):
+            u, v, p = sloten[j][:3]
+            if x - spel < u + p and u - spel < x + m and y - spel < v + p and v - spel < y + m:
+                voeg(i, j)
+    groep = {}
+    for i in range(n):
+        groep.setdefault(vind(i), []).append(i)
+    return groep
+
+
+def sprite_posities(frames, pals, figuur=None, alle_frames=True):
+    """(tegel, content) -> (dx, dy): de plek van die tegel binnen onze figuur, in scherm-px.
+
+    De PPU tekent een OBJ-slot op (x, y) met maat n*8 de tegels t+tx+ty*16 op
+    (x+tx*8, y+ty*8). Een reskin heeft díe positie nodig: art op tegelindex toewijzen
+    (zoals cmd_png deed) geeft ruitjes, geen vorm.
+
+    figuur=None neemt alle clusters van de gekozen palettes — gemeten is palette 4 de
+    linkervechter en palette 5 de rechtse, dus het palette scheidt de figuren al.
+    Contenten die óók door een andere slot (andere figuur, projectiel, HUD) worden
+    getekend, krijgen géén positie en blijven dus onaangeroerd; tegels zijn gedeeld,
+    en daardoor is "alleen onze kat vervangen" anders nietVol te houden.
+    Flips (h/v) blijven buiten beschouwing: bekende, expliciete beperking.
+    """
+    from battle_swap import load_dump
+    som, tel, delen, maten, n_fig = {}, {}, set(), None, 0
+    for fp in (frames if alle_frames else frames[:1]):
+        dd = load_dump(fp)
+        v = dd["vram"]
+        alle = _boxes(dd)                       # (x, y, maat, tegel, palette)
+        vanons = [i for i, b in enumerate(alle) if b[4] in pals]
+        if not vanons:
+            continue
+        onz = [alle[i] for i in vanons]
+        groep = _figuren(onz)
+        orden = sorted(groep, key=lambda k: min(onz[i][0] for i in groep[k]))
+        n_fig = n_fig or len(orden)
+        gek = set(orden) if figuur is None else {orden[min(figuur, len(orden) - 1)]}
+        voor = {vanons[i] for k, idx in groep.items() if k in gek for i in idx}
+        if not voor:
+            continue
+        x0 = min(alle[i][0] - (alle[i][2] - 8) for i in voor)
+        y0 = min(alle[i][1] for i in voor)
+        x1 = max(alle[i][0] + alle[i][2] - 1 for i in voor)
+        y1 = max(alle[i][1] + alle[i][2] - 1 for i in voor)
+        bw, bh = max(8, x1 - x0 + 1), max(8, y1 - y0 + 1)
+        # max, niet gemiddelde: elk frame moet binnen het referentievak passen, anders
+        # vallen tegels buiten de bron-PNG en worden ze willekeurig afgekapt
+        maten = (bw, bh) if maten is None else (max(maten[0], bw), max(maten[1], bh))
+
+        def contenten(i):
+            x, y, m, t, pp = alle[i]
+            n = max(1, m // 8)
+            for ty in range(n):
+                for tx in range(n):
+                    tt = t + tx + ty * 16
+                    part = bytes(v[0x8000 + tt * TILE: 0x8000 + tt * TILE + TILE])
+                    if any(part):
+                        yield (tt, part), (x + tx * 8, y + ty * 8)
+
+        deel = {k for i, b in enumerate(alle) if i not in voor for k, _ in contenten(i)}
+        voorbij = {}
+        for i in voor:
+            for k, (sx, sy) in contenten(i):
+                if k in deel:
+                    voorbij[k] = True
+                    continue
+                a, c = som.get(k, (0.0, 0.0))
+                som[k] = (a + (sx - x0), c + (sy - y0))
+                tel[k] = tel.get(k, 0) + 1
+        delen |= set(voorbij)
+    out = {k: (som[k][0] / tel[k], som[k][1] / tel[k]) for k in som if k not in delen}
+    return out, n_fig, len(delen), maten
 
 
 def alle_kopieen(regionaal_bytes, pat, bank_a, uitgelijnd_only=True):
@@ -563,7 +696,7 @@ def alle_kopieen(regionaal_bytes, pat, bank_a, uitgelijnd_only=True):
     return offs
 
 
-def cmd_bundel(png=None, pal=5, maxn=64, dumps=None, roer=False):
+def cmd_bundel(png=None, pal=5, maxn=64, dumps=None, roer=False, mapping="positie", vechter=0):
     """Eén ROM met ALLE sprite-wijzigingen in één pas: tegelbank-kopieën + $03-streams.
 
     Dit lost de echte tekortkoming van de losse routes op: `png` schreef alleen
@@ -656,12 +789,29 @@ def cmd_bundel(png=None, pal=5, maxn=64, dumps=None, roer=False):
 
     # 4) art-toewijzing: elke content krijgt zijn eigen tegel uit het raster
     paletten = {pp: cgram(DUMP / "cgram.bin")[pp * 16: pp * 16 + 16] for pp in pals}
-    maak, (w, h, n_tegels) = _art_raster(png, paletten)
-    # Volledige tie-break: een set van (int, bytes) heeft een hash-volgorde die per proces
-    # anders is (PYTHONHASHSEED), dus sorteren op alleen tp[0] maakt de patch niet-reproduceerbaar.
+    maak, (w, h, n_tegels), maak_xy = _art_raster(png, paletten)
+    pos, n_fig, n_gedeeld, maten = (sprite_posities(frames, pals, figuur=vechter)
+                                    if mapping == "positie" else ({}, 0, 0, (64, 48)))
+    maten = maten or (64, 48)
+    if mapping == "positie":
+        # beperk de patch tot wat in dit frame bij de gekozen figuur hoort
+        bank_hits = {k: v for k, v in bank_hits.items() if k in pos}
+        blob_hits = {k: v for k, v in blob_hits.items() if k in pos}
+        mis_hits = {k: v for k, v in mis_hits.items() if k in pos}
+        print(" figuur %d van %d in %s, omvang %s px; %d contenten, %d gedeelde tegels "
+              "buiten de patch gelaten (tegenstander blijft origineel)"
+              % (vechter + 1, n_fig, frames[0].name, maten, len(pos), n_gedeeld))
     sleutels = sorted(set(bank_hits) | set(blob_hits) | (set(mis_hits) if roer else set()),
+                      # Volledige tie-break: een set van (int, bytes) heeft een hash-volgorde die per proces
+                      # anders is (PYTHONHASHSEED), dus sorteren op alleen tp[0] maakt de patch niet-reproduceerbaar.
                       key=lambda tp: (tp[0], tp[1]))[:maxn]  # volledige content als tie-break: sorting moet per-proces-stabiel zijn
-    art_van = {tp: maak(eigenaar.get(tp[0], pals[0]), n) for n, tp in enumerate(sleutels)}
+    art_van = {}
+    for n, tp in enumerate(sleutels):
+        pp = eigenaar.get(tp[0], pals[0])
+        art_van[tp] = maak_xy(pp, pos[tp][0], pos[tp][1], *maten) if pos.get(tp) else maak(pp, n)
+    print(" art-toewijzing: %s — %d van %d contenten op schermpositie, %d op index"
+          % (mapping, sum(1 for tp in sleutels if pos.get(tp)), len(sleutels),
+             sum(1 for tp in sleutels if not pos.get(tp))))
     print(" %d contenten geselecteerd (max %d), art uit %s (%dx%d = %d tegels); %d contenten "
           "buiten beschouwing omdat ze alleen mis-uitgelijnd in de bank staan%s"
           % (len(sleutels), maxn, Path(png).name, w, h, n_tegels,
@@ -816,7 +966,9 @@ if __name__ == "__main__":
         pal = a[a.index("--pal") + 1] if "--pal" in a else "both"
         mx = int(a[a.index("--max") + 1]) if "--max" in a else 64
         ds = a[a.index("--dump") + 1].split(",") if "--dump" in a else ["1"]
-        ok = cmd_bundel(png, pal, mx, ds, "--roer" in a)
+        mp = a[a.index("--mapping") + 1] if "--mapping" in a else "positie"
+        fv = int(a[a.index("--figuur") + 1]) if "--figuur" in a else 0
+        ok = cmd_bundel(png, pal, mx, ds, "--roer" in a, mp, fv)
         print("verificatie:", "OK — bundel is een sprite-only patch" if ok else "AFGEKEURD")
     elif a[0] == "toon":
         cmd_toon(int(a[a.index("--pal") + 1]) if "--pal" in a else 5)

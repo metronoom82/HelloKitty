@@ -196,6 +196,27 @@
     "tools/rom_ppu_snapshot.py: obj_vakken(), multi-frame main, strenge vakentoets, lege-rapport-bescherming",
     "tools/emulator_verifieer.py: voorspellingen gebruiken OBJ-vakken i.p.v. één bbox"
    ]
+  },
+  {
+   "id": "bundel-art-op-schermpositie-en-vechterkeuze",
+   "datum": "2026-12-26",
+   "samenvatting": "Reskin-visueel correct gemaakt: palette scheidt de vechters, art wordt op schermpositie gemapt, en de patch blijft deterministisch.",
+   "bevindingen": [
+    "palette 4 tekent de linkervechter, palette 5 de rechtse (dump1: x 14..106 vs x 82..201); --pal 4 laat de tegenstander byte-identiek.",
+    "index-gebaseerde art-toewijzing (cmd_png) geeft ruitjespatronen, geen vorm; sprite_posities() mapt via OBJ-slotkoordinaten (x+tx*8, y+ty*8) op de figuur (117x96 px in dump1).",
+    "x-clustering van slots faalt omdat vechters aan elkaar staan; 2D box-overlap-union-find scheidt ze (2 clusters in dump1).",
+    "gemeten: 0 contenten door beide palettes getekend in deze frames, 0 pixels buiten de voorspelde OBJ-vakken.",
+    "grens: tegelinhoud vervangen behoudt het silhouet; een eigen postuur vraagt om de OBJ-attributenlijst, wat buiten 'alleen sprites' valt."
+   ],
+   "resultaat": {
+    "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc (--pal 4): 205 contenten over 258 regio's (257 bank + 1 blob), 10558 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 4ebb10e98f05a824",
+    "verificatie": "15 metingen over 5 frames; -bundel 87/87/70/57/57 tegels en 2235-4487 OBJ-pixels, buiten_de_voorspelde_obj_vakken 0 in elk frame",
+    "determinisme": "PYTHONHASHSEED=0/5/9 -> identieke sha256, telkens 10558 bytes",
+    "both_variant": "--pal both: 412 contenten, 540 regio's, 18374 bytes (beide vechters)"
+   },
+   "tooling": [
+    "tools/rom_sprite_patch.py: sprite_posities(), _figuren(), _boxes(pals=None), cmd_bundel(--figuur, --mapping), max-bbox i.p.v. gemiddelde maten"
+   ]
   }
  ],
  "log": [
