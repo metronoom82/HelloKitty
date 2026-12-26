@@ -566,6 +566,21 @@ def _art_raster(png, paletten):
                 r.append(indeks((oy + y) * w + (ox + x), kleuren))
             rows.append(r)
         return encode(rows)
+    def maak_fit(pp, dx, dy, schaal, fh=0, fv=0):
+        """8x8-tegel uit de sheet, uniform geschaald: één sheet, elke pose past."""
+        kleuren = paletten[pp]
+        rows = []
+        for yy in range(8):
+            r = []
+            for xx in range(8):
+                u = (7 - xx) if fh else xx
+                o = (7 - yy) if fv else yy
+                sx = min(w - 1, max(0, int(dx + (u + 0.5) / schaal)))
+                sy = min(h - 1, max(0, int(dy + (o + 0.5) / schaal)))
+                r.append(indeks(sy * w + sx, kleuren))
+            rows.append(r)
+        return encode(rows)
+
     def maak_xy(pp, dx, dy, bw, bh):
         """8x8-tegel van de bron-PNG op schermpositie (dx, dy) binnen een figuur van
         (bw, bh) px. Elke doelpixel krijgt de dichstbijzijnde bronpixel: de art wordt
@@ -581,11 +596,15 @@ def _art_raster(png, paletten):
                 r.append(indeks(sy * w + sx, kleuren))
             rows.append(r)
         return encode(rows)
-    return maak, (w, h, n_tegels), maak_xy
+    return maak, (w, h, n_tegels), maak_xy, maak_fit
 
 
-def _boxes(dd, pals=None):
+def _boxes(dd, pals=None, flips=False):
     """Kastjes van renderbare OBJ-slots in schermkoordinaten: (x, y, maat, tegel, palette).
+
+    flips=True plakt (flipH, flipV) achter elk kastje: de PPU tekent een OBJ gespiegeld,
+    dus de opgeslagen tegelbytes zijn het *spiegelbeeld* van wat er op scherm staat. Zonder
+    die bits landt een prent op de verkeerde helft van de figuur (verticaal idem).
 
     pals=None neemt álle slots mee — nodig om te zien of een tegelcontent ook door een
     andere figuur, een projectiel of de HUD getekend wordt; die laten we staan.
@@ -598,7 +617,8 @@ def _boxes(dd, pals=None):
             continue
         m = (s.get("size") or {}).get("w") or 8
         y = s["y"] - 256 if s["y"] > 240 else s["y"]
-        out.append((s["x"], y, m, s["tile"], s.get("palette")))
+        b = (s["x"], y, m, s["tile"], s.get("palette"))
+        out.append(b + (bool(s.get("flipH")), bool(s.get("flipV"))) if flips else b)
     return out
 
 
@@ -654,11 +674,14 @@ def sprite_posities(frames, pals, figuur=None, alle_frames=True, canvas=None):
     Flips (h/v) blijven buiten beschouwing: bekende, expliciete beperking.
     """
     from battle_swap import load_dump
-    som, tel, delen, maten, n_fig = {}, {}, set(), None, 0
+    fit = isinstance(canvas, tuple) and canvas and canvas[0] == "fit"
+    if fit:
+        SW, SH = canvas[1], canvas[2]
+    som, tel, sch, omd, delen, maten, n_fig = {}, {}, {}, {}, set(), None, 0
     for fp in (frames if alle_frames else frames[:1]):
         dd = load_dump(fp)
         v = dd["vram"]
-        alle = _boxes(dd)                       # (x, y, maat, tegel, palette)
+        alle = _boxes(dd, flips=True)           # (x, y, maat, tegel, palette, flipH, flipV)
         vanons = [i for i, b in enumerate(alle) if b[4] in pals]
         if not vanons:
             continue
@@ -675,7 +698,12 @@ def sprite_posities(frames, pals, figuur=None, alle_frames=True, canvas=None):
         x1 = max(alle[i][0] + alle[i][2] - 1 for i in voor)
         y1 = max(alle[i][1] + alle[i][2] - 1 for i in voor)
         bw, bh = max(8, x1 - x0 + 1), max(8, y1 - y0 + 1)
-        if canvas:
+        if fit:
+            # uniform schalen (niet uitrekken) en centreren in de box van DIT frame: de
+            # hurkende pose is 120x80 px, de staande 69x96 — uitvullen knelde de kat plat
+            schaal = min(bw / float(SW), bh / float(SH))
+            ox, oy = (bw - SW * schaal) / 2.0, (bh - SH * schaal) / 2.0
+        elif canvas:
             cw, ch = canvas          # veranker op grondlijn/centrumlijn, vaste canvasmaat
         else:
             # max, niet gemiddelde: elk frame moet binnen het referentievak passen, anders
@@ -683,32 +711,42 @@ def sprite_posities(frames, pals, figuur=None, alle_frames=True, canvas=None):
             maten = (bw, bh) if maten is None else (max(maten[0], bw), max(maten[1], bh))
             cw, ch = maten
         cx, grond = (x0 + x1 + 1) / 2.0, float(y1)
+        schaal = 1.0 if not fit else schaal
 
         def contenten(i):
-            x, y, m, t, pp = alle[i]
+            x, y, m, t, pp, fh, fv = alle[i]
             n = max(1, m // 8)
-            for ty in range(n):
-                for tx in range(n):
-                    tt = t + tx + ty * 16
+            for dy in range(n):
+                for dx in range(n):
+                    tt = t + (n - 1 - dx if fh else dx) + (n - 1 - dy if fv else dy) * 16
                     part = bytes(v[0x8000 + tt * TILE: 0x8000 + tt * TILE + TILE])
                     if any(part):
-                        yield (tt, part), (x + tx * 8, y + ty * 8)
+                        yield (tt, part), ((x + dx * 8, y + dy * 8), fh, fv)
 
         deel = {k for i, b in enumerate(alle) if i not in voor for k, _ in contenten(i)}
         voorbij = {}
         for i in voor:
-            for k, (sx, sy) in contenten(i):
+            for k, ((sx, sy), fh, fv) in contenten(i):
                 if k in deel:
                     voorbij[k] = True
                     continue
-                ax = sx - cx + cw / 2.0 if canvas else float(sx - x0)
-                ay = sy - grond + ch - 8 if canvas else float(sy - y0)
+                if fit:
+                    ax, ay = (sx - x0 - ox) / schaal, (sy - y0 - oy) / schaal
+                elif canvas:
+                    ax, ay = sx - cx + cw / 2.0, sy - grond + ch - 8
+                else:
+                    ax, ay = float(sx - x0), float(sy - y0)
                 a, c = som.get(k, (0.0, 0.0))
                 som[k] = (a + ax, c + ay)
+                sch[k] = sch.get(k, 0.0) + (schaal if fit else 1.0)
+                oh, ov = omd.get(k, (0, 0))
+                omd[k] = (oh + bool(fh), ov + bool(fv))
                 tel[k] = tel.get(k, 0) + 1
         delen |= set(voorbij)
-    out = {k: (som[k][0] / tel[k], som[k][1] / tel[k]) for k in som if k not in delen}
-    return out, n_fig, len(delen), (canvas or maten)
+    out = {k: (som[k][0] / tel[k], som[k][1] / tel[k], sch[k] / tel[k],
+               2 * omd[k][0] >= tel[k], 2 * omd[k][1] >= tel[k])
+           for k in som if k not in delen}
+    return out, n_fig, len(delen), (canvas[1:] if fit else (canvas or maten))
 
 
 def vacht_lut(kleuren, doel=None):
@@ -856,7 +894,10 @@ def cmd_bundel(png=None, pal=5, maxn=64, dumps=None, roer=True, mapping="recolor
 
     # 4) art-toewijzing: elke content krijgt zijn eigen tegel uit het raster
     paletten = {pp: cgram(DUMP / "cgram.bin")[pp * 16: pp * 16 + 16] for pp in pals}
-    maak, (w, h, n_tegels), maak_xy = _art_raster(png, paletten)
+    maak, (w, h, n_tegels), maak_xy, maak_fit = _art_raster(png, paletten)
+    if canvas in ("fit", "pas"):
+        from battle_compose import read_png
+        canvas = ("fit",) + read_png(png)[:2]
     if canvas == "bbox":
         # géén vast canvas: per frame op diens eigen figuur-bbox, zodat het hele vel in
         # élke pose zichtbaar is (verankering op de grondlijn sneed de kop af bij een
@@ -865,6 +906,7 @@ def cmd_bundel(png=None, pal=5, maxn=64, dumps=None, roer=True, mapping="recolor
     elif not canvas:
         from battle_compose import read_png
         canvas = read_png(png)[:2]     # canvas = bronmaat: sampling is dan 1:1 in canvas-px
+    fit = isinstance(canvas, tuple) and canvas and canvas[0] == "fit"
     pos, n_fig, n_gedeeld, maten = (sprite_posities(frames, pals, figuur=vechter, canvas=canvas)
                                     if mapping == "positie" else ({}, 0, 0, canvas))
     maten = maten or canvas
@@ -887,7 +929,12 @@ def cmd_bundel(png=None, pal=5, maxn=64, dumps=None, roer=True, mapping="recolor
         if mapping == "recolor":
             art_van[tp] = recolour(tp[1], luts[pp])
         else:
-            art_van[tp] = maak_xy(pp, pos[tp][0], pos[tp][1], *maten) if pos.get(tp) else maak(pp, n)
+            if not pos.get(tp):
+                art_van[tp] = maak(pp, n)
+            elif fit:
+                art_van[tp] = maak_fit(pp, *pos[tp])
+            else:
+                art_van[tp] = maak_xy(pp, pos[tp][0], pos[tp][1], *maten)
     print(" art-toewijzing: %s — %d van %d contenten op schermpositie, %d op index"
           % (mapping, sum(1 for tp in sleutels if pos.get(tp)), len(sleutels),
              sum(1 for tp in sleutels if not pos.get(tp))))
@@ -1053,7 +1100,8 @@ if __name__ == "__main__":
         cv = None
         if "--canvas" in a:
             r = a[a.index("--canvas") + 1]
-            cv = "bbox" if r in ("bbox", "none", "0") else tuple(int(x) for x in r.split("x"))
+            cv = ("fit" if r in ("fit", "pas") else "bbox" if r in ("bbox", "none", "0")
+                  else tuple(int(x) for x in r.split("x")))
         # --roer is standaard AAN (gemeten: 10 extra bank-kopieen, nog steeds 0 pixels
         # buiten de OBJ-vakken in alle vijf de frames); --stevig zet het uit.
         roer = "--stevig" not in a

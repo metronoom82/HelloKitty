@@ -1,405 +1,410 @@
 {
- "updated": "2026-12-26",
- "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
- "steps": [
-  {
-   "id": "rom",
-   "title": "ROM ontsluiten & bank-dissectie",
-   "state": "done",
-   "evidence": "rom/mmpr-fighting-edition-usa.sfc (1572864 B, MD5 bdfcd02f353bc9745dda4556fb7db08a); $0-$7FFFF=SNES $00-$0F, $140000+=engine $28-$2F"
-  },
-  {
-   "id": "disasm",
-   "title": "Pointer-scans + snesrc-disassemblage (gepatchte adressen)",
-   "state": "done",
-   "evidence": "disassembly/snesrc/ (committed) + /tmp/mmpr_addr/bank{00,01,03,15}.asm met ;XXXX-adressen"
-  },
-  {
-   "id": "sprites",
-   "title": "Sprite-extractie: modules/records/blobs",
-   "state": "done",
-   "evidence": "966 modules, 6185 records, 264 blobs; extracted/sprites/modules.json; inventory/sprite_inventory.csv"
-  },
-  {
-   "id": "fetch",
-   "title": "Fetch-model $A800 (tx+16·ty, 9-bit tile) + loadsim",
-   "state": "done",
-   "evidence": "924/924 frames misses=0; docs/SPRITE_MAP.md; commit e116af3"
-  },
-  {
-   "id": "gallery1",
-   "title": "Galerij v1 (manifest + HTML + server :8000)",
-   "state": "done",
-   "evidence": "gallery/manifest.json = 1234 items; python3 -m http.server 8000 (PID 9560); commits 7695407"
-  },
-  {
-   "id": "title1",
-   "title": "Titel-screen composite v1 (geleverd)",
-   "state": "done",
-   "evidence": "extracted/assets/composed/title_screen.png (512x448, t28-cfg); CSV BG-TITLE-SCREEN; oogcheck: structuur ok, logo gescheurd"
-  },
-  {
-   "id": "battle1",
-   "title": "Battle-kandidaten entry0 (afgelopen: alle torn)",
-   "state": "done",
-   "evidence": "b1_*/b2_*/t31-t39 allemaal afgekeurd; byte-format-varianten uitgesloten; niet geleverd"
-  },
-  {
-   "id": "rootcause",
-   "title": "Root-cause ronde: lagen/clobber/queue/staties",
-   "state": "done",
-   "evidence": "TM=$17; BGMODE eind=$01; $94B9-clobber woorden 648-655/672-679/704-927 + 1536-1631; id39/id38=$C0:4280/4600 SRAM (geen grafiek); state4 geen statische (A=0→BEQ); $917C/$91FD=gradiënt→$7EC400→CGRAM"
-  },
-  {
-   "id": "grayproof",
-   "title": "Grijs-bewijs: decoders + kaart-leesbaarheid",
-   "state": "done",
-   "evidence": "t49 (b33-copyright leesbaar), t51 (BG2-kaartblok leesbaar, twee kolommen); t48/t50 betroffen ANDERE ROM-regio's (64KB), niet de blob-bestsanden; blob-sheets (t60/t64) = gestreept — decoder decode_tile identiek aan tile_sheet_png (byte-repro)"
-  },
-  {
-   "id": "gradient",
-   "title": "$91FD-gradiënt simuleren -> echte CGRAM-paletten",
-   "state": "done",
-   "evidence": "$289034/289056-blender gedisassembleerd (file0x141034): EE=doelrij, F0/F2=bronrij (tabel $28:9824), E0=0=kopie, E0=1..31=lerp met $916C-tabel (t31=identiteit→vol). Titel-sequentie: boot $8BE9 rij0←64/rij1←65; $86DB $9593 rij6/7←73; hoofdfase $8C25 rij1←72, $8C38 rij0=blend(64→72,$0532), $8E7D rij6←78/rij7←79. Getest in t52: groen/roze/goud kloppen met referentie."
-  },
-  {
-   "id": "window",
-   "title": "Vensterpositie BG1/BG2 (VOFS + $052A)",
-   "state": "done",
-   "evidence": "$9705: VOFS1=$051C+$052A=$10+0=+16px (rij+2), VOFS2=$FFF0+0=-16px (rij-2); $052A=0 in hoofdfase ($89BD STZ na blink $89AD∈{0,2}). HOFS=$0114 onaangeroerd=0. $0150=fixed color (COLDATA via $8176→$2132), GEEN window. $014C/$014E=CGSWSEL/CGADSUB ($887D-flush)."
-  },
-  {
-   "id": "tn10",
-   "title": "Tilemap-tenantheid + pools + clobber gecorrigeerd (byte-geverifieerd)",
-   "state": "done",
-   "evidence": "10-bit tn=w&0x3FF (BG-tilemap bits0-9): logo=513-765->b34, blok=257-431->b33, tekst=144-233->b32. Pools absoluut tn*32 (id32/33/34->w$0000/1000/2000 = bytes $0000/$2000/$4000, $9463 raw bevestigd; $2116=wordadres). Clobber=$94C3-loop X=$0510..$058F (woorden648-711) + $9532 via $9511(X=$0580,bnd$0740 -> woorden704-927) + $951C(X=$0C00,bnd$0CC0 -> woorden1536-1631=BG2 r16-18); onderste tekst r23-26 BLIJFT (issue3=BG1-kaarttekst). NMI=$83BC (vector file0x7FEA); jumptable $83DE; mode4->$8655 $06xx-flush, $01xx-flush=$00887D; $8A:$004=4-byte tabel, records [x:i16][y:i16][tileattr:u16] t/m x=$7FFF, E0=$70/E2=-33, 11 delen; tile=ta&$01FF. LZ-bronnen: id33=$2C:E21A, id34=$2B:8000 (table $2F:8000+id*3), dec_lz identiek aan blob-bestsanden."
-  },
-  {
-   "id": "title2",
-   "title": "Titel composite v2/v3 (paletten+venster+logo) -> gallery",
-   "state": "done",
-   "evidence": "v3 GELEVERD als extracted/assets/composed/title_screen.png (512x448, manifest 1234). g16-decoder (16-bit flags + dist=off+1) = glyf-strepen WEG + logo on-torn (oogcheck 3/3 op b32/b33/b34); byte-geverifieerde CGRAM-kaart via JSL $289034-callers: r0~72, r1=72 ($8C25), r3=75 ($8EA7), r4=76, r5=77 ($8EDB), r6=78, r7=79 ($8E7D) → copyright WIT (pal77[15]=7fff, ref-match), letters roze (pal79 = ref-pixel-match), FIGHTING r16-18 op plek, backdrop=pal72[0]=ref-groen. Numeriek vs referentie: 68.6% exact (tol3), +11.7% rand-ruis → structureel ~80%. v3 GELEVERD; bliksem-open is OPGELOST in step title4 (romdev ground truth) — bewijs: bolt-kleuren=palette74 (3/3) via rij10 ($8E07/$964A, EE=10,F0=74 = OBJ-pal2); BG3-chunk2 (blob35 w2048+, rijen0-9, w$2000-tiles = bliksem-diagonaal) reproduceert niet met 2bpp/4bpp×rij0-7; 11 parts ($8A:004/$97B4, X0=112/y0=-33) leveren nul match in elke pool/positie/palet-config → niet zichtbaar in ref-frame; STATIC-DMA-ONDERZOEK (deze ronde, byte-geverifieerd): $A283=OAM-compiler (bank00.asm autoriteit): x=rec.x+E0, y=rec.y+E2, bounds x<256/>=-32 y<224/>=-32, attr=(ta&$CFFF)^(E4&$78FF)+((E4&$0700)|E6), E4=$2000 forceert size16; shadow-OAM $0D00, cursor $20 init $01FC afdalend x4; $A57D=clear; DB=$08 via PEA $0800. Consument $97F1: E0=$1101, E2=$1181-$052A-1 (=$FFE0-1=-33 bevestigt X0/y0), E4=$1382=$2000, Y=$1302x4=$8004 -> JSL $00A27F. PARTLIST = $08:$8000+n*4 pointer-tabel (NIET $8A:004): $1500=1->$08:A0D0=7 delen alle pal2->rij10=palette74 (bliksem!), $1500=2->$A0FC=13 delen; ANIM $1500=$2016/$2017/$2018/$2000->$08:0058/5C/60/0000=$A766(20)/$A7E0(14)/$A836(17)/LEEG=blik; $8543-tabel: ($2016,3),($2017,3),($2018,2),($2000,1),($2018,1),($2000,1),($2018,1). $84DA-engine: $1000,X=slot-flag, $1101,X/$1181,X=E0/E2 per slot, $84FB->$A27F, $8516=anim, $8561=motion. Uploads: $9463-batch id32/33/34->w$0000/1000/2000 + id1->w$6000 (64 FONT-tegels); scene-entries $83EC id40->w$0000, $83FB id41->w$6000 (LDX #$1000), $8414 id36/37, $8431 id39/38, $844E id8->$7F:0800. id-tabel-struct=3B (addr16, bank8) op $2F:8000+id*3, stream=[subtype][size u16], dec_g16 incl header p=3."
-  },
-  {
-   "id": "battle0",
-   "title": "Entry0 gevechts-achtergrond composite leveren",
-   "state": "done",
-   "evidence": "battle_screen_v2.png (256x224): kleur0-masker-fix (romdev BG-renders vulden palet-kleur0 ondoorzichtig; cgram idx p*16 = transparant) → muren-palet OK; arena $C000-crop(119,16) diff28.5 (was64), composite39.1/255 (was69); BG2 $F800-HUD +29 OBJ; keten stepAndShot+dumps<=0.3s (free-run: screenshots=verouderd framebuffer); gallery: Klaar-nu sectie + BG-BATTLE-SCREEN/REF/V1 + BG-TITLE-SCREEN-V4/REF"
-  },
-  {
-   "id": "allbg",
-   "title": "Alle achtergronden als echte composed items in galerij",
-   "state": "done",
-   "evidence": "6 items (manifest1245). BREAKPOINT-TECHNIEK WERKT: read-break $7E0000 (dispatcher pc=$82E9) bevriest machine na hit (reads stabiel, pas na step verandert) -> dumps in bevroren state mogelijk. ECHTER: player-select/fade-frames zijn STALE FRAMEBUFFERS — op het moment dat shot f39e0136 toont, is machine-state al menu ($7E0000=02, VRAM=menu-tilemaps, sprites nz11) — de flash-VRAM bestaat niet meer meetbaar. WRAM $7E0000/2 = block-write (MVP/MVN, geen per-byte writes). runUntil framebufferPixel niet ondersteund. Player-select als ROM-compositie = niet haalbaar; volgende: replace-tak."
-  },
-  {
-   "id": "replace",
-   "title": "Sprites vervangen (einddoel)",
-   "state": "active",
-   "evidence": "extracted/assets/battle/reskin/contact_sheet.png"
-  },
-  {
-   "id": "title4",
-   "title": "Titel v4 via romdev ground truth (bliksem=OBJ, 99.6%)",
-   "state": "done",
-   "evidence": "romdev-emulator frame1040 dumps (/tmp/romdev-feas/{vram,cgram,oam,wram}.bin, final.png diff0.30); PPU mode1 live: BG1 w$8000/4bpp, BG2 w$8800/4bpp, BG3 w$A000/chars w$6000/2bpp, OBJ w$0000 16/32px. Bliksem = 11 OAM-slots (119-127 zichtbaar + 117/118/122 Y=247-wrap top=-9), palet2=cgram160, tegelregel tile=t+(rij//8)*16+(kolom//8) -> bliksem alleen 98.8% tol3. Compositie BG3->BG2->BG1->OBJ met tile10-bit (e&$3FF), BG dy=+1 (ref(x,y)=bg(x,y+1)), backdrop=CGRAM[0]: 57100/57344=99.6% tol3, GEEN=0 (rest: BG3=161, OBJ=44, BG1=39). Oogcheck geslaagd: extracted/assets/composed/title_screen_v4.png + title_screen_v4_check.png (ref|mine identiek incl wisps). Provenance OAM-writer=$00:A283 (breakpoint write $7E0EDC -> PC=$A31D STA $0D00,X; code bank00, data db=$0A, entry Y=$97F0, shadow $7E:0D00). Docs: docs/TITLE_BOLT.md; commit 552b816"
-  },
-  {
-   "id": "tilesrc",
-   "title": "Tegel-herkomst ROM->VRAM (bliksem-tegels 6-44)",
-   "state": "done",
-   "evidence": "id32 file0x164397 ($2C:C397, sub=1 lz-g16, size8192): dec_lz gefixt (dist=off+1) → 256/256 tegels byte-gelijk met vram[0:0x2000]; incl bliksem-t6; upload-route $01:946D id32→$99AE→$7F0000→$9897→DMA w$0000"
-  },
-  {
-   "id": "tegelmaat-fix",
-   "title": "Zwakke tegels en tegelmaat gerepareerd (crop_bbox-bug + schaal-regeling)",
-   "state": "done",
-   "evidence": "tools/tile_audit.py: gemiddelde hoogte 38.8 -> 45.6 px, gemarkeerd 75 -> 29 van 424, 236 tegels naar >=44 px; 400 cellen opnieuw geslicet, 0 verworpen, 95 geisoleerde witte pixels; guard-vel heropname v4_shadow_guard.png (rond gevuld schild) met cel-herordening; battle.html +lucht-arc, tools/jump_proef.js piek 120 px; node tools/battle_rok.js: 9000 frames, 0 runtime-fouten, 18 labels, 0 ontbrekende id's",
-   "datum": "2026-12-25"
-  },
-  {
-   "id": "gevechtskern",
-   "title": "Demo van slideshow naar echte gevechtslogica (bereik, blok, meter, KO uit HP)",
-   "state": "done",
-   "evidence": "battle.html: MOVES-tabel (19 moves) + AI + resolveMove/stepProjectiles vervangen de ronde-script-sturing; tools/game_audit.js meet: 0 treffers buiten bereik, 0 schade boven chip in blok, 2500 meter verbruikt, 15 K.O.-rondes uit HP, 6 match-winsten; node tools/battle_rok.js: 9000 frames, 0 runtime-fouten, 0 ontbrekende id's",
-   "datum": "2026-12-25"
-  },
-  {
-   "id": "meetbaar-bewijs",
-   "title": "Bewijs van de gevechtslogica dichtgetimmerd: deterministische runs, echt tekenpad, zichtbare sprong",
-   "state": "done",
-   "evidence": "battle.html: rnd(seed) in plaats van Math.random() op 10 beslispunten -> twee runs van tools/game_audit.js byte-identiek (21 rondes, 0 buiten bereik, 0 boven chip, 41 whiffs = 13%, 2700 meter over 54 supers, max 301 px, 9,6 HP gemiddeld). tools/battle_rok.js: strengere canvas-stub (onload vuurt, every ctx-aanroep op eindige getallen en echte Canvas2D-ledenlijst, teken-invarianties) -> 27001 drawImage / 52932 fillText / 0 NaN / 0 onbekende leden; vond dat de sprong onzichtbaar was. drawFighter tekent nu FLOOR - lift met meekrimpende schaduw -> lucht-frames 0 -> 347, y-afwijking 62 -> 0, max lift 118 px = LIFT. Bewijsbeeld: extracted/assets/battle/hk_sheets/sprong_bewijs.png",
-   "datum": "2026-12-25"
-  },
-  {
-   "id": "mechanica-terug-naar-origineel",
-   "title": "Mechanica op originiele waardes gezet: dur/contact/dmg/px/fx/reactie + projectiel-en meter-formules uit git c6c2056",
-   "state": "done",
-   "evidence": "inventory/origineel.json uit roundFor()/step() geparseerd (11 moves, 12 kentallen, 18 stappen). tools/moves_uit_origineel.py genereert de MOVES-tabel eruit: start=round(contact*dur), start+active+rec=dur exact, gain=dmg*1.1, adv/kbv uit move:[adx,bdx]. tools/moves_controleer.js: 100 OK / 0 fout. Engine: startposities 180/844, sprong H=120, projectiel vx 0.62 / y FLOOR-74 / dmg*0.6 / trefstraal 26, fonkel FLOOR-100, super shake 340 flash 260, geen meter voor doelman bij directe treffer. AI: reik = reach + adv → max afstand 564→139 px. Ritme: 6.79 vs 6.58 HP/s, 21.4 treffers per ronde. Audit: 0 buiten bereik, 0 boven chip, 9 KO uit HP, 24 supers/1200 meter, twee runs byte-identiek. Rok: 9000 frames, 0 fouten, 432 lucht-frames, max lift 120. Scope: EMBED/M/FX/KETEN/NOLOOP + curFrame/drawImg/loadImg/frames IDENTIEK aan c6c2056",
-   "datum": "2026-12-25"
-  },
-  {
-   "id": "scope-herstel-rom-sprite-only",
-   "title": "Demo terug naar het origineel (c6c2056); gevechtslogica is een experiment; sprites-only patch van de echte ROM bewezen",
-   "state": "done",
-   "evidence": "battle.html = byte-identiek aan git c6c2056 (58.656 B, `git diff --stat c6c2056 -- battle.html` leeg). Roktest op het origineel: 9000 frames, 0 runtime-fouten, 171 sprites geladen, 0 ontbrekende id's, 27001 drawImage / 45000 fillText, 0 NaN, 0 onbekende ctx-leden, x/y-afwijking 0. Mijn engine staat apart in experiments/battle_gevechtskern.html (72.215 B) en de meet-tools wijzen daarnaar. ROM-kant (tools/rom_sprite_patch.py): van de 1815 VRAM-tegels staat 19% letterlijk in de bank; voor de OBJ-vechters is dat palette 4 = 11 van 15 en palette 5 = 11 van 13 tegels (27 unieke 32-byte-plekken). Patch `wissel`: 270 bytes / 11 tegels gewijzigd, patch `png`: 192 bytes = 6 tegels x exact 32, grootte identiek (1.572.864 B), alle offsets 32-uitgelijnd binnen 0x080000-0x140000, sha256 van alles buiten die tegels IDENTIEK aan de bron-ROM. Codec round-trip exact op 11/11 echte tegels. Bewijsbeeld: extracted/assets/battle/rom_tiles_bewijs.png (bron- en patch-tegels, 512x134)",
-   "datum": "2026-12-25"
-  },
-  {
-   "id": "lz03-roundtrip-identieke-lengte",
-   "title": "$03-LZ round-trip: 199/199 blobs passen in de identieke containerlengte; stream-patch op de echte ROM; PPU-data-route-verificatie",
-   "state": "done",
-   "evidence": "python3 tools/lz03.py zelftest (deze beurt, 32,4 s): 199/199 subtype-1 blobs past in de originele containerlengte, 0 niet-byte-exact teruggelezen, 0 te lang. Vrije marge 4344 B totaal (gem. 21,8 B, mediaan 7 B, min 0 B in blob 24-28). Dekking 762.752 B output in 354.686 B payload (0,47 B/B). Oorzaak van de eerdere 2 tekorten was de kandidaten-afkapping (KETEN 256) in mijn eigen zoekloop, niet het formaat: blob 254 had 640 items vs 630 in het origineel; bij KETEN 1024 -> 991 B (12 B onder budget) en blob 261 -> exact 394 B; dieper (4096, ongelimiteerd) levert niets extra. Patch-routes herbegonnen na de wijziging: wissel 270 B / hash 31c65767a7f94603, png 192 B / df67b79c08d46010, stream 2742 B / 552a46fa7274c29f, alle code_buiten_wijziging_identiek True, stream blob 8 container 2830 B behouden. rom_ppu_snapshot: -stream 252 OBJ-pixels, -reskin 215, buiten de bbox 0. Verbreding later dezelfde dag: stream-patch bereikt 12 runtime-tegels over 3 blobs (8, 15, 37) met marges 23-28 B, budget-bewaker nam tegel 112 uit blob 47 terug (637 vs 623 B)."
-  },
-  {
-   "id": "obj-rooster-correctie-used-tiles",
-   "title": "Fout in mijn eigen tegelteller hersteld: used_tiles telde alleen het basisnummer, niet het OBJ-rooster",
-   "state": "done",
-   "evidence": "used_tiles() voegde per sprite alleen s[\"tile\"] toe; render() gebruikt base+tx+ty*16 over n x n (n=size/8). Gecorrigeerd in tools/rom_sprite_patch.py en hermeasureerd: dump1 tiles in use 28 -> 184, via bank 22 -> 157, via $03-streams 2 -> 8; 5 frames: 412 contenten, 15 buiten de bank. Alle patch-routes opnieuw gedraaid: wissel 11 -> 81 tegels (2256 B), png 6 -> 5 tegels (160 B), stream 2 -> 12 tegels (7088 B). sha256 buiten de regio steeds identiek, code_0x000000-0x07FFFF_ongewijzigd True."
-  },
-  {
-   "id": "emulator-afnametest-verificatie-hulpmiddel",
-   "title": "Afnametest voor een echte emulatorrun gebouwd en zelf-getest (screenshot-diff tegen de voorspelde bbox)",
-   "state": "done",
-   "evidence": "tools/emulator_verifieer.py: vergelijkt alleen de VERANDERING tussen base.png en patch.png met de voorspelde bbox uit inventory/rom_ppu_snapshot.json. zelftest: opzettelijke fout op (200,40) buiten bbox [36,169,99,185] -> \"BUITEEN de voorspelling: 1\", 8x8-vak ['tegel 25,5'], oordeel AFGEKEURD; identieke frames -> 0 verschil, oordeel OK. PNG-lezer byte-gelijk aan PIL op 2 PIL-bestanden met adaptieve filters; 2x frame (512x448) correct teruggeschaald. De emulatorrun zelf blijft uitstaande (geen SNES-core in de sandbox)."
-  },
-  {
-   "id": "emulator-snapshot-headless",
-   "title": "Headless emulator-snapshot van de patched ROM (de run zelf)",
-   "state": "todo",
-   "evidence": "NIET gedraaid: geen SNES-core in de sandbox (geen snes9x/bsnes/mame binary, geen pysnes op pypi, npm emulators 8.5.3 heeft alleen DOSBox en haalt cores uit een geblokkeerd CDN). Wel klaar gezet: tools/rom_controlelijst.py (manifest) en tools/emulator_verifieer.py (afnametest, zelf-getest). Voorspelling voor de run: -stream 8 tegels / 986 OBJ-pixels in bbox [36,169,99,185], -reskin 4 tegels / 204 pixels in [122,102,153,109]; buiten die bbox mag géén pixel veranderen. Kruisframe-voorspellingen (gemeten): dump1 8 tegels/986 px in [36,169,99,185]; dump3 9/733 in [0,150,46,166]; dump4 9/781 in [0,80,128,166]; overal buiten_de_bbox_ongewijzigd 0. Let op: in dump3/dump4 ligt de verandering aan de linkerrand, dus niet alle 12 tegels zijn de linkervechter."
-  },
-  {
-   "id": "rle-route-lz02-en-structuur-bewaker",
-   "title": "RLE-round-trip (tools/lz02.py) gebouwd, en de stream-patch teruggezet naar alleen bewezen tegel-arrays",
-   "state": "done",
-   "evidence": "lz02 zelftest (deze beurt, 1,15 s): 65/65 subtype-2 blobs exact teruggelezen binnen dezelfde containerlengte, 0 niet-byte-exact, 0 te lang; vrije marge 13 B totaal, mediaan 0 B; dekking 175.104 B output in 34.433 B payload (5,09 B/B). Structuurmeting (fractie 32-blokken die een echte VRAM-tegel is): blob 8 = 126/126 (100%), blob 148 (RLE) = 128/128, blob 16 (RLE) = 48/64, blob 37 = 1/127, blob 15 = 0/126, blob 47 = 0/63 (78% woordherhaling), blob 38 (RLE) = 0/512 (84% woordherhaling). Daarom TEGELMIN=0.4 in tools/rom_sprite_patch.py en --elke-offset afgekeurd met WAARSCHUWING. De eerdere 12-tegel-patch (blobs 8+15+37, 7088 B) is INGETROKKEN: die schreef in kaartdata. Nieuwe canonieke -stream.sfc: 8 tegels in blob 8, container 2830 B behouden (marge 7 B), 2752 bytes, code buiten de regio identiek (552a46fa7274c29f), blob-tabel intact. RLE-verwijderpunten gemeten: blob 148 paste 1 tegel (container 1224 B, marge 3 B, 31 toewijzingen teruggenomen); blob 38 geweigerd (2512 B nodig vs 2482 B). snapshot -stream: 8 tegels / 996 OBJ-pixels / bbox [36,169,99,185] / buiten de bbox 0."
-  },
-  {
-   "id": "bundel-patch-en-verificatiescherping",
-   "datum": "2026-12-26",
-   "samenvatting": "Twee onjuiste claims ingetrokken, gebundelde sprite-patch gebouwd, verificatie scherper gemaakt.",
-   "bevindingen": [
-    "'1 content in het geheel niet gevonden' was ONJUIST: alle contenten zijn lokaliseerbaar; de oorzaak was dat locate() alleen 32-uitgelijnde banktreffers toestond.",
-    "'bank-index == VRAM-index' was ONJUIST: 0 van 210 vechterindexen staat op t*32 in de bank; de lading is chunk-gewijs en per animatiefase anders.",
-    "Daarom had de -reskin-patch 0 gewijzigde tegels in dump3/4/5: één kopie per content is niet genoeg, een content heeft tot 26 bank-kopieen.",
-    "Niet-determinisme in de patchbouw: sorted(set, key=lambda tp: tp[0]) loste gelijke indexen op via hash-volgorde. Tie-break is nu de volledige content; PYTHONHASHSEED=0/1/7 geeft identieke sha256."
-   ],
-   "resultaat": {
-    "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc, 409 contenten over 540 regio's (539 bank-kopieen + 1 blob-payload), 18374 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 39db47385840932d549d280de769fb0ae4ad754930d16ff81731df98024c6b61",
-    "verificatie": "15 metingen over 5 frames, buiten_de_voorspelde_obj_vakken = 0 in elk frame; -bundel 138-162 tegels en 6971-8732 OBJ-pixels per frame, -stream 8, -reskin 4/4/0/0/0",
-    "meters": "lz02 65/65, lz03 199/199, controlelijst 4 ROMs groen, emulator_verifieer zelftest OK",
-    "roer": "--roer getest: 550 regio's, 18489 bytes, standaard uit"
-   },
-   "tooling": [
-    "tools/rom_sprite_patch.py: cmd_bundel, alle_kopieen, _art_raster, --roer",
-    "tools/rom_ppu_snapshot.py: obj_vakken(), multi-frame main, strenge vakentoets, lege-rapport-bescherming",
-    "tools/emulator_verifieer.py: voorspellingen gebruiken OBJ-vakken i.p.v. één bbox"
-   ]
-  },
-  {
-   "id": "bundel-art-op-schermpositie-en-vechterkeuze",
-   "datum": "2026-12-26",
-   "samenvatting": "Reskin-visueel correct gemaakt: palette scheidt de vechters, art wordt op schermpositie gemapt, en de patch blijft deterministisch.",
-   "bevindingen": [
-    "palette 4 tekent de linkervechter, palette 5 de rechtse (dump1: x 14..106 vs x 82..201); --pal 4 laat de tegenstander byte-identiek.",
-    "index-gebaseerde art-toewijzing (cmd_png) geeft ruitjespatronen, geen vorm; sprite_posities() mapt via OBJ-slotkoordinaten (x+tx*8, y+ty*8) op de figuur (117x96 px in dump1).",
-    "x-clustering van slots faalt omdat vechters aan elkaar staan; 2D box-overlap-union-find scheidt ze (2 clusters in dump1).",
-    "gemeten: 0 contenten door beide palettes getekend in deze frames, 0 pixels buiten de voorspelde OBJ-vakken.",
-    "grens: tegelinhoud vervangen behoudt het silhouet; een eigen postuur vraagt om de OBJ-attributenlijst, wat buiten 'alleen sprites' valt."
-   ],
-   "resultaat": {
-    "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc (--pal 4): 205 contenten over 258 regio's (257 bank + 1 blob), 10558 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 4ebb10e98f05a824",
-    "verificatie": "15 metingen over 5 frames; -bundel 87/87/70/57/57 tegels en 2235-4487 OBJ-pixels, buiten_de_voorspelde_obj_vakken 0 in elk frame",
-    "determinisme": "PYTHONHASHSEED=0/5/9 -> identieke sha256, telkens 10558 bytes",
-    "both_variant": "--pal both: 412 contenten, 540 regio's, 18374 bytes (beide vechters)"
-   },
-   "tooling": [
-    "tools/rom_sprite_patch.py: sprite_posities(), _figuren(), _boxes(pals=None), cmd_bundel(--figuur, --mapping), max-bbox i.p.v. gemiddelde maten"
-   ]
-  },
-  {
-   "id": "ips-kit-recolor-en-restgaten",
-   "datum": "2026-12-26",
-   "samenvatting": "Deelbare IPS-patchset met bewijs, recolor als canonieke art-kaart, en de drie restgaten dicht.",
-   "bevindingen": [
-    "Positiewijziging kon niet: één tegelcontent is in elke pose dezelfde bytes maar zit op een ander lichaamsdeel (pal 5: 120x80 px in dump1, 69x103 in dump5). Gemiddelde coordinaten zijn in elke pose fout.",
-    "Transparantie ontbrak: read_png gooit alpha weg, dus de zwarte achtergrond werd opaque palette-index 1 -> zwarte blokken. _art_raster leest nu RGBA en zet lege pixels op index 0 (SNES-OBJ entry 0 = transparant).",
-    "recolor (vacht_lut) is pose-onafhankelijk: silhouet en maskering blijven exact, kleuren worden wit/kramoison/licht. Bijproduct: blob 8-marge groeit van 5 B naar 28 B, geen enkele tegel wordt teruggenomen, 7780 bytes in plaats van 10558.",
-    "palette 4 bevat geen rood (dichtstbijzijnde #5A2073 paars); palette 5 heeft #FFFFFF en #830831 -> canoniek is pal 5.",
-    "--roer (mis-uitgelijnde bankkopieen) is nu standaard: 10 extra kopieen, nog steeds 0 pixels buiten de OBJ-vakken in alle 5 frames.",
-    "IPS-RLE-records dragen geen eigen adres (lopen door op het einde van het vorige record); meerduidig, dus dit script schrijft geen RLE maar leest hem wel."
-   ],
-   "resultaat": {
-    "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc, 213 contenten, 293 regio's (292 bank + 1 blob), 7780 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 adecdc7af9432257183e31214c778f4a20d8d4929ca801a8af594493c7d08b9b",
-    "ips": "patches/mmpr-fighting-edition-usa-{bundel,stream,wissel,reskin}.ips + manifest; bundel 79 records, 10547 B, 10144 B gewijzigd",
-    "bewijs": "pas+controleer op een verse kopie van de basis-ROM: sha256 identiek aan de geverifieerde bundel; rom_patch_ips zelftest 50/50 (incl. groei, 0xFFFF-record, foreign RLE)",
-    "ppu": "82/82/93/89/93 tegels en 2865-3617 OBJ-pixels per frame, buiten_de_voorspelde_obj_vakken 0 in elk van de 15 metingen",
-    "structuur": "controlelijst: 4 ROMs, grootte identiek, blob-tabel intact, 0 grensoverschrijdingen, code ongewijzigd"
-   },
-   "tooling": [
-    "tools/rom_patch_ips.py (nieuw): differentie/maak_bytes/pas_toe/maak/pas/controleer/lijst/zelftest",
-    "tools/rom_sprite_patch.py: vacht_lut(), recolour(), --stevig, recolor+roer als standaard, alpha->index 0 in _art_raster",
-    "extracted/assets/battle/hk_ready/cat_fighter_128x144_ready.png (128x144, RGBA, 16x18 tegels)"
-   ]
-  }
- ],
- "log": [
-  {
-   "ts": "2026-12-21",
-   "msg": "Galerij v1 live op poort 8000"
-  },
-  {
-   "ts": "2026-12-23",
-   "msg": "Titel v1 geleverd (t28); battle-kandidaten allemaal torn"
-  },
-  {
-   "ts": "2026-12-23",
-   "msg": "Root-cause: clobber + SRAM-queue + geen statische in state4"
-  },
-  {
-   "ts": "2026-12-23",
-   "msg": "Grijs-bewijs: b32/b33=tekst, b34=logo; decoder oké"
-  },
-  {
-   "ts": "2026-12-23",
-   "msg": "Live status-laag gestart (status.json + polling in gallery)"
-  },
-  {
-   "ts": "2026-12-23",
-   "msg": "Gradiënt-blender + venster/VOFS byte-geverifieerd; title v2 live in galerij (t52)"
-  },
-  {
-   "ts": "2026-12-23",
-   "msg": "10-bit tn + pool-mapping + clobber-bereiken + NMI/flush + $8A:004-partlist byte-geverifieerd; letters MIGHTY/MORPHIN leesbaar in t69; strepen-glyfprobleem open"
-  },
-  {
-   "ts": "2026-12-23",
-   "msg": "Titel v3: g16-strepen/torn weg + CGRAM-kaart r0-r7 byte-geverifieerd (copyright wit, letters roze) opgeleverd; bliksem+wisps = open overlay-laag (palette74=rij10, parts=$97B4 geen match)"
-  },
-  {
-   "ts": "2026-12-23",
-   "msg": "Bolt-engine ontleed: $A283-compiler, $08:8000-partlist (7/13/20/14/17 delen), anim $2016/17/18+$2000-blink, E0=$70/E2=-33 bevestigd; render-match nog open (tol3-les: screenshot-drift)"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "romdev-feasibility: server+38 tools, loadMedia+step1040 deterministisch (diff 0.30 vs ref)"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "Ground truth dumps frame1040 (vram/cgram/oam/wram) + renderState PPU-config"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "BLIKSEM GEVONDEN: 11 OAM-sprites (Y=247-wrap, tegel-rij-stride 16), alleen-render 98.8% + oogcheck"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "Volledige titel reconstructie 99.6% (BG dy=+1, tile 10-bit); GEEN=0; v4 + check-PNG opgeleverd"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "Provenance OAM-writer=$00:A283 via live breakpoint ($7E0EDC, PC $A31D); tegel-herkomst ROM nu actief"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "volg-infra ververst: worklog+status.json bijgewerkt, log_step.py toegevoegd"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "DMA-trace ronde gestart: breakpoints op $2116 (VRAM-adres) en $420B (DMA-kick) om tegel-upload-bron te vinden"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "Tegelbron GEVONDEN: id32 = LZ-g16 op file 0x164397 ($2C:C397) -> $7F0000-staging -> DMA naar VRAM w$0000; dec_lz-bug (dist=off+1) gefixt"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "Battle-screen ronde: ground-trace via romdev (state bereiken + renderState + dumps + oogcheck)"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "muren-palet gefixed (kleur0-masker) + klaar-PNG's live in gallery-html (Klaar-nu sectie)"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "allbg fase1: attract-zords + titel-logo-clean geleverd (3-bit/backdrop-les); player-select/FIGHTING-MENU composite blijft open"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "allbg: BG-TITLE-FULL (MIGHTY MORPHIN-banner + logo via bg1/bg2 3-bit, OBJ-balken nog open)"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "allbg: BG-FIGHTING-MENU (balken via bg3-4bpp-decode) + BG-VS-SCREEN (fight-intro); player-select faalt door attract-cyclus-state-drift"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "allbg: player-select-horde onderzocht (attract-cyclus niet te stoppen via inputs; save/load frame-restore faalt) —6 composed items geleverd"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "allbg: player-select venster <100ms bewezen (flash); runUntil-pixel niet ondersteund;6 items blijven geleverd"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "breakpoint-techniek bewezen (freezen na read-hit); player-select = stale-framebuffer, niet dumpbaar;6 items blijven"
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "OBJ-decode gefikst: flip = quadrant-INDEX-wissel + per-tegel pixel-flip SAMEN (niet het een of het ander). dump5: rechts-vechter 100% per sprite, totaal 76.9% (was 20-31%). Beide vechters zichtbaar in battle_obj_v3.png. 32x32 = 4x4 tegels (was 2x2 = kwart). json-bron (romdev) betrouwbaarder dan raw-OAM-decodering."
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "Swap-mechanisme (gat3) PoC bewezen: set_tile_data + remap + render. Identity-swap (tile196..213 <- tile4..19): Tigerzord-deel draagt Megazord-materiaal. Tint-swap (plane3 XOR): match 76.9%->62.6%, kleuren zichtbaar veranderd. Keten: nieuwe data -> render -> nieuwe composite werkt."
-  },
-  {
-   "ts": "2026-12-24",
-   "msg": "Plan reskin vastgelegd (roster: wit katje links vs zwart-paars capuchon-figuur rechts, max herkenbaar, alles parallel). Animatie-inventarisatie:14 dumps ->11 unieke poses, links54 tiles, rechts29 tiles. Tile-groepen geidentificeerd voor swap-planning."
-  },
-  {
-   "ts": "2026-12-25",
-   "msg": "Fase B ronde1:10 vechter-sprites gegenereerd (kat5 poses + schaduw5 poses), allemaal gebruiker-gekozen. Les: referentie-afbeelding meesturen in images-param houdt character identiek; zonder referentie hallucineert het model. Contact-sheet gecheckt: consistent."
-  },
-  {
-   "ts": "2026-12-25",
-   "msg": "Fase B ronde2: ontbrekende poses (KO + verdediging) voor beide characters. Set compleet:14 sprites (kat7 + schaduw7), alle gebruiker-gekozen."
-  },
-  {
-   "ts": "2026-12-25",
-   "msg": "Pixel-perkleur-mapping reskin klaar:11 game-frames herkleeurd per pixel (kat-palet links, schaduw-palet rechts), vorm/animatie identiek. In gallery: BG-RESKIN-SHEET/STAND/ATTACK/PALETTE."
-  },
-  {
-   "ts": "2026-12-25",
-   "msg": "Game-polish binnen moves/logica-scope: seed-RNG (audit reproduceerbaar), canvas-stub aangescherpt (tekenpad echt getest), onzichtbare sprong gevonden en gefixt (0 -> 347 lucht-frames), EMBED/M/FX/KETEN/NOLOOP blijven byte-identiek."
-  },
-  {
-   "ts": "2026-12-25",
-   "msg": "Mechanica teruggezet op originiele waardes (git c6c2056): 100/100 controles OK, karakter-data byte-identiek, ritme 6,79 vs 6,58 HP/s."
-  },
-  {
-   "ts": "2026-12-25",
-   "msg": "Scope hersteld op user-eis: demo = origineel (c6c2056), alleen sprites vervangen. ROM sprite-only patch verifieerbaar: code-hash buiten de tegels identical."
-  },
-  {
-   "ts": "2026-12-26",
-   "msg": "$03 round-trip 197/199 binnen identieke lengte; stream-patch geverifieerd (code erbuiten sha256-identiek); PPU-datapad-snapshot toegevoegd; emulatorrun blijft open en is gemarkeerd als todo."
-  },
-  {
-   "ts": "2026-12-26",
-   "msg": "Open punt gesloten: de 2 te lange blobs (254, 261) pasten door de kandidaten-afkapping KETEN 256 -> 1024. Zelftest nu 199/199 met 4344 B vrije marge; alle patch-routes en de PPU-snapshot herbegonnen, hashes onveranderd."
-  },
-  {
-   "ts": "2026-12-26",
-   "msg": "Stream-patch verbreed naar 12 tegels over 3 blobs (--dump, --blob, --elke-offset, budget-bewaker). Daarbij ontdekt en hersteld: used_tiles telde het OBJ-rooster niet mee, waardoor alle eerdere aantallen (28/22/2) te laag waren; correcties 184/157/8 voor dump1. emulator_verifieer.py toegevoegd en zelf-getest."
-  },
-  {
-   "ts": "2026-12-26",
-   "msg": "Kruisframe-snapshot (dump3/dump4) toegevoegd: 0 pixels buiten de bbox in elk frame, maar de bbox verschuift naar de linkerrand -> een deel van de 12 stream-tegels hoort bij een andere OBJ. In docs als open punt benoemd met een aanbevolen beperking tot de 8 bewezen vechtertegels."
-  },
-  {
-   "ts": "2026-12-26",
-   "msg": "RLE-route gebouwd (lz02: 65/65 round-trip) maar de uitkomst is negatief voor de reskin: RLE-blobs hebben 0 marge en de enige RLE-tegelhit is een toevalsbotsing in een tilemap. Daarmee ook mijn 12-tegel-patch van vorige beurt ingetrokken en vervangen door de veilige 8-tegel-patch in blob 8, inclusief structurele bewaker TEGELMIN."
-  }
- ]
+  "updated": "2026-12-21",
+  "note": "Eerlijke stappenlijst: 'done' alleen na byte-geverifieerde oplevering; 'active' = nu bezig; 'todo' = nog niet begonnen. Geen percentages, geen schattingen.",
+  "steps": [
+    {
+      "id": "rom",
+      "title": "ROM ontsluiten & bank-dissectie",
+      "state": "done",
+      "evidence": "rom/mmpr-fighting-edition-usa.sfc (1572864 B, MD5 bdfcd02f353bc9745dda4556fb7db08a); $0-$7FFFF=SNES $00-$0F, $140000+=engine $28-$2F"
+    },
+    {
+      "id": "disasm",
+      "title": "Pointer-scans + snesrc-disassemblage (gepatchte adressen)",
+      "state": "done",
+      "evidence": "disassembly/snesrc/ (committed) + /tmp/mmpr_addr/bank{00,01,03,15}.asm met ;XXXX-adressen"
+    },
+    {
+      "id": "sprites",
+      "title": "Sprite-extractie: modules/records/blobs",
+      "state": "done",
+      "evidence": "966 modules, 6185 records, 264 blobs; extracted/sprites/modules.json; inventory/sprite_inventory.csv"
+    },
+    {
+      "id": "fetch",
+      "title": "Fetch-model $A800 (tx+16·ty, 9-bit tile) + loadsim",
+      "state": "done",
+      "evidence": "924/924 frames misses=0; docs/SPRITE_MAP.md; commit e116af3"
+    },
+    {
+      "id": "gallery1",
+      "title": "Galerij v1 (manifest + HTML + server :8000)",
+      "state": "done",
+      "evidence": "gallery/manifest.json = 1234 items; python3 -m http.server 8000 (PID 9560); commits 7695407"
+    },
+    {
+      "id": "title1",
+      "title": "Titel-screen composite v1 (geleverd)",
+      "state": "done",
+      "evidence": "extracted/assets/composed/title_screen.png (512x448, t28-cfg); CSV BG-TITLE-SCREEN; oogcheck: structuur ok, logo gescheurd"
+    },
+    {
+      "id": "battle1",
+      "title": "Battle-kandidaten entry0 (afgelopen: alle torn)",
+      "state": "done",
+      "evidence": "b1_*/b2_*/t31-t39 allemaal afgekeurd; byte-format-varianten uitgesloten; niet geleverd"
+    },
+    {
+      "id": "rootcause",
+      "title": "Root-cause ronde: lagen/clobber/queue/staties",
+      "state": "done",
+      "evidence": "TM=$17; BGMODE eind=$01; $94B9-clobber woorden 648-655/672-679/704-927 + 1536-1631; id39/id38=$C0:4280/4600 SRAM (geen grafiek); state4 geen statische (A=0→BEQ); $917C/$91FD=gradiënt→$7EC400→CGRAM"
+    },
+    {
+      "id": "grayproof",
+      "title": "Grijs-bewijs: decoders + kaart-leesbaarheid",
+      "state": "done",
+      "evidence": "t49 (b33-copyright leesbaar), t51 (BG2-kaartblok leesbaar, twee kolommen); t48/t50 betroffen ANDERE ROM-regio's (64KB), niet de blob-bestsanden; blob-sheets (t60/t64) = gestreept — decoder decode_tile identiek aan tile_sheet_png (byte-repro)"
+    },
+    {
+      "id": "gradient",
+      "title": "$91FD-gradiënt simuleren -> echte CGRAM-paletten",
+      "state": "done",
+      "evidence": "$289034/289056-blender gedisassembleerd (file0x141034): EE=doelrij, F0/F2=bronrij (tabel $28:9824), E0=0=kopie, E0=1..31=lerp met $916C-tabel (t31=identiteit→vol). Titel-sequentie: boot $8BE9 rij0←64/rij1←65; $86DB $9593 rij6/7←73; hoofdfase $8C25 rij1←72, $8C38 rij0=blend(64→72,$0532), $8E7D rij6←78/rij7←79. Getest in t52: groen/roze/goud kloppen met referentie."
+    },
+    {
+      "id": "window",
+      "title": "Vensterpositie BG1/BG2 (VOFS + $052A)",
+      "state": "done",
+      "evidence": "$9705: VOFS1=$051C+$052A=$10+0=+16px (rij+2), VOFS2=$FFF0+0=-16px (rij-2); $052A=0 in hoofdfase ($89BD STZ na blink $89AD∈{0,2}). HOFS=$0114 onaangeroerd=0. $0150=fixed color (COLDATA via $8176→$2132), GEEN window. $014C/$014E=CGSWSEL/CGADSUB ($887D-flush)."
+    },
+    {
+      "id": "tn10",
+      "title": "Tilemap-tenantheid + pools + clobber gecorrigeerd (byte-geverifieerd)",
+      "state": "done",
+      "evidence": "10-bit tn=w&0x3FF (BG-tilemap bits0-9): logo=513-765->b34, blok=257-431->b33, tekst=144-233->b32. Pools absoluut tn*32 (id32/33/34->w$0000/1000/2000 = bytes $0000/$2000/$4000, $9463 raw bevestigd; $2116=wordadres). Clobber=$94C3-loop X=$0510..$058F (woorden648-711) + $9532 via $9511(X=$0580,bnd$0740 -> woorden704-927) + $951C(X=$0C00,bnd$0CC0 -> woorden1536-1631=BG2 r16-18); onderste tekst r23-26 BLIJFT (issue3=BG1-kaarttekst). NMI=$83BC (vector file0x7FEA); jumptable $83DE; mode4->$8655 $06xx-flush, $01xx-flush=$00887D; $8A:$004=4-byte tabel, records [x:i16][y:i16][tileattr:u16] t/m x=$7FFF, E0=$70/E2=-33, 11 delen; tile=ta&$01FF. LZ-bronnen: id33=$2C:E21A, id34=$2B:8000 (table $2F:8000+id*3), dec_lz identiek aan blob-bestsanden."
+    },
+    {
+      "id": "title2",
+      "title": "Titel composite v2/v3 (paletten+venster+logo) -> gallery",
+      "state": "done",
+      "evidence": "v3 GELEVERD als extracted/assets/composed/title_screen.png (512x448, manifest 1234). g16-decoder (16-bit flags + dist=off+1) = glyf-strepen WEG + logo on-torn (oogcheck 3/3 op b32/b33/b34); byte-geverifieerde CGRAM-kaart via JSL $289034-callers: r0~72, r1=72 ($8C25), r3=75 ($8EA7), r4=76, r5=77 ($8EDB), r6=78, r7=79 ($8E7D) → copyright WIT (pal77[15]=7fff, ref-match), letters roze (pal79 = ref-pixel-match), FIGHTING r16-18 op plek, backdrop=pal72[0]=ref-groen. Numeriek vs referentie: 68.6% exact (tol3), +11.7% rand-ruis → structureel ~80%. v3 GELEVERD; bliksem-open is OPGELOST in step title4 (romdev ground truth) — bewijs: bolt-kleuren=palette74 (3/3) via rij10 ($8E07/$964A, EE=10,F0=74 = OBJ-pal2); BG3-chunk2 (blob35 w2048+, rijen0-9, w$2000-tiles = bliksem-diagonaal) reproduceert niet met 2bpp/4bpp×rij0-7; 11 parts ($8A:004/$97B4, X0=112/y0=-33) leveren nul match in elke pool/positie/palet-config → niet zichtbaar in ref-frame; STATIC-DMA-ONDERZOEK (deze ronde, byte-geverifieerd): $A283=OAM-compiler (bank00.asm autoriteit): x=rec.x+E0, y=rec.y+E2, bounds x<256/>=-32 y<224/>=-32, attr=(ta&$CFFF)^(E4&$78FF)+((E4&$0700)|E6), E4=$2000 forceert size16; shadow-OAM $0D00, cursor $20 init $01FC afdalend x4; $A57D=clear; DB=$08 via PEA $0800. Consument $97F1: E0=$1101, E2=$1181-$052A-1 (=$FFE0-1=-33 bevestigt X0/y0), E4=$1382=$2000, Y=$1302x4=$8004 -> JSL $00A27F. PARTLIST = $08:$8000+n*4 pointer-tabel (NIET $8A:004): $1500=1->$08:A0D0=7 delen alle pal2->rij10=palette74 (bliksem!), $1500=2->$A0FC=13 delen; ANIM $1500=$2016/$2017/$2018/$2000->$08:0058/5C/60/0000=$A766(20)/$A7E0(14)/$A836(17)/LEEG=blik; $8543-tabel: ($2016,3),($2017,3),($2018,2),($2000,1),($2018,1),($2000,1),($2018,1). $84DA-engine: $1000,X=slot-flag, $1101,X/$1181,X=E0/E2 per slot, $84FB->$A27F, $8516=anim, $8561=motion. Uploads: $9463-batch id32/33/34->w$0000/1000/2000 + id1->w$6000 (64 FONT-tegels); scene-entries $83EC id40->w$0000, $83FB id41->w$6000 (LDX #$1000), $8414 id36/37, $8431 id39/38, $844E id8->$7F:0800. id-tabel-struct=3B (addr16, bank8) op $2F:8000+id*3, stream=[subtype][size u16], dec_g16 incl header p=3."
+    },
+    {
+      "id": "battle0",
+      "title": "Entry0 gevechts-achtergrond composite leveren",
+      "state": "done",
+      "evidence": "battle_screen_v2.png (256x224): kleur0-masker-fix (romdev BG-renders vulden palet-kleur0 ondoorzichtig; cgram idx p*16 = transparant) → muren-palet OK; arena $C000-crop(119,16) diff28.5 (was64), composite39.1/255 (was69); BG2 $F800-HUD +29 OBJ; keten stepAndShot+dumps<=0.3s (free-run: screenshots=verouderd framebuffer); gallery: Klaar-nu sectie + BG-BATTLE-SCREEN/REF/V1 + BG-TITLE-SCREEN-V4/REF"
+    },
+    {
+      "id": "allbg",
+      "title": "Alle achtergronden als echte composed items in galerij",
+      "state": "done",
+      "evidence": "6 items (manifest1245). BREAKPOINT-TECHNIEK WERKT: read-break $7E0000 (dispatcher pc=$82E9) bevriest machine na hit (reads stabiel, pas na step verandert) -> dumps in bevroren state mogelijk. ECHTER: player-select/fade-frames zijn STALE FRAMEBUFFERS — op het moment dat shot f39e0136 toont, is machine-state al menu ($7E0000=02, VRAM=menu-tilemaps, sprites nz11) — de flash-VRAM bestaat niet meer meetbaar. WRAM $7E0000/2 = block-write (MVP/MVN, geen per-byte writes). runUntil framebufferPixel niet ondersteund. Player-select als ROM-compositie = niet haalbaar; volgende: replace-tak."
+    },
+    {
+      "id": "replace",
+      "title": "Sprites vervangen (einddoel)",
+      "state": "active",
+      "evidence": "extracted/assets/battle/reskin/contact_sheet.png"
+    },
+    {
+      "id": "title4",
+      "title": "Titel v4 via romdev ground truth (bliksem=OBJ, 99.6%)",
+      "state": "done",
+      "evidence": "romdev-emulator frame1040 dumps (/tmp/romdev-feas/{vram,cgram,oam,wram}.bin, final.png diff0.30); PPU mode1 live: BG1 w$8000/4bpp, BG2 w$8800/4bpp, BG3 w$A000/chars w$6000/2bpp, OBJ w$0000 16/32px. Bliksem = 11 OAM-slots (119-127 zichtbaar + 117/118/122 Y=247-wrap top=-9), palet2=cgram160, tegelregel tile=t+(rij//8)*16+(kolom//8) -> bliksem alleen 98.8% tol3. Compositie BG3->BG2->BG1->OBJ met tile10-bit (e&$3FF), BG dy=+1 (ref(x,y)=bg(x,y+1)), backdrop=CGRAM[0]: 57100/57344=99.6% tol3, GEEN=0 (rest: BG3=161, OBJ=44, BG1=39). Oogcheck geslaagd: extracted/assets/composed/title_screen_v4.png + title_screen_v4_check.png (ref|mine identiek incl wisps). Provenance OAM-writer=$00:A283 (breakpoint write $7E0EDC -> PC=$A31D STA $0D00,X; code bank00, data db=$0A, entry Y=$97F0, shadow $7E:0D00). Docs: docs/TITLE_BOLT.md; commit 552b816"
+    },
+    {
+      "id": "tilesrc",
+      "title": "Tegel-herkomst ROM->VRAM (bliksem-tegels 6-44)",
+      "state": "done",
+      "evidence": "id32 file0x164397 ($2C:C397, sub=1 lz-g16, size8192): dec_lz gefixt (dist=off+1) → 256/256 tegels byte-gelijk met vram[0:0x2000]; incl bliksem-t6; upload-route $01:946D id32→$99AE→$7F0000→$9897→DMA w$0000"
+    },
+    {
+      "id": "tegelmaat-fix",
+      "title": "Zwakke tegels en tegelmaat gerepareerd (crop_bbox-bug + schaal-regeling)",
+      "state": "done",
+      "evidence": "tools/tile_audit.py: gemiddelde hoogte 38.8 -> 45.6 px, gemarkeerd 75 -> 29 van 424, 236 tegels naar >=44 px; 400 cellen opnieuw geslicet, 0 verworpen, 95 geisoleerde witte pixels; guard-vel heropname v4_shadow_guard.png (rond gevuld schild) met cel-herordening; battle.html +lucht-arc, tools/jump_proef.js piek 120 px; node tools/battle_rok.js: 9000 frames, 0 runtime-fouten, 18 labels, 0 ontbrekende id's",
+      "datum": "2026-12-25"
+    },
+    {
+      "id": "gevechtskern",
+      "title": "Demo van slideshow naar echte gevechtslogica (bereik, blok, meter, KO uit HP)",
+      "state": "done",
+      "evidence": "battle.html: MOVES-tabel (19 moves) + AI + resolveMove/stepProjectiles vervangen de ronde-script-sturing; tools/game_audit.js meet: 0 treffers buiten bereik, 0 schade boven chip in blok, 2500 meter verbruikt, 15 K.O.-rondes uit HP, 6 match-winsten; node tools/battle_rok.js: 9000 frames, 0 runtime-fouten, 0 ontbrekende id's",
+      "datum": "2026-12-25"
+    },
+    {
+      "id": "meetbaar-bewijs",
+      "title": "Bewijs van de gevechtslogica dichtgetimmerd: deterministische runs, echt tekenpad, zichtbare sprong",
+      "state": "done",
+      "evidence": "battle.html: rnd(seed) in plaats van Math.random() op 10 beslispunten -> twee runs van tools/game_audit.js byte-identiek (21 rondes, 0 buiten bereik, 0 boven chip, 41 whiffs = 13%, 2700 meter over 54 supers, max 301 px, 9,6 HP gemiddeld). tools/battle_rok.js: strengere canvas-stub (onload vuurt, every ctx-aanroep op eindige getallen en echte Canvas2D-ledenlijst, teken-invarianties) -> 27001 drawImage / 52932 fillText / 0 NaN / 0 onbekende leden; vond dat de sprong onzichtbaar was. drawFighter tekent nu FLOOR - lift met meekrimpende schaduw -> lucht-frames 0 -> 347, y-afwijking 62 -> 0, max lift 118 px = LIFT. Bewijsbeeld: extracted/assets/battle/hk_sheets/sprong_bewijs.png",
+      "datum": "2026-12-25"
+    },
+    {
+      "id": "mechanica-terug-naar-origineel",
+      "title": "Mechanica op originiele waardes gezet: dur/contact/dmg/px/fx/reactie + projectiel-en meter-formules uit git c6c2056",
+      "state": "done",
+      "evidence": "inventory/origineel.json uit roundFor()/step() geparseerd (11 moves, 12 kentallen, 18 stappen). tools/moves_uit_origineel.py genereert de MOVES-tabel eruit: start=round(contact*dur), start+active+rec=dur exact, gain=dmg*1.1, adv/kbv uit move:[adx,bdx]. tools/moves_controleer.js: 100 OK / 0 fout. Engine: startposities 180/844, sprong H=120, projectiel vx 0.62 / y FLOOR-74 / dmg*0.6 / trefstraal 26, fonkel FLOOR-100, super shake 340 flash 260, geen meter voor doelman bij directe treffer. AI: reik = reach + adv → max afstand 564→139 px. Ritme: 6.79 vs 6.58 HP/s, 21.4 treffers per ronde. Audit: 0 buiten bereik, 0 boven chip, 9 KO uit HP, 24 supers/1200 meter, twee runs byte-identiek. Rok: 9000 frames, 0 fouten, 432 lucht-frames, max lift 120. Scope: EMBED/M/FX/KETEN/NOLOOP + curFrame/drawImg/loadImg/frames IDENTIEK aan c6c2056",
+      "datum": "2026-12-25"
+    },
+    {
+      "id": "scope-herstel-rom-sprite-only",
+      "title": "Demo terug naar het origineel (c6c2056); gevechtslogica is een experiment; sprites-only patch van de echte ROM bewezen",
+      "state": "done",
+      "evidence": "battle.html = byte-identiek aan git c6c2056 (58.656 B, `git diff --stat c6c2056 -- battle.html` leeg). Roktest op het origineel: 9000 frames, 0 runtime-fouten, 171 sprites geladen, 0 ontbrekende id's, 27001 drawImage / 45000 fillText, 0 NaN, 0 onbekende ctx-leden, x/y-afwijking 0. Mijn engine staat apart in experiments/battle_gevechtskern.html (72.215 B) en de meet-tools wijzen daarnaar. ROM-kant (tools/rom_sprite_patch.py): van de 1815 VRAM-tegels staat 19% letterlijk in de bank; voor de OBJ-vechters is dat palette 4 = 11 van 15 en palette 5 = 11 van 13 tegels (27 unieke 32-byte-plekken). Patch `wissel`: 270 bytes / 11 tegels gewijzigd, patch `png`: 192 bytes = 6 tegels x exact 32, grootte identiek (1.572.864 B), alle offsets 32-uitgelijnd binnen 0x080000-0x140000, sha256 van alles buiten die tegels IDENTIEK aan de bron-ROM. Codec round-trip exact op 11/11 echte tegels. Bewijsbeeld: extracted/assets/battle/rom_tiles_bewijs.png (bron- en patch-tegels, 512x134)",
+      "datum": "2026-12-25"
+    },
+    {
+      "id": "lz03-roundtrip-identieke-lengte",
+      "title": "$03-LZ round-trip: 199/199 blobs passen in de identieke containerlengte; stream-patch op de echte ROM; PPU-data-route-verificatie",
+      "state": "done",
+      "evidence": "python3 tools/lz03.py zelftest (deze beurt, 32,4 s): 199/199 subtype-1 blobs past in de originele containerlengte, 0 niet-byte-exact teruggelezen, 0 te lang. Vrije marge 4344 B totaal (gem. 21,8 B, mediaan 7 B, min 0 B in blob 24-28). Dekking 762.752 B output in 354.686 B payload (0,47 B/B). Oorzaak van de eerdere 2 tekorten was de kandidaten-afkapping (KETEN 256) in mijn eigen zoekloop, niet het formaat: blob 254 had 640 items vs 630 in het origineel; bij KETEN 1024 -> 991 B (12 B onder budget) en blob 261 -> exact 394 B; dieper (4096, ongelimiteerd) levert niets extra. Patch-routes herbegonnen na de wijziging: wissel 270 B / hash 31c65767a7f94603, png 192 B / df67b79c08d46010, stream 2742 B / 552a46fa7274c29f, alle code_buiten_wijziging_identiek True, stream blob 8 container 2830 B behouden. rom_ppu_snapshot: -stream 252 OBJ-pixels, -reskin 215, buiten de bbox 0. Verbreding later dezelfde dag: stream-patch bereikt 12 runtime-tegels over 3 blobs (8, 15, 37) met marges 23-28 B, budget-bewaker nam tegel 112 uit blob 47 terug (637 vs 623 B)."
+    },
+    {
+      "id": "obj-rooster-correctie-used-tiles",
+      "title": "Fout in mijn eigen tegelteller hersteld: used_tiles telde alleen het basisnummer, niet het OBJ-rooster",
+      "state": "done",
+      "evidence": "used_tiles() voegde per sprite alleen s[\"tile\"] toe; render() gebruikt base+tx+ty*16 over n x n (n=size/8). Gecorrigeerd in tools/rom_sprite_patch.py en hermeasureerd: dump1 tiles in use 28 -> 184, via bank 22 -> 157, via $03-streams 2 -> 8; 5 frames: 412 contenten, 15 buiten de bank. Alle patch-routes opnieuw gedraaid: wissel 11 -> 81 tegels (2256 B), png 6 -> 5 tegels (160 B), stream 2 -> 12 tegels (7088 B). sha256 buiten de regio steeds identiek, code_0x000000-0x07FFFF_ongewijzigd True."
+    },
+    {
+      "id": "emulator-afnametest-verificatie-hulpmiddel",
+      "title": "Afnametest voor een echte emulatorrun gebouwd en zelf-getest (screenshot-diff tegen de voorspelde bbox)",
+      "state": "done",
+      "evidence": "tools/emulator_verifieer.py: vergelijkt alleen de VERANDERING tussen base.png en patch.png met de voorspelde bbox uit inventory/rom_ppu_snapshot.json. zelftest: opzettelijke fout op (200,40) buiten bbox [36,169,99,185] -> \"BUITEEN de voorspelling: 1\", 8x8-vak ['tegel 25,5'], oordeel AFGEKEURD; identieke frames -> 0 verschil, oordeel OK. PNG-lezer byte-gelijk aan PIL op 2 PIL-bestanden met adaptieve filters; 2x frame (512x448) correct teruggeschaald. De emulatorrun zelf blijft uitstaande (geen SNES-core in de sandbox)."
+    },
+    {
+      "id": "emulator-snapshot-headless",
+      "title": "Headless emulator-snapshot van de patched ROM (de run zelf)",
+      "state": "todo",
+      "evidence": "NIET gedraaid: geen SNES-core in de sandbox (geen snes9x/bsnes/mame binary, geen pysnes op pypi, npm emulators 8.5.3 heeft alleen DOSBox en haalt cores uit een geblokkeerd CDN). Wel klaar gezet: tools/rom_controlelijst.py (manifest) en tools/emulator_verifieer.py (afnametest, zelf-getest). Voorspelling voor de run: -stream 8 tegels / 986 OBJ-pixels in bbox [36,169,99,185], -reskin 4 tegels / 204 pixels in [122,102,153,109]; buiten die bbox mag géén pixel veranderen. Kruisframe-voorspellingen (gemeten): dump1 8 tegels/986 px in [36,169,99,185]; dump3 9/733 in [0,150,46,166]; dump4 9/781 in [0,80,128,166]; overal buiten_de_bbox_ongewijzigd 0. Let op: in dump3/dump4 ligt de verandering aan de linkerrand, dus niet alle 12 tegels zijn de linkervechter."
+    },
+    {
+      "id": "rle-route-lz02-en-structuur-bewaker",
+      "title": "RLE-round-trip (tools/lz02.py) gebouwd, en de stream-patch teruggezet naar alleen bewezen tegel-arrays",
+      "state": "done",
+      "evidence": "lz02 zelftest (deze beurt, 1,15 s): 65/65 subtype-2 blobs exact teruggelezen binnen dezelfde containerlengte, 0 niet-byte-exact, 0 te lang; vrije marge 13 B totaal, mediaan 0 B; dekking 175.104 B output in 34.433 B payload (5,09 B/B). Structuurmeting (fractie 32-blokken die een echte VRAM-tegel is): blob 8 = 126/126 (100%), blob 148 (RLE) = 128/128, blob 16 (RLE) = 48/64, blob 37 = 1/127, blob 15 = 0/126, blob 47 = 0/63 (78% woordherhaling), blob 38 (RLE) = 0/512 (84% woordherhaling). Daarom TEGELMIN=0.4 in tools/rom_sprite_patch.py en --elke-offset afgekeurd met WAARSCHUWING. De eerdere 12-tegel-patch (blobs 8+15+37, 7088 B) is INGETROKKEN: die schreef in kaartdata. Nieuwe canonieke -stream.sfc: 8 tegels in blob 8, container 2830 B behouden (marge 7 B), 2752 bytes, code buiten de regio identiek (552a46fa7274c29f), blob-tabel intact. RLE-verwijderpunten gemeten: blob 148 paste 1 tegel (container 1224 B, marge 3 B, 31 toewijzingen teruggenomen); blob 38 geweigerd (2512 B nodig vs 2482 B). snapshot -stream: 8 tegels / 996 OBJ-pixels / bbox [36,169,99,185] / buiten de bbox 0."
+    },
+    {
+      "id": "bundel-patch-en-verificatiescherping",
+      "datum": "2026-12-26",
+      "samenvatting": "Twee onjuiste claims ingetrokken, gebundelde sprite-patch gebouwd, verificatie scherper gemaakt.",
+      "bevindingen": [
+        "'1 content in het geheel niet gevonden' was ONJUIST: alle contenten zijn lokaliseerbaar; de oorzaak was dat locate() alleen 32-uitgelijnde banktreffers toestond.",
+        "'bank-index == VRAM-index' was ONJUIST: 0 van 210 vechterindexen staat op t*32 in de bank; de lading is chunk-gewijs en per animatiefase anders.",
+        "Daarom had de -reskin-patch 0 gewijzigde tegels in dump3/4/5: één kopie per content is niet genoeg, een content heeft tot 26 bank-kopieen.",
+        "Niet-determinisme in de patchbouw: sorted(set, key=lambda tp: tp[0]) loste gelijke indexen op via hash-volgorde. Tie-break is nu de volledige content; PYTHONHASHSEED=0/1/7 geeft identieke sha256."
+      ],
+      "resultaat": {
+        "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc, 409 contenten over 540 regio's (539 bank-kopieen + 1 blob-payload), 18374 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 39db47385840932d549d280de769fb0ae4ad754930d16ff81731df98024c6b61",
+        "verificatie": "15 metingen over 5 frames, buiten_de_voorspelde_obj_vakken = 0 in elk frame; -bundel 138-162 tegels en 6971-8732 OBJ-pixels per frame, -stream 8, -reskin 4/4/0/0/0",
+        "meters": "lz02 65/65, lz03 199/199, controlelijst 4 ROMs groen, emulator_verifieer zelftest OK",
+        "roer": "--roer getest: 550 regio's, 18489 bytes, standaard uit"
+      },
+      "tooling": [
+        "tools/rom_sprite_patch.py: cmd_bundel, alle_kopieen, _art_raster, --roer",
+        "tools/rom_ppu_snapshot.py: obj_vakken(), multi-frame main, strenge vakentoets, lege-rapport-bescherming",
+        "tools/emulator_verifieer.py: voorspellingen gebruiken OBJ-vakken i.p.v. één bbox"
+      ]
+    },
+    {
+      "id": "bundel-art-op-schermpositie-en-vechterkeuze",
+      "datum": "2026-12-26",
+      "samenvatting": "Reskin-visueel correct gemaakt: palette scheidt de vechters, art wordt op schermpositie gemapt, en de patch blijft deterministisch.",
+      "bevindingen": [
+        "palette 4 tekent de linkervechter, palette 5 de rechtse (dump1: x 14..106 vs x 82..201); --pal 4 laat de tegenstander byte-identiek.",
+        "index-gebaseerde art-toewijzing (cmd_png) geeft ruitjespatronen, geen vorm; sprite_posities() mapt via OBJ-slotkoordinaten (x+tx*8, y+ty*8) op de figuur (117x96 px in dump1).",
+        "x-clustering van slots faalt omdat vechters aan elkaar staan; 2D box-overlap-union-find scheidt ze (2 clusters in dump1).",
+        "gemeten: 0 contenten door beide palettes getekend in deze frames, 0 pixels buiten de voorspelde OBJ-vakken.",
+        "grens: tegelinhoud vervangen behoudt het silhouet; een eigen postuur vraagt om de OBJ-attributenlijst, wat buiten 'alleen sprites' valt."
+      ],
+      "resultaat": {
+        "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc (--pal 4): 205 contenten over 258 regio's (257 bank + 1 blob), 10558 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 4ebb10e98f05a824",
+        "verificatie": "15 metingen over 5 frames; -bundel 87/87/70/57/57 tegels en 2235-4487 OBJ-pixels, buiten_de_voorspelde_obj_vakken 0 in elk frame",
+        "determinisme": "PYTHONHASHSEED=0/5/9 -> identieke sha256, telkens 10558 bytes",
+        "both_variant": "--pal both: 412 contenten, 540 regio's, 18374 bytes (beide vechters)"
+      },
+      "tooling": [
+        "tools/rom_sprite_patch.py: sprite_posities(), _figuren(), _boxes(pals=None), cmd_bundel(--figuur, --mapping), max-bbox i.p.v. gemiddelde maten"
+      ]
+    },
+    {
+      "id": "ips-kit-recolor-en-restgaten",
+      "datum": "2026-12-26",
+      "samenvatting": "Deelbare IPS-patchset met bewijs, recolor als canonieke art-kaart, en de drie restgaten dicht.",
+      "bevindingen": [
+        "Positiewijziging kon niet: één tegelcontent is in elke pose dezelfde bytes maar zit op een ander lichaamsdeel (pal 5: 120x80 px in dump1, 69x103 in dump5). Gemiddelde coordinaten zijn in elke pose fout.",
+        "Transparantie ontbrak: read_png gooit alpha weg, dus de zwarte achtergrond werd opaque palette-index 1 -> zwarte blokken. _art_raster leest nu RGBA en zet lege pixels op index 0 (SNES-OBJ entry 0 = transparant).",
+        "recolor (vacht_lut) is pose-onafhankelijk: silhouet en maskering blijven exact, kleuren worden wit/kramoison/licht. Bijproduct: blob 8-marge groeit van 5 B naar 28 B, geen enkele tegel wordt teruggenomen, 7780 bytes in plaats van 10558.",
+        "palette 4 bevat geen rood (dichtstbijzijnde #5A2073 paars); palette 5 heeft #FFFFFF en #830831 -> canoniek is pal 5.",
+        "--roer (mis-uitgelijnde bankkopieen) is nu standaard: 10 extra kopieen, nog steeds 0 pixels buiten de OBJ-vakken in alle 5 frames.",
+        "IPS-RLE-records dragen geen eigen adres (lopen door op het einde van het vorige record); meerduidig, dus dit script schrijft geen RLE maar leest hem wel."
+      ],
+      "resultaat": {
+        "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc, 213 contenten, 293 regio's (292 bank + 1 blob), 7780 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 adecdc7af9432257183e31214c778f4a20d8d4929ca801a8af594493c7d08b9b",
+        "ips": "patches/mmpr-fighting-edition-usa-{bundel,stream,wissel,reskin}.ips + manifest; bundel 79 records, 10547 B, 10144 B gewijzigd",
+        "bewijs": "pas+controleer op een verse kopie van de basis-ROM: sha256 identiek aan de geverifieerde bundel; rom_patch_ips zelftest 50/50 (incl. groei, 0xFFFF-record, foreign RLE)",
+        "ppu": "82/82/93/89/93 tegels en 2865-3617 OBJ-pixels per frame, buiten_de_voorspelde_obj_vakken 0 in elk van de 15 metingen",
+        "structuur": "controlelijst: 4 ROMs, grootte identiek, blob-tabel intact, 0 grensoverschrijdingen, code ongewijzigd"
+      },
+      "tooling": [
+        "tools/rom_patch_ips.py (nieuw): differentie/maak_bytes/pas_toe/maak/pas/controleer/lijst/zelftest",
+        "tools/rom_sprite_patch.py: vacht_lut(), recolour(), --stevig, recolor+roer als standaard, alpha->index 0 in _art_raster",
+        "extracted/assets/battle/hk_ready/cat_fighter_128x144_ready.png (128x144, RGBA, 16x18 tegels)"
+      ]
+    },
+    {
+      "id": "kat-in-originele-stijl-meting-en-flipfix",
+      "datum": "2026-12-21",
+      "samenvatting": "Stijlbron gemeten: palette 5 = #FFFFFF/#DED5DE/#949494/#830831/#080808 (geen felrood); sheet naar die 16 CGRAM-kleuren gekwantiseerd (cat_fit_96x96_ready.png). Pose-exclusiviteit 41/211 contenten (19%) in één frame, maar 88% van de 170 gedeelde contenten zit binnen 8px (mediaan 4px) op dezelfde plek in de figuur-bbox — bbox-verankering is levensvatbaar, een pose-tabel niet. Bug gevonden en repareerd: _boxes() gooit flipH/flipV weg, waardoor gespiegelde OBJ-dozen hun tegels gespiegeld placeerden; dat is de echte oorzaak van de eerdere 'positie-mapping faalt'-conclusie. Nieuwe --canvas fit (uniform schalen, per frame gecentreerd) + maak_fit met gespiegelde sampling. Build houdt alle harde eisen (207 contenten, code identiek, 0 px buiten OBJ in 5 frames, blob-budget met 7 teruggenomen tegels) maar de vorm is nog niet zuiver (vierkante sheet vs 120x80/69x96, schaduwboxen op palette 5). Canonieke build blijft de recolor: adecdc7af9432257 reproduceert byte-exact uit de kale recept, ook na deze wijzigingen. IPS-set opnieuw gegenereerd, 4/4 patch+basis==doel."
+    }
+  ],
+  "log": [
+    {
+      "ts": "2026-12-21",
+      "msg": "Galerij v1 live op poort 8000"
+    },
+    {
+      "ts": "2026-12-23",
+      "msg": "Titel v1 geleverd (t28); battle-kandidaten allemaal torn"
+    },
+    {
+      "ts": "2026-12-23",
+      "msg": "Root-cause: clobber + SRAM-queue + geen statische in state4"
+    },
+    {
+      "ts": "2026-12-23",
+      "msg": "Grijs-bewijs: b32/b33=tekst, b34=logo; decoder oké"
+    },
+    {
+      "ts": "2026-12-23",
+      "msg": "Live status-laag gestart (status.json + polling in gallery)"
+    },
+    {
+      "ts": "2026-12-23",
+      "msg": "Gradiënt-blender + venster/VOFS byte-geverifieerd; title v2 live in galerij (t52)"
+    },
+    {
+      "ts": "2026-12-23",
+      "msg": "10-bit tn + pool-mapping + clobber-bereiken + NMI/flush + $8A:004-partlist byte-geverifieerd; letters MIGHTY/MORPHIN leesbaar in t69; strepen-glyfprobleem open"
+    },
+    {
+      "ts": "2026-12-23",
+      "msg": "Titel v3: g16-strepen/torn weg + CGRAM-kaart r0-r7 byte-geverifieerd (copyright wit, letters roze) opgeleverd; bliksem+wisps = open overlay-laag (palette74=rij10, parts=$97B4 geen match)"
+    },
+    {
+      "ts": "2026-12-23",
+      "msg": "Bolt-engine ontleed: $A283-compiler, $08:8000-partlist (7/13/20/14/17 delen), anim $2016/17/18+$2000-blink, E0=$70/E2=-33 bevestigd; render-match nog open (tol3-les: screenshot-drift)"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "romdev-feasibility: server+38 tools, loadMedia+step1040 deterministisch (diff 0.30 vs ref)"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "Ground truth dumps frame1040 (vram/cgram/oam/wram) + renderState PPU-config"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "BLIKSEM GEVONDEN: 11 OAM-sprites (Y=247-wrap, tegel-rij-stride 16), alleen-render 98.8% + oogcheck"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "Volledige titel reconstructie 99.6% (BG dy=+1, tile 10-bit); GEEN=0; v4 + check-PNG opgeleverd"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "Provenance OAM-writer=$00:A283 via live breakpoint ($7E0EDC, PC $A31D); tegel-herkomst ROM nu actief"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "volg-infra ververst: worklog+status.json bijgewerkt, log_step.py toegevoegd"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "DMA-trace ronde gestart: breakpoints op $2116 (VRAM-adres) en $420B (DMA-kick) om tegel-upload-bron te vinden"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "Tegelbron GEVONDEN: id32 = LZ-g16 op file 0x164397 ($2C:C397) -> $7F0000-staging -> DMA naar VRAM w$0000; dec_lz-bug (dist=off+1) gefixt"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "Battle-screen ronde: ground-trace via romdev (state bereiken + renderState + dumps + oogcheck)"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "muren-palet gefixed (kleur0-masker) + klaar-PNG's live in gallery-html (Klaar-nu sectie)"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "allbg fase1: attract-zords + titel-logo-clean geleverd (3-bit/backdrop-les); player-select/FIGHTING-MENU composite blijft open"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "allbg: BG-TITLE-FULL (MIGHTY MORPHIN-banner + logo via bg1/bg2 3-bit, OBJ-balken nog open)"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "allbg: BG-FIGHTING-MENU (balken via bg3-4bpp-decode) + BG-VS-SCREEN (fight-intro); player-select faalt door attract-cyclus-state-drift"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "allbg: player-select-horde onderzocht (attract-cyclus niet te stoppen via inputs; save/load frame-restore faalt) —6 composed items geleverd"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "allbg: player-select venster <100ms bewezen (flash); runUntil-pixel niet ondersteund;6 items blijven geleverd"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "breakpoint-techniek bewezen (freezen na read-hit); player-select = stale-framebuffer, niet dumpbaar;6 items blijven"
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "OBJ-decode gefikst: flip = quadrant-INDEX-wissel + per-tegel pixel-flip SAMEN (niet het een of het ander). dump5: rechts-vechter 100% per sprite, totaal 76.9% (was 20-31%). Beide vechters zichtbaar in battle_obj_v3.png. 32x32 = 4x4 tegels (was 2x2 = kwart). json-bron (romdev) betrouwbaarder dan raw-OAM-decodering."
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "Swap-mechanisme (gat3) PoC bewezen: set_tile_data + remap + render. Identity-swap (tile196..213 <- tile4..19): Tigerzord-deel draagt Megazord-materiaal. Tint-swap (plane3 XOR): match 76.9%->62.6%, kleuren zichtbaar veranderd. Keten: nieuwe data -> render -> nieuwe composite werkt."
+    },
+    {
+      "ts": "2026-12-24",
+      "msg": "Plan reskin vastgelegd (roster: wit katje links vs zwart-paars capuchon-figuur rechts, max herkenbaar, alles parallel). Animatie-inventarisatie:14 dumps ->11 unieke poses, links54 tiles, rechts29 tiles. Tile-groepen geidentificeerd voor swap-planning."
+    },
+    {
+      "ts": "2026-12-25",
+      "msg": "Fase B ronde1:10 vechter-sprites gegenereerd (kat5 poses + schaduw5 poses), allemaal gebruiker-gekozen. Les: referentie-afbeelding meesturen in images-param houdt character identiek; zonder referentie hallucineert het model. Contact-sheet gecheckt: consistent."
+    },
+    {
+      "ts": "2026-12-25",
+      "msg": "Fase B ronde2: ontbrekende poses (KO + verdediging) voor beide characters. Set compleet:14 sprites (kat7 + schaduw7), alle gebruiker-gekozen."
+    },
+    {
+      "ts": "2026-12-25",
+      "msg": "Pixel-perkleur-mapping reskin klaar:11 game-frames herkleeurd per pixel (kat-palet links, schaduw-palet rechts), vorm/animatie identiek. In gallery: BG-RESKIN-SHEET/STAND/ATTACK/PALETTE."
+    },
+    {
+      "ts": "2026-12-25",
+      "msg": "Game-polish binnen moves/logica-scope: seed-RNG (audit reproduceerbaar), canvas-stub aangescherpt (tekenpad echt getest), onzichtbare sprong gevonden en gefixt (0 -> 347 lucht-frames), EMBED/M/FX/KETEN/NOLOOP blijven byte-identiek."
+    },
+    {
+      "ts": "2026-12-25",
+      "msg": "Mechanica teruggezet op originiele waardes (git c6c2056): 100/100 controles OK, karakter-data byte-identiek, ritme 6,79 vs 6,58 HP/s."
+    },
+    {
+      "ts": "2026-12-25",
+      "msg": "Scope hersteld op user-eis: demo = origineel (c6c2056), alleen sprites vervangen. ROM sprite-only patch verifieerbaar: code-hash buiten de tegels identical."
+    },
+    {
+      "ts": "2026-12-26",
+      "msg": "$03 round-trip 197/199 binnen identieke lengte; stream-patch geverifieerd (code erbuiten sha256-identiek); PPU-datapad-snapshot toegevoegd; emulatorrun blijft open en is gemarkeerd als todo."
+    },
+    {
+      "ts": "2026-12-26",
+      "msg": "Open punt gesloten: de 2 te lange blobs (254, 261) pasten door de kandidaten-afkapping KETEN 256 -> 1024. Zelftest nu 199/199 met 4344 B vrije marge; alle patch-routes en de PPU-snapshot herbegonnen, hashes onveranderd."
+    },
+    {
+      "ts": "2026-12-26",
+      "msg": "Stream-patch verbreed naar 12 tegels over 3 blobs (--dump, --blob, --elke-offset, budget-bewaker). Daarbij ontdekt en hersteld: used_tiles telde het OBJ-rooster niet mee, waardoor alle eerdere aantallen (28/22/2) te laag waren; correcties 184/157/8 voor dump1. emulator_verifieer.py toegevoegd en zelf-getest."
+    },
+    {
+      "ts": "2026-12-26",
+      "msg": "Kruisframe-snapshot (dump3/dump4) toegevoegd: 0 pixels buiten de bbox in elk frame, maar de bbox verschuift naar de linkerrand -> een deel van de 12 stream-tegels hoort bij een andere OBJ. In docs als open punt benoemd met een aanbevolen beperking tot de 8 bewezen vechtertegels."
+    },
+    {
+      "ts": "2026-12-26",
+      "msg": "RLE-route gebouwd (lz02: 65/65 round-trip) maar de uitkomst is negatief voor de reskin: RLE-blobs hebben 0 marge en de enige RLE-tegelhit is een toevalsbotsing in een tilemap. Daarmee ook mijn 12-tegel-patch van vorige beurt ingetrokken en vervangen door de veilige 8-tegel-patch in blob 8, inclusief structurele bewaker TEGELMIN."
+    }
+  ]
 }

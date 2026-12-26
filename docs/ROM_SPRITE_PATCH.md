@@ -339,6 +339,11 @@ per frame) én de enige die de tegenstander onaangeroerd laat (`--pal 4`).
 
 ### Positiewijziging faalt over poses — recolor is daarom de canonieke kaart
 
+> **Correctie (2026-12-21):** deze conclusie was te sterk. De oorzaak van de ruis was een
+> bug in de kaart, niet het idee: `flipH`/`flipV` werden door `_boxes()` weggegooid. Zie
+> "Kat in de originele stijl" hieronder. Recolor blijft de canonieke build, maar om een
+> échte kattenvorm is deze bevinding de ingang.
+
 Een sheet van 128×144 px (16×18 tegels, 1:1 met de figuur) op schermpositie gemapt gaf in
 dump1 een witte massa met zwarte vlekken, geen kat. Twee oorzaken, beide gemeten:
 
@@ -373,6 +378,54 @@ een 32-px-sprite op `x=160 y=224` met palette 1 die **buiten dit beeld** valt.
 Tegels zijn gedeeld, dat is hoe de PPU werkt. Dit is het soort bij-effect dat
 alleen door een emulatorrun over meerdere frames uitgesloten wordt, en staat hier
 expliciet als open punt.
+
+## "Maak er een kat van, maar dan in de originele stijl"
+
+### De stijlbron eerst gemeten, niet geraden
+Palette 5 van deze vechter is géén felrood: `#FFFFFF` (wit), `#DED5DE` (lavendelgrijs),
+`#949494` (grijs), `#830831` (karmozijn), `#080808` (kontuur). Een kat die "bij de stijl
+hoort", moet uit precies die kleuren bestaan. De sheet wordt daarom *naar* de palette van het
+spel gekwantiseerd (dichtste van de 16 echte CGRAM-kleuren), niet omgekeerd:
+`extracted/assets/battle/hk_ready/cat_fit_96x96_ready.png` — witte vacht, karmozijnen
+strepen en strik, zwarte kontuur; opgebouwd uit de twee originiele figuren als
+stijlreferentie (`kit_figuur_pal5_dump1.png`, `kit_figuur_pal5_dump4.png`).
+
+### Kan die vorm überhaupt over de poses heen?
+Over de vijf dumps: **211 verschillende tegelcontenten**, waarvan er maar **41 (19 %)** in
+één frame voorkomen — pose-voor-pose art is dus voor 81 % onmoontlik. Wat wél meetbaar is, is
+de plaats *binnen de eigen figuur*: van die 170 gedeelde contenten zit **88 % binnen 8 px**
+(mediaan 4 px, 96 % binnen 16 px) op dezelfde plek in de boundingbox van de vechter. Eén
+sheet, uniform geschaald en per frame gecentreerd, is dus de juiste kaart:
+
+```
+tools/rom_sprite_patch.py bundel extracted/assets/battle/hk_ready/cat_fit_96x96_ready.png \
+    --pal 5 --max 512 --dump 1,2,3,4,5 --mapping positie --canvas fit
+```
+
+Uitvullen op een vaste canvas (`--canvas 128x144`) moet níét: de hurkende pose is 120×80 px,
+de staande 69×96, en uitrekken kneedde de kat plat.
+
+### De bug die hieruit bleek: de PPU-omkering ging verloren
+`_boxes()` gaf alleen `(x, y, maat, tegel, palette)` terug, maar de OBJ-slots dragen
+`flipH`/`flipV` (zie `sprites.json`). De PPU tekent zo'n doos gespiegeld: de opgeslagen
+tegelbytes zijn het spiegelbeeld van wat op scherm staat. Zonder die bits landt elke tegel van
+een gespiegelde doos aan de verkeerde kant van de figuur — vandaar de ruis, en vandaar dat
+"positie-mapping faalt" hierboven als doodlopend genoteerd stond. Gerepareerd:
+`_boxes(dd, pals, flips=True)`, `contenten()` loopt de *display*-volgorde en rekent die terug
+naar de opslagindex, en `maak_fit()` monsteret gespiegd zodat de omkering de prent rechtzet.
+De fix raakt ook de uitsluiting van tegels die door een andere figuur gebruikt worden.
+
+### Stand van zaken (eerlijk)
+De fit-mapping bouwt en houdt alle harde eisen: 207 contenten,
+`code_buiten_wijziging_identiek True`, `buiten_de_voorspelde_obj_vakken 0` in álle vijf de
+frames, en het blob-budget van 2830 B (7 tegels teruggenomen). De *vorm* is nog niet zuiver:
+de sheet is vierkant (96×96) terwijl de figuren 120×80 en 69×96 meten, en schaduw- en
+effectboxen delen palette 5 met de vechter. De canonieke build blijft daarom de recolor —
+`rom/mmpr-fighting-edition-usa-bundel.sfc` reproduceert byte-exact
+(`adecdc7af9432257…`) uit de kale recept, ook ná deze code-wijzigingen.
+
+Volgende stap, indien gewenst: per-figuur-bbox in plaats van een vierkant canvas, en de
+schaduw-/effectboxen expliciet buiten de mapping houden.
 
 ## Speelbare kit: `tools/rom_patch_ips.py`
 
