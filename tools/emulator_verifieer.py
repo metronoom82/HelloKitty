@@ -127,19 +127,26 @@ def verschil(A, B, W=256, H=224, drempel=0):
 
 
 def in_bbox(p, bboxes, rand=0):
-    return any(b is not None and b[0] - rand <= p[0] <= b[2] + rand and b[1] - rand <= p[1] <= b[3] + rand
+    return any(b[0] - rand <= p[0] <= b[2] + rand and b[1] - rand <= p[1] <= b[3] + rand
                for b in bboxes)
 
 
 def voorspellingen():
+    """Rechthoeken die de patch mag veranderen. Verkies de OBJ-slot-vakken (strikt)
+    boven één omhullende bbox, want één box is een te zwakke eis."""
     rows = json.loads(SNAP.read_text())
-    return [(r["rom"], r.get("bbox_van_de_verandering")) for r in rows]
+    out = []
+    for r in rows:
+        v = r.get("obj_vakken")
+        bb = r.get("bbox_van_de_verandering")
+        out.append((r["rom"], v if v else ([bb] if bb else [])))
+    return out
 
 
 def cmd_verwacht():
     print("voorspelde verandering per patch (bron: inventory/rom_ppu_snapshot.json):")
-    for naam, bb in voorspellingen():
-        print("   %-38s bbox %s" % (naam, bb))
+    for naam, vs in voorspellingen():
+        print("   %-38s %d vak(en): %s" % (naam, len(vs), vs[:4]))
     print("\nMaak op dezelfden frame-telling een PNG-screenshot van de bron-ROM en van")
     print("de patched ROM (elke emulator kan dat; let op dat het gevecht in dezelfde")
     print("pose staat — bv. op een vast input-patroon of vanuit een savestate), en draai:")
@@ -152,13 +159,14 @@ def cmd_scherm(base, patch, rand=2, drempel=8):
     A = schaal_naar_256x224(wb, hb, rb)
     B = schaal_naar_256x224(wp, hp, rp)
     pos = verschil(A, B, drempel=drempel)
-    bboxes = [bb for _, bb in voorspellingen() if bb]
+    bboxes = [v for _, vs in voorspellingen() for v in vs]
     binnen = [p for p in pos if in_bbox(p, bboxes, rand)]
     buiten = [p for p in pos if not in_bbox(p, bboxes, rand)]
     # cluster de buitenste pixels op 8x8-tegelraster, dat is wat er toe doet
     rast = sorted({"tegel %d,%d" % (p[0] // 8, p[1] // 8) for p in buiten})
     print("=== emulatorScreenshot-vergelijking ===")
     print("  bron / patched          : %dx%d vs %dx%d" % (wb, hb, wp, hp))
+    print("  voorspelde vakken       : %d %s" % (len(bboxes), bboxes[:4]))
     print("  pixels veranderd        : %d (drempel %d, rand %d px)" % (len(pos), drempel, rand))
     print("  binnen de voorspelling  : %d" % len(binnen))
     print("  BUITEEN de voorspelling : %d" % len(buiten))
@@ -199,7 +207,8 @@ def cmd_zelftest():
     A, _ = render(d)
     B = bytearray(A)
     # voorspelde verandering: nagels in de bbox van de stream-patch
-    bb = [r for r in json.loads(SNAP.read_text()) if "stream" in r["rom"]][0]["bbox_van_de_verandering"]
+    rij = [r for r in json.loads(SNAP.read_text()) if "stream" in r["rom"]][0]
+    bb = (rij.get("obj_vakken") or [rij["bbox_van_de_verandering"]])[0]
     for y in range(bb[1], bb[3] + 1):
         for x in range(bb[0], bb[2] + 1):
             i = (y * 256 + x) * 3

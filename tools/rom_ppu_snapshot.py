@@ -82,6 +82,30 @@ def delers(sp, vram, tiles):
     return out
 
 
+def obj_vakken(sp, gewijzigde_tiles):
+    """Rechthoeken van alle OBJ-slots die een gewijzigde tegel referencieren.
+    Eén grote bbox is een te zwakke eis: twee ruggen aan weerszijden van het scherm
+    vallen dan in één box. De unie van de slot-rechthoeken is wat er wél mag wijzigen."""
+    vak = []
+    for s in sp:
+        if not s.get("tile") or not (s.get("size") or {}).get("w"):
+            continue
+        m = max(1, s["size"]["w"] // 8)
+        ref = {s["tile"] + tx + ty * 16 for ty in range(m) for tx in range(m)}
+        if ref & set(gewijzigde_tiles):
+            y = s["y"] - 256 if s["y"] > 240 else s["y"]
+            n = s["size"]["w"]
+            vak.append([s["x"], y, s["x"] + n - 1, y + n - 1])
+    # voeg overlappende boxen samen tot een minimale lijst
+    vak.sort()
+    for k in range(len(vak) - 1, 0, -1):
+        a, b = vak[k - 1], vak[k]
+        if a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]:
+            vak[k - 1] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+            del vak[k]
+    return vak
+
+
 def vergelijk(label, rom_bytes, dump, basis):
     """`basis` = de ONAANGERADE ROM (bepaalt de locaties), `rom_bytes` = de patch.
     De locaties mogen niet uit de patch zelf komen: een tegel die we vervangen hebben,
@@ -124,7 +148,7 @@ def vergelijk(label, rom_bytes, dump, basis):
     b, n_b = render(d2)
     write_png(str(UIT / ("snapshot_%s_orig.png" % label)), 256, 224, a)
     write_png(str(UIT / ("snapshot_%s_patch.png" % label)), 256, 224, b)
-    px = _verschil(a, b)
+    px = _verschil(a, b, obj_vakken(sp, gewijzigd))
     rapport = {
         "rom": label,
         "vechter_tiles_in_use": len(tiles),
@@ -133,7 +157,10 @@ def vergelijk(label, rom_bytes, dump, basis):
         "tiles_pixel_identiek": len(gelijk),
         "obj_pixels_veranderd": px["verschil"],
         "bbox_van_de_verandering": px["bbox"],
-        "buiten_de_bbox_ongewijzigd": px["buiten"],
+        "buiten_de_voorspelde_obj_vakken": px["buiten"],
+        "aantal_voorspelde_obj_vakken": len(px["vakken"]),
+        "obj_vakken": px["vakken"],
+        "voorbeeld_onvoorspelde_pixels": px["onvoorspelde_pixels"],
         "OBJ-sprites_getekend": "%d -> %d" % (n_a, n_b),
         "delers_van_de_gewijzigde_tiles": delers(sp, vram, gewijzigd),
     }
@@ -148,27 +175,29 @@ def vergelijk(label, rom_bytes, dump, basis):
     return rapport
 
 
-def _verschil(A, B):
+def _verschil(A, B, vakken=()):
+    """Aantel veranderde pixels, plus hoeveel davon OUTSIDE de voorspelde
+    OBJ-slot-rechthoeken vallen. De rechthoekentoets is sterker dan één bbox:
+    twee ruggen aan weerszijden van het scherm zitten in één bbox, maar niet in
+    dezelfde voorspelde vakken."""
     W, H = 256, 224
-    n = 0
+    n = buiten = 0
     x0, y0, x1, y1 = W, H, -1, -1
+    voor = []
     for y in range(H):
         for x in range(W):
             i = (y * W + x) * 3
-            if A[i:i + 3] != B[i:i + 3]:
-                n += 1
-                x0, y0 = min(x0, x), min(y0, y)
-                x1, y1 = max(x1, x), max(y1, y)
-    # hoeveel pixels buiten die bbox verschilden? (moet 0 zijn)
-    buiten = 0
-    for y in range(H):
-        for x in range(W):
-            if x0 <= x <= x1 and y0 <= y <= y1:
+            if A[i:i + 3] == B[i:i + 3]:
                 continue
-            i = (y * W + x) * 3
-            if A[i:i + 3] != B[i:i + 3]:
+            n += 1
+            x0, y0 = min(x0, x), min(y0, y)
+            x1, y1 = max(x1, x), max(y1, y)
+            in_vak = any(v[0] <= x <= v[2] and v[1] <= y <= v[3] for v in vakken)
+            if not in_vak:
                 buiten += 1
-    return {"verschil": n, "bbox": [x0, y0, x1, y1] if n else None, "buiten": buiten}
+                voor.append((x, y))
+    return {"verschil": n, "bbox": [x0, y0, x1, y1] if n else None, "buiten": buiten,
+            "vakken": list(vakken), "onvoorspelde_pixels": voor[:40]}
 
 
 def bewijs(rows):
@@ -192,14 +221,20 @@ def bewijs(rows):
         strip = Image.new("RGB", (a.width * 2 + 12, a.height + 38), (18, 18, 24))
         strip.paste(a, (0, 30)); strip.paste(b, (a.width + 12, 30))
         d = ImageDraw.Draw(strip)
-        bb = r["bbox_van_de_verandering"]
+        bb = r.get("bbox_van_de_verandering")
         if bb:
             for x0 in (0, a.width + 12):
                 d.rectangle([x0 + bb[0] * F, 30 + bb[1] * F, x0 + bb[2] * F, 30 + bb[3] * F],
                             outline=(255, 210, 50), width=2)
-        d.text((4, 6), "%-40s %d tegels gewijzigd | %d OBJ-pixels | buiten de bbox %d"
-               % (st, r["tiles_wijzigden"], r["obj_pixels_veranderd"], r["buiten_de_bbox_ongewijzigd"]),
-               fill=(255, 255, 255))
+        # groen = de echte voorspelling: de rechthoeken van de OBJ-slots zelf
+        for v in r.get("obj_vakken", []):
+            for x0 in (0, a.width + 12):
+                d.rectangle([x0 + v[0] * F, 30 + v[1] * F, x0 + v[2] * F, 30 + v[3] * F],
+                            outline=(99, 230, 165), width=1)
+        d.text((4, 6), "%-40s %d tegels | %d OBJ-pixels | buiten de %d voorspelde OBJ-vakken: %d"
+               % (st, r["tiles_wijzigden"], r["obj_pixels_veranderd"],
+                  r.get("aantal_voorspelde_obj_vakken", 0),
+                  r.get("buiten_de_voorspelde_obj_vakken", -1)), fill=(255, 255, 255))
         d.text((4, a.height + 18), "originele ROM", fill=(255, 140, 140))
         d.text((a.width + 16, a.height + 18), "gepatchte ROM", fill=(99, 230, 165))
         cellen.append(strip)
@@ -214,24 +249,46 @@ def bewijs(rows):
 
 
 if __name__ == "__main__":
-    # argumenten: --rom <bestand...> en --dump <framedump>; zonder args de bekende patches
+    # argumenten: --rom <bestand...> en --dump <dumpdir...>; zonder args de bekende patches.
+    # Meerdere framedumps zijn geen luxe: het PPU-regime wisselt per animatiefase, dus één
+    # frame kan een patch "netjes" laten lijken terwijl een ander frame buiten de sprite verandert.
     A = sys.argv[1:]
-    dump_dir = Path(A[A.index("--dump") + 1]) if "--dump" in A else DUMP
-    if not dump_dir.is_absolute():
-        dump_dir = ROOT / "extracted" / "assets" / "battle" / dump_dir
-    frame = dump_dir.name
-    doelen = A[A.index("--rom") + 1:] if "--rom" in A else [
-        str(ROM.parent / (ROM.stem + "-stream.sfc")), str(ROM.parent / (ROM.stem + "-reskin.sfc"))]
-    dump = load_dump(dump_dir)
-    basis = ROM.read_bytes()
-    print("frame: %s" % frame)
-    rows = []
-    for d in doelen:
+
+    def vlag(naam):
+        """Alle waarden na elke herhaling van <naam>, tot de volgende vlag; ook 'a,b' gesplitst."""
+        out, actief = [], False
+        for x in A:
+            if x.startswith("--"):
+                actief = (x == naam)
+                continue
+            if actief:
+                out += [y for y in x.split(",") if y]
+        return out
+    dirs = vlag("--dump") or [DUMP.name]
+    frames = []
+    for d in dirs:
         q = Path(d)
-        if not q.exists():
-            print("overgeslagen (bestaat niet):", q)
-            continue
-        rows.append(vergelijk("%s@%s" % (q.stem, frame), q.read_bytes(), dump, basis))
-    (ROOT / "inventory" / "rom_ppu_snapshot.json").write_text(json.dumps(rows, indent=1))
-    print("\n-> inventory/rom_ppu_snapshot.json")
+        if not q.is_absolute():
+            q = ROOT / "extracted" / "assets" / "battle" / q
+        frames.append(q)
+    doelen = vlag("--rom") or [str(ROM.parent / (ROM.stem + s + ".sfc"))
+                                for s in ("-stream", "-reskin", "-bundel")
+                                if (ROM.parent / (ROM.stem + s + ".sfc")).exists()]
+    basis = ROM.read_bytes()
+    rows = []
+    for fp in frames:
+        dump = load_dump(fp)
+        for d in doelen:
+            q = Path(d)
+            if not q.exists():
+                print("overgeslagen (bestaat niet): %s" % q)
+                continue
+            rows.append(vergelijk("%s@%s" % (q.stem, fp.name), q.read_bytes(), dump, basis))
+    if not rows:
+        sys.exit("geen enkele ROM/dump-found — rapport NIET overschreven "
+                 "(gebruik --rom rom/<bestand> en --dump dump3)")
+    invent = ROOT / "inventory"
+    invent.mkdir(parents=True, exist_ok=True)
+    (invent / "rom_ppu_snapshot.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n")
+    print("\n-> inventory/rom_ppu_snapshot.json  (%d metingen over %d frames)" % (len(rows), len(frames)))
     bewijs(rows)

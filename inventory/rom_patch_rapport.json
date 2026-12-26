@@ -1,37 +1,41 @@
 {
- "patch_soort": "tegels",
- "uit": "mmpr-fighting-edition-usa-reskin.sfc",
+ "patch_soort": "bundel: 409 contenten (539 bank-kopieen + 1 blobs)",
+ "uit": "mmpr-fighting-edition-usa-bundel.sfc",
  "source_rom": "mmpr-fighting-edition-usa.sfc",
  "grootte": 1572864,
  "grootte_identiek": true,
- "bytes_veranderd": 160,
+ "bytes_veranderd": 18374,
  "alles_binnen_toegestane_regio": true,
- "32_byte_uitgelijnd": true,
- "in_tegelbank": true,
+ "32_byte_uitgelijnd": null,
+ "in_tegelbank": false,
  "code_buiten_wijziging_identiek": true,
- "sha256_buiten_wijziging": "e9a3683ddfacf39988477b29fda666246a31e7e1f1e71c160962d4b3e8a689af",
- "n_bytes_buiten_wijziging": 1572704,
+ "sha256_buiten_wijziging": "ecdbeaee677319c1032c739495bfea40b063d5780e1bb5c61d8f73b6d88871a5",
+ "n_bytes_buiten_wijziging": 1552786,
  "toegestane_regio": [
   [
-   "0xa08a0",
-   "0xa08c0"
+   "0x808a0",
+   "0x808c0"
   ],
   [
-   "0xa08c0",
-   "0xa08e0"
+   "0x808c0",
+   "0x808e0"
   ],
   [
-   "0xa08e0",
-   "0xa0900"
+   "0x808e0",
+   "0x80900"
   ],
   [
-   "0xa0900",
-   "0xa0920"
+   "0x80900",
+   "0x80920"
   ],
   [
-   "0xa3180",
-   "0xa31a0"
+   "0x80920",
+   "0x80940"
+  ],
+  [
+   "0x80940",
+   "0x80960"
   ]
  ],
- "aantal_regios": 5
+ "aantal_regios": 540
 }

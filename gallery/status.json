@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T00:07:33Z",
+ "generated": "2026-12-26T00:36:10Z",
  "server": {
   "port": 8000,
   "ok": true,
@@ -179,12 +179,32 @@
    "title": "RLE-round-trip (tools/lz02.py) gebouwd, en de stream-patch teruggezet naar alleen bewezen tegel-arrays",
    "state": "done",
    "evidence": "lz02 zelftest (deze beurt, 1,15 s): 65/65 subtype-2 blobs exact teruggelezen binnen dezelfde containerlengte, 0 niet-byte-exact, 0 te lang; vrije marge 13 B totaal, mediaan 0 B; dekking 175.104 B output in 34.433 B payload (5,09 B/B). Structuurmeting (fractie 32-blokken die een echte VRAM-tegel is): blob 8 = 126/126 (100%), blob 148 (RLE) = 128/128, blob 16 (RLE) = 48/64, blob 37 = 1/127, blob 15 = 0/126, blob 47 = 0/63 (78% woordherhaling), blob 38 (RLE) = 0/512 (84% woordherhaling). Daarom TEGELMIN=0.4 in tools/rom_sprite_patch.py en --elke-offset afgekeurd met WAARSCHUWING. De eerdere 12-tegel-patch (blobs 8+15+37, 7088 B) is INGETROKKEN: die schreef in kaartdata. Nieuwe canonieke -stream.sfc: 8 tegels in blob 8, container 2830 B behouden (marge 7 B), 2752 bytes, code buiten de regio identiek (552a46fa7274c29f), blob-tabel intact. RLE-verwijderpunten gemeten: blob 148 paste 1 tegel (container 1224 B, marge 3 B, 31 toewijzingen teruggenomen); blob 38 geweigerd (2512 B nodig vs 2482 B). snapshot -stream: 8 tegels / 996 OBJ-pixels / bbox [36,169,99,185] / buiten de bbox 0."
+  },
+  {
+   "id": "bundel-patch-en-verificatiescherping",
+   "datum": "2026-12-26",
+   "samenvatting": "Twee onjuiste claims ingetrokken, gebundelde sprite-patch gebouwd, verificatie scherper gemaakt.",
+   "bevindingen": [
+    "'1 content in het geheel niet gevonden' was ONJUIST: alle contenten zijn lokaliseerbaar; de oorzaak was dat locate() alleen 32-uitgelijnde banktreffers toestond.",
+    "'bank-index == VRAM-index' was ONJUIST: 0 van 210 vechterindexen staat op t*32 in de bank; de lading is chunk-gewijs en per animatiefase anders.",
+    "Daarom had de -reskin-patch 0 gewijzigde tegels in dump3/4/5: één kopie per content is niet genoeg, een content heeft tot 26 bank-kopieen."
+   ],
+   "resultaat": {
+    "bundel": "rom/mmpr-fighting-edition-usa-bundel.sfc, 409 contenten over 540 regio's (539 bank-kopieen + 1 blob-payload), 18306 bytes, code 0x000000-0x07FFFF ongewijzigd, sha256 ac4d134c",
+    "verificatie": "15 metingen over 5 frames, buiten_de_voorspelde_obj_vakken = 0 in elk frame; -bundel 138-162 tegels/frame, -stream 8, -reskin 4/4/0/0/0",
+    "meters": "lz02 65/65, lz03 199/199, controlelijst 4 ROMs groen, emulator_verifieer zelftest OK"
+   },
+   "tooling": [
+    "tools/rom_sprite_patch.py: cmd_bundel, alle_kopieen, _art_raster, --roer",
+    "tools/rom_ppu_snapshot.py: obj_vakken(), multi-frame main, strenge vakentoets, lege-rapport-bescherming",
+    "tools/emulator_verifieer.py: voorspellingen gebruiken OBJ-vakken i.p.v. één bbox"
+   ]
   }
  ],
  "counts": {
   "done": 26,
   "active": 1,
-  "todo": 1
+  "todo": 2
  },
  "artifacts": {
   "composed": {

@@ -6,6 +6,41 @@
  },
  "patches": [
   {
+   "naam": "mmpr-fighting-edition-usa-bundel.sfc",
+   "bytes": 1572864,
+   "grootte_identiek": true,
+   "sha256": "39db47385840932d549d280de769fb0ae4ad754930d16ff81731df98024c6b61",
+   "verschilbytes": 18374,
+   "aantal_reeksen": 680,
+   "reeksen_in_tegelbank": 586,
+   "reeksen_in_blobruimte": 94,
+   "reeksen_over_grens": 0,
+   "blob_tabel_intact": true,
+   "eerste_reeksen": [
+    [
+     "0x808a0",
+     "0x808b0",
+     16
+    ],
+    [
+     "0x808b2",
+     "0x808d8",
+     38
+    ],
+    [
+     "0x808d9",
+     "0x8095f",
+     134
+    ],
+    [
+     "0x80a80",
+     "0x80a95",
+     21
+    ]
+   ],
+   "code_0x000000-0x07FFFF_ongewijzigd": true
+  },
+  {
    "naam": "mmpr-fighting-edition-usa-reskin.sfc",
    "bytes": 1572864,
    "grootte_identiek": true,
