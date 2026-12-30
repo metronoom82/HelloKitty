@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GALLERY = ROOT / "gallery"
 WORKLOG = ROOT / "inventory" / "worklog.json"
 OUT = GALLERY / "status.json"
+POORTEN = [int(x) for x in (os.environ.get("PREVIEW_PORTS") or "8080,8000").split(",")]
 
 # Artefacten die live gevolgd worden (pad relatief aan repo-root)
 ARTIFACT_GLOBS = [
@@ -33,20 +34,27 @@ GROUP_LIMIT = 400
 
 
 def check_server():
-    info = {"port": 8000, "ok": False, "pid": None, "url_path": "/gallery/"}
-    try:
-        with socket.create_connection(("127.0.0.1", 8000), timeout=1.0):
-            info["ok"] = True
-    except OSError:
+    info = {"port": None, "ok": False, "pid": None, "url_path": "/gallery/"}
+    # De demo draait op 8080 (tools/serve_battle.py); 8000 was de oudere http.server.
+    # Eerste poort die antwoordt wint, anders meldt de galerij "server offline" terwijl
+    # de preview gewoon leeft.
+    for poort in POORTEN:
+        try:
+            with socket.create_connection(("127.0.0.1", poort), timeout=1.0):
+                info["port"], info["ok"] = poort, True
+                break
+        except OSError:
+            continue
+    if not info["ok"]:
         return info
-    try:
-        out = subprocess.check_output(
-            ["pgrep", "-f", "http.server 8000"], text=True, timeout=3
-        ).split()
-        if out:
-            info["pid"] = int(out[0])
-    except (subprocess.SubprocessError, OSError, ValueError):
-        pass
+    for patroon in ("serve_battle.py", "http.server %d" % info["port"]):
+        try:
+            out = subprocess.check_output(["pgrep", "-f", patroon], text=True, timeout=3).split()
+            if out:
+                info["pid"] = int(out[0])
+                break
+        except (subprocess.SubprocessError, OSError, ValueError):
+            pass
     return info
 
 

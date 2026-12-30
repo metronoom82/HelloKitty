@@ -55,6 +55,7 @@ ctx.imageSmoothingEnabled = false;
    manifest). gallery/manifest.json wordt nadien gemengd, zodat latere leveringen
    automatisch meedoen zonder dit bestand te hoeven aanraken. */
 const byId = {}, imgCache = {};
+let assetFout = [];   // 404-prites, verzameld door loadImg
 for (const id in EMBED) byId[id] = { id, file: EMBED[id] };
 let missing = [];
 
@@ -64,10 +65,30 @@ function loadImg(src) {
   if (imgCache[src]) return imgCache[src];
   const im = new Image();
   im.onload = () => { im.ok = true; };
+  im.onerror = () => { im.failed = true; assetFout.push(src); };
   im.src = src;
   imgCache[src] = im;
   return im;
 }
+
+/* De frame-PNG's staan níét in git (.gitignore: extracted/*, rom/*). In een verse
+   workspace zijn ze dus weg en tekent de demo een leeg podium — zonder dat er iets
+   mis is met de pagina. Zeg dat expliciet, plus hoe ze terugkomen. */
+setTimeout(() => {
+  if (!assetFout.length) return;
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:12px;top:12px;z-index:9;max-width:520px;' +
+    'padding:10px 12px;border:1px solid #6b5210;border-radius:8px;background:#1b1508;' +
+    'color:#ffd232;font:bold 12px ui-monospace,monospace;line-height:1.5';
+  d.innerHTML = '&#9888; ' + assetFout.length + ' sprite-bestanden ontbreken in deze ' +
+    'workspace — de demo tekent een leeg podium.<br>' +
+    '<span style="color:#8b8fa3;font-weight:normal">Oorzaak: <code>extracted/*</code> en ' +
+    '<code>rom/*</code> staan in .gitignore, een verse sandbox begint zonder die art. ' +
+    'Controle: <code>python3 tools/preview_check.py</code><br>' +
+    'Herstel: ROM in <code>rom/</code> zetten en de art opnieuw genereren, of de ' +
+    'workspace-snapshot van voor het leegvegen terugzetten.</span>';
+  document.body.appendChild(d);
+}, 1500);
 
 /* frames = lijst van manifest-id's; lege posities worden genegeerd */
 function frames(ids) {
